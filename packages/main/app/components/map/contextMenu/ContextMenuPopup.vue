@@ -99,7 +99,7 @@ watch(
         class="pointer-events-auto mt-2.5 w-full"
         data-testid="context-menu-desktop"
         :ui="{
-          root: 'light max-h-96 overflow-y-auto overscroll-contain rounded-md px-2 py-1',
+          root: 'max-h-96 overflow-y-auto overscroll-contain rounded-md px-2 py-1',
           description: 'text-xs font-medium text-highlighted',
         }"
         @click.stop
