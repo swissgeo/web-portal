@@ -12,6 +12,7 @@ const {
   isDismissible = true,
   hasOwnScroller = false,
   hasCloseButton = false,
+  fitsContent = false,
   itemCount,
   isFooterExpanded = false,
   collapseLabel,
@@ -28,6 +29,8 @@ const {
   hasOwnScroller?: boolean;
   // Shows a close button in the mobile drawer header
   hasCloseButton?: boolean;
+  // Opens only as high as its content, as with a footer
+  fitsContent?: boolean;
   // A change measures the content height again, opening an item does not
   itemCount?: number;
   // The footer takes the whole panel, so the drawer keeps its measured height
@@ -191,7 +194,7 @@ function restoreFullAfterClose() {
 }
 
 const { drawer } = useDrawerFooterFrame(scroller, contentSnapHeight, {
-  isEnabled: () => !!slots.footer && !isDesktop.value,
+  isEnabled: () => (!!slots.footer || fitsContent) && !isDesktop.value,
   isVisible: () => isVisible,
   itemCount: () => itemCount,
   maxSnapHeight: () => defaultPartialSnapPoint * window.innerHeight,

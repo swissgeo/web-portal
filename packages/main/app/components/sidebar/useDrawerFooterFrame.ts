@@ -66,8 +66,9 @@ export function useDrawerFooterFrame(
     }
   }
 
-  function measureContent(scroller: HTMLElement) {
-    // scrollHeight never gets lower than the box, so measure where the content ends.
+  function measureContent(container: HTMLElement, scroller: HTMLElement) {
+    // scrollHeight never gets lower than the box, so measure where the content
+    // ends, from the top of the container to count a header above it too.
     // A hidden content sits above the scroller top and must not shrink the result.
     const lastRow = scroller.lastElementChild;
     if (!lastRow) {
@@ -76,34 +77,34 @@ export function useDrawerFooterFrame(
     return Math.max(
       0,
       lastRow.getBoundingClientRect().bottom -
-        scroller.getBoundingClientRect().top +
+        container.getBoundingClientRect().top +
         scroller.scrollTop,
     );
   }
 
   function fitToContent() {
     if (
+      !options.isEnabled() ||
       !options.isVisible() ||
       !container.value ||
       !drawer.value ||
-      !scroller.value ||
-      !footer.value
+      !scroller.value
     ) {
       return;
     }
     const containerElement = container.value;
     const drawerElement = drawer.value;
-    const footerElement = footer.value;
+    const footerHeight = footer.value?.offsetHeight ?? 0;
     // vaul places a px snap point this far above the bottom of the window
     const snapPointFor = (contentHeight: number) =>
       contentHeight + window.innerHeight - drawerElement.offsetHeight;
     const snapHeight = snapPointFor(
       containerElement.offsetTop +
-        measureContent(scroller.value) +
-        footerElement.offsetHeight,
+        measureContent(containerElement, scroller.value) +
+        footerHeight,
     );
     const footerSnapHeight = snapPointFor(
-      containerElement.offsetTop + footerElement.offsetHeight,
+      containerElement.offsetTop + footerHeight,
     );
     // The footer cannot scroll, so it may open the drawer past the partial
     // limit, and fully on short screens, when the rest of the content would
