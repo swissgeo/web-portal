@@ -98,10 +98,17 @@ watch(
         variant="outline"
         class="pointer-events-auto mt-2.5 w-full"
         data-testid="context-menu-desktop"
+        :close="{
+          color: 'neutral',
+          variant: 'ghost',
+          size: 'xs',
+          square: true,
+        }"
         :ui="{
           root: 'max-h-96 overflow-y-auto overscroll-contain rounded-md px-2 py-1',
           description: 'text-xs font-medium text-highlighted',
         }"
+        @update:open="close"
         @click.stop
         @click.right.stop
         @wheel.stop
