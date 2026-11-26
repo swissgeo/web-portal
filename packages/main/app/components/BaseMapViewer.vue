@@ -63,6 +63,7 @@ const HIGHLIGHT_LAYER_CIRCLE_RADIUS = 7;
 
 const layerStore = useLayerStore();
 const mapViewStore = useMapViewStore();
+const geogesserStore = useGeogesserStore();
 const dimensionsStore = useDimensionsStore();
 const positionStore = usePositionStore();
 const toolboxStore = useToolboxStore();
@@ -270,9 +271,10 @@ function showDrawerResult(mapClickEvent: MapClickEvent) {
 }
 
 async function handleMapClickEvent(mapClickEvent: MapClickEvent) {
-  // A request of an earlier tap must not open its result over a drawing
+  // A request of an earlier tap must not open its result over a drawing or a
+  // Geogesser guess
   closeFeatureInfo();
-  if (toolboxStore.isDrawingActive()) {
+  if (toolboxStore.isDrawingActive() || geogesserStore.isOpen) {
     return;
   }
   updateFeatureInfoDisabledPosition(mapClickEvent.pixel);
