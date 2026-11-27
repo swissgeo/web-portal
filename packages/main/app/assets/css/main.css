@@ -100,18 +100,18 @@
   --color-cyan-900: #1e485b;
   --color-cyan-950: #0e2e3e;
 
-  /* Nuxt UI green, used for the success colour in Figma. */
-  --color-nuxt-green-50: #effdf5;
-  --color-nuxt-green-100: #d9fbe8;
-  --color-nuxt-green-200: #b3f5d1;
-  --color-nuxt-green-300: #75edae;
-  --color-nuxt-green-400: #00dc82;
-  --color-nuxt-green-500: #00c16a;
-  --color-nuxt-green-600: #00a155;
-  --color-nuxt-green-700: #007f45;
-  --color-nuxt-green-800: #016538;
-  --color-nuxt-green-900: #0a5331;
-  --color-nuxt-green-950: #052e16;
+  /* Nuxt green (Figma) instead of the Tailwind green, used for the success colour. */
+  --color-green-50: #effdf5;
+  --color-green-100: #d9fbe8;
+  --color-green-200: #b3f5d1;
+  --color-green-300: #75edae;
+  --color-green-400: #00dc82;
+  --color-green-500: #00c16a;
+  --color-green-600: #00a155;
+  --color-green-700: #007f45;
+  --color-green-800: #016538;
+  --color-green-900: #0a5331;
+  --color-green-950: #052e16;
 
   --color-black: #0e0f0f;
   --color-white: #ffffff;
@@ -193,12 +193,12 @@
     --ui-info: var(--ui-color-info-600);
     --ui-warning: var(--ui-color-warning-400);
 
-    --ui-success-on-accent: #052e16;
+    --ui-success-on-accent: var(--color-green-950);
     --ui-error-on-accent: #ffffff;
     --ui-warning-on-accent: #432004;
     --ui-info-on-accent: #ffffff;
 
-    --ui-success-muted-on-accent: #016538;
+    --ui-success-muted-on-accent: var(--color-green-800);
     --ui-error-muted-on-accent: #ffc9c9;
     --ui-warning-muted-on-accent: #894b00;
     --ui-info-muted-on-accent: #bedbff;
@@ -231,12 +231,12 @@
     --ui-info: var(--ui-color-info-300);
     --ui-warning: var(--ui-color-warning-300);
 
-    --ui-success-on-accent: #052e16;
+    --ui-success-on-accent: var(--color-green-950);
     --ui-error-on-accent: #460809;
     --ui-warning-on-accent: #432004;
     --ui-info-on-accent: #162456;
 
-    --ui-success-muted-on-accent: #016538;
+    --ui-success-muted-on-accent: var(--color-green-800);
     --ui-error-muted-on-accent: #9f0712;
     --ui-warning-muted-on-accent: #894b00;
     --ui-info-muted-on-accent: #193cb8;

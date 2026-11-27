@@ -26,7 +26,7 @@ export default defineAppConfig({
       primary: "petrol",
       secondary: "salmon",
       accent: "slate",
-      success: "nuxt-green",
+      success: "green",
       info: "blue",
       warning: "yellow",
       error: "red",
