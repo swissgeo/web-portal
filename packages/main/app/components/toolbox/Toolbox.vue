@@ -61,7 +61,7 @@ const isEmbedMode = computed(() => displayMode === "embed");
     <UCard
       v-if="(isWebMode || isEmbedMode) && toolboxStore.showZoomButtons"
       class="mt-auto mb-20 self-end md:mb-14"
-      :ui="{ body: 'flex flex-col items-center gap-1 p-1 sm:p-1' }"
+      :ui="{ body: 'flex flex-col p-0 sm:p-0' }"
     >
       <ZoomButtons />
     </UCard>

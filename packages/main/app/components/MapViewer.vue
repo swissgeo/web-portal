@@ -77,7 +77,7 @@ const displayMode = inject(displayModeKey, "web");
         v-if="
           showAdditionalMapUi && displayMode === 'web' && isDebugToolsEnabled
         "
-        class="fixed bottom-36 left-4 z-3 md:bottom-9 md:left-[calc(var(--sidebar-width)+(--spacing(4)))]"
+        class="fixed bottom-36 left-4 z-3 md:bottom-8 md:left-[calc(var(--sidebar-width)+(--spacing(4)))]"
       ></DebugPanel>
       <MapTimeSliderButton />
     </template>
