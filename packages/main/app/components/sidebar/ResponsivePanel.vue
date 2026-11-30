@@ -12,7 +12,6 @@ const {
   isDismissible = true,
   hasOwnScroller = false,
   itemCount,
-  contentVersion,
   isFooterExpanded = false,
   collapseLabel,
   expandLabel,
@@ -28,8 +27,6 @@ const {
   hasOwnScroller?: boolean;
   // A change measures the content height again, opening an item does not
   itemCount?: number;
-  // A change measures the content height again, e.g. when the footer grows
-  contentVersion?: number;
   // The footer takes the whole panel, so the drawer keeps its measured height
   isFooterExpanded?: boolean;
 }>();
@@ -78,15 +75,6 @@ const sharedSnapPoint = inject(
   ref<number | string | null>(null),
 );
 
-watch(
-  [() => isFooterExpanded, partialSnapPoint],
-  ([expanded, partial]) => {
-    if (expanded) {
-      sharedSnapPoint.value = partial;
-    }
-  },
-  { immediate: true },
-);
 const hasSharedSnapPoint = computed(
   () =>
     sharedSnapPoint.value !== null &&
@@ -103,6 +91,22 @@ const activeSnapPoint = computed({
     }
   },
 });
+
+const snapPointBeforeFooter = ref<number | string | null>(null);
+
+watch(
+  [() => isFooterExpanded, partialSnapPoint],
+  ([expanded, partial], previous) => {
+    if (!expanded) {
+      return;
+    }
+    if (!previous?.[0]) {
+      snapPointBeforeFooter.value = sharedSnapPoint.value;
+    }
+    sharedSnapPoint.value = partial;
+  },
+  { immediate: true },
+);
 
 const isFullyExtended = computed(() => activeSnapPoint.value === fullSnapPoint);
 
@@ -170,14 +174,39 @@ const scrollerClass = computed(() => {
   ];
 });
 
+// The drawer reports the footer snap point until its animation ends
+function restoreFullAfterClose() {
+  drawer.value?.addEventListener(
+    "transitionend",
+    () => {
+      if (isVisible && !isDesktop.value) {
+        sharedSnapPoint.value = fullSnapPoint;
+      }
+    },
+    { once: true },
+  );
+}
+
 const { drawer } = useDrawerFooterFrame(scroller, contentSnapHeight, {
   isEnabled: () => !!slots.footer && !isDesktop.value,
   isVisible: () => isVisible,
   itemCount: () => itemCount,
-  contentVersion: () => contentVersion,
   maxSnapHeight: () => defaultPartialSnapPoint * window.innerHeight,
   activeSnapPoint,
 });
+
+watch(
+  () => isFooterExpanded,
+  (expanded, wasExpanded) => {
+    if (
+      !expanded &&
+      wasExpanded &&
+      snapPointBeforeFooter.value === fullSnapPoint
+    ) {
+      restoreFullAfterClose();
+    }
+  },
+);
 
 const { isOpen } = useDrawerSwipeToClose(drawer, {
   mayClose: () => isCurrentlyDismissible.value && !isFullyExtended.value,

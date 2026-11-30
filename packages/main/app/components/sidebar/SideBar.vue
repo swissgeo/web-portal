@@ -19,23 +19,11 @@ const panelSnapPoint = inject(panelSnapPointKey, ref(null));
 // On mobile the open background list takes the whole drawer, the cart comes back
 // when the panel closes or shows another sidebar.
 const isBackgroundListOpen = ref(false);
-const snapPointBeforeBackgroundList = ref<number | string | null>(null);
-
-function setBackgroundListOpen(open: boolean) {
-  if (open) {
-    snapPointBeforeBackgroundList.value = panelSnapPoint.value;
-  } else if (uiStore.currentSidebar === SidebarType.LAYER_CART && isVisible) {
-    panelSnapPoint.value = snapPointBeforeBackgroundList.value;
-  }
-  isBackgroundListOpen.value = open;
-}
 watch(
   () => uiStore.currentSidebar,
   (sidebar) => {
     if (sidebar === SidebarType.LAYER_CART) {
       panelSnapPoint.value = null;
-    } else {
-      isBackgroundListOpen.value = false;
     }
   },
 );
@@ -49,16 +37,19 @@ defineSlots<{
   "bottom-controls"?: () => unknown;
 }>();
 
+const isDesktop = useIsDesktop();
+// The background list only lives in the mobile cart drawer
 watch(
-  () => isVisible,
-  (shown) => {
-    if (!shown) {
+  () =>
+    isVisible &&
+    !isDesktop.value &&
+    uiStore.currentSidebar === SidebarType.LAYER_CART,
+  (isCartDrawerShown) => {
+    if (!isCartDrawerShown) {
       isBackgroundListOpen.value = false;
     }
   },
 );
-
-const isDesktop = useIsDesktop();
 // On mobile the cart and the catalog are bottom drawers, side column
 // only shows on desktop.
 const isSidebarContentVisible = computed(() => isDesktop.value);
@@ -115,7 +106,6 @@ watch(
         :collapseLabel="t('layerCart.collapse')"
         :hasHeader="false"
         :itemCount="mapLayers.value.length"
-        :contentVersion="isBackgroundListOpen ? 1 : 0"
         :isFooterExpanded="isBackgroundListOpen"
         :isVisible="isVisible"
         @close="uiStore.closeSidebar()"
@@ -124,13 +114,10 @@ watch(
         <!-- The side column is hidden on mobile, so the drawer shows its own background selector -->
         <template v-if="!isDesktop" #footer>
           <div
-            :class="!isBackgroundListOpen ? 'border-t border-default' : ''"
+            :class="{ 'border-t border-default': !isBackgroundListOpen }"
             class="px-2 py-4"
           >
-            <BackgroundSelector
-              :open="isBackgroundListOpen"
-              @update:open="setBackgroundListOpen"
-            />
+            <BackgroundSelector v-model:open="isBackgroundListOpen" />
           </div>
         </template>
       </ResponsivePanel>
