@@ -481,6 +481,9 @@
     "contextMenuPopup": {
       "elevation": "Autezza",
       "title": "Posiziun",
+      "close": "Serrar",
+      "expand": "Mussar ils detagls da la posiziun",
+      "collapse": "Zuppentar ils detagls da la posiziun",
       "tabPosition": "Coordinatas",
       "tabShare": "Parter la posiziun",
       "errorFetchingElevation": "Errur durant chargiar l'autezza",
