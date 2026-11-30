@@ -12,6 +12,7 @@ const {
   isDismissible = true,
   hasOwnScroller = false,
   itemCount,
+  isFooterExpanded = false,
   collapseLabel,
   expandLabel,
 } = defineProps<{
@@ -26,6 +27,8 @@ const {
   hasOwnScroller?: boolean;
   // A change measures the content height again, opening an item does not
   itemCount?: number;
+  // The footer takes the whole panel, so the drawer keeps its measured height
+  isFooterExpanded?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -58,15 +61,20 @@ const fullSnapPoint = 1;
 // panels can either close or only shrink.
 // measure for non closing panels (height - 200) :  header  + footer +  draghandle.
 const minimizedSnapPoint = "200px";
-const snapPoints = computed(() =>
-  isDismissible
-    ? [partialSnapPoint.value, fullSnapPoint]
-    : [minimizedSnapPoint, partialSnapPoint.value, fullSnapPoint],
-);
+const snapPoints = computed(() => {
+  if (isFooterExpanded) {
+    return [partialSnapPoint.value];
+  }
+  if (!isDismissible) {
+    return [minimizedSnapPoint, partialSnapPoint.value, fullSnapPoint];
+  }
+  return [partialSnapPoint.value, fullSnapPoint];
+});
 const sharedSnapPoint = inject(
   panelSnapPointKey,
   ref<number | string | null>(null),
 );
+
 const hasSharedSnapPoint = computed(
   () =>
     sharedSnapPoint.value !== null &&
@@ -84,6 +92,22 @@ const activeSnapPoint = computed({
   },
 });
 
+const snapPointBeforeFooter = ref<number | string | null>(null);
+
+watch(
+  [() => isFooterExpanded, partialSnapPoint],
+  ([expanded, partial], previous) => {
+    if (!expanded) {
+      return;
+    }
+    if (!previous?.[0]) {
+      snapPointBeforeFooter.value = sharedSnapPoint.value;
+    }
+    sharedSnapPoint.value = partial;
+  },
+  { immediate: true },
+);
+
 const isFullyExtended = computed(() => activeSnapPoint.value === fullSnapPoint);
 
 // A click in another panel counts as outside, so a hidden panel must not close.
@@ -94,6 +118,9 @@ const resizeLabel = computed(() =>
 );
 
 function toggleExpanded() {
+  if (isFooterExpanded) {
+    return;
+  }
   activeSnapPoint.value = isFullyExtended.value
     ? partialSnapPoint.value
     : fullSnapPoint;
@@ -106,7 +133,11 @@ provide(panelScrollerKey, scroller);
 // (https://bugs.webkit.org/show_bug.cgi?id=176205). A fully open panel keeps
 // the field above the keyboard.
 useEventListener(scroller, "focusin", (focusEvent: FocusEvent) => {
-  if (!isDesktop.value && focusEvent.target instanceof HTMLInputElement) {
+  if (
+    !isDesktop.value &&
+    !isFooterExpanded &&
+    focusEvent.target instanceof HTMLInputElement
+  ) {
     activeSnapPoint.value = fullSnapPoint;
   }
 });
@@ -143,6 +174,19 @@ const scrollerClass = computed(() => {
   ];
 });
 
+// The drawer reports the footer snap point until its animation ends
+function restoreFullAfterClose() {
+  drawer.value?.addEventListener(
+    "transitionend",
+    () => {
+      if (isVisible && !isDesktop.value) {
+        sharedSnapPoint.value = fullSnapPoint;
+      }
+    },
+    { once: true },
+  );
+}
+
 const { drawer } = useDrawerFooterFrame(scroller, contentSnapHeight, {
   isEnabled: () => !!slots.footer && !isDesktop.value,
   isVisible: () => isVisible,
@@ -150,6 +194,19 @@ const { drawer } = useDrawerFooterFrame(scroller, contentSnapHeight, {
   maxSnapHeight: () => defaultPartialSnapPoint * window.innerHeight,
   activeSnapPoint,
 });
+
+watch(
+  () => isFooterExpanded,
+  (expanded, wasExpanded) => {
+    if (
+      !expanded &&
+      wasExpanded &&
+      snapPointBeforeFooter.value === fullSnapPoint
+    ) {
+      restoreFullAfterClose();
+    }
+  },
+);
 
 const { isOpen } = useDrawerSwipeToClose(drawer, {
   mayClose: () => isCurrentlyDismissible.value && !isFullyExtended.value,

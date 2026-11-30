@@ -1,6 +1,6 @@
 import type { Ref } from "vue";
 
-import { useEventListener, useRafFn } from "@vueuse/core";
+import { useEventListener, useRafFn, useResizeObserver } from "@vueuse/core";
 import { computed, watch } from "vue";
 
 /**
@@ -26,6 +26,9 @@ export function useDrawerFooterFrame(
     scroller.value?.closest<HTMLElement>('[data-slot="container"]'),
   );
   const drawer = computed(() => container.value?.parentElement);
+  const footer = computed(() =>
+    container.value?.querySelector<HTMLElement>('[data-slot="footer"]'),
+  );
   let isPressed = false;
 
   const { resume, pause } = useRafFn(
@@ -37,7 +40,7 @@ export function useDrawerFooterFrame(
       // offsetTop ignores the transform, the bounding box does not
       const visibleBottom = drawer.value.offsetTop + drawer.value.offsetHeight;
       const height = Math.max(
-        minContainerHeight(container.value),
+        minContainerHeight(),
         visibleBottom - container.value.getBoundingClientRect().top,
       );
       container.value.style.height = `${height}px`;
@@ -51,10 +54,9 @@ export function useDrawerFooterFrame(
 
   // When the drawer closes, the first content row (the title) and the footer
   // leave the screen together
-  function minContainerHeight(container: HTMLElement) {
+  function minContainerHeight() {
     const firstRow = scroller.value?.querySelector<HTMLElement>(":scope > *");
-    const footer = container.querySelector<HTMLElement>('[data-slot="footer"]');
-    return (firstRow?.offsetHeight ?? 0) + (footer?.offsetHeight ?? 0);
+    return (firstRow?.offsetHeight ?? 0) + (footer.value?.offsetHeight ?? 0);
   }
 
   function followDrawer() {
@@ -64,33 +66,56 @@ export function useDrawerFooterFrame(
     }
   }
 
-  function fitToContent() {
-    const footer = container.value?.querySelector<HTMLElement>(
-      '[data-slot="footer"]',
+  function measureContent(scroller: HTMLElement) {
+    // scrollHeight never gets lower than the box, so measure where the content ends.
+    // A hidden content sits above the scroller top and must not shrink the result.
+    const lastRow = scroller.lastElementChild;
+    if (!lastRow) {
+      return 0;
+    }
+    return Math.max(
+      0,
+      lastRow.getBoundingClientRect().bottom -
+        scroller.getBoundingClientRect().top +
+        scroller.scrollTop,
     );
+  }
+
+  function fitToContent() {
     if (
       !options.isVisible() ||
       !container.value ||
       !drawer.value ||
       !scroller.value ||
-      !footer
+      !footer.value
     ) {
       return;
     }
-    // scrollHeight never gets lower than the box, so measure where the content ends
-    const lastRow = scroller.value.lastElementChild;
-    const scrollerContentHeight = lastRow
-      ? lastRow.getBoundingClientRect().bottom -
-        scroller.value.getBoundingClientRect().top +
-        scroller.value.scrollTop
-      : 0;
-    const contentHeight =
-      container.value.offsetTop + scrollerContentHeight + footer.offsetHeight;
+    const containerElement = container.value;
+    const drawerElement = drawer.value;
+    const footerElement = footer.value;
     // vaul places a px snap point this far above the bottom of the window
-    const snapHeight =
-      contentHeight + window.innerHeight - drawer.value.offsetHeight;
-    contentSnapHeight.value =
-      snapHeight < options.maxSnapHeight() ? snapHeight : null;
+    const snapPointFor = (contentHeight: number) =>
+      contentHeight + window.innerHeight - drawerElement.offsetHeight;
+    const snapHeight = snapPointFor(
+      containerElement.offsetTop +
+        measureContent(scroller.value) +
+        footerElement.offsetHeight,
+    );
+    const footerSnapHeight = snapPointFor(
+      containerElement.offsetTop + footerElement.offsetHeight,
+    );
+    // The footer cannot scroll, so it may open the drawer past the partial
+    // limit, and fully on short screens, when the rest of the content would
+    // only be scrolled away.
+    const maxSnapHeight = options.maxSnapHeight();
+    const footerNeedsMoreRoom =
+      drawerElement.offsetHeight > 0 && footerSnapHeight > maxSnapHeight;
+    contentSnapHeight.value = footerNeedsMoreRoom
+      ? Math.min(snapHeight, window.innerHeight)
+      : snapHeight < maxSnapHeight
+        ? snapHeight
+        : null;
     followDrawer();
   }
 
@@ -103,6 +128,7 @@ export function useDrawerFooterFrame(
   useEventListener(drawer, "pointerup", () => setPressed(false));
   useEventListener(drawer, "pointercancel", () => setPressed(false));
   useEventListener(window, "resize", fitToContent);
+  useResizeObserver(footer, fitToContent);
   watch([scroller, options.itemCount, options.isVisible], fitToContent, {
     flush: "post",
   });

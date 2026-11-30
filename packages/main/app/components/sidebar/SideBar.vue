@@ -16,6 +16,9 @@ const uiStore = useSidebarStore();
 
 // The map panel opens partially, so the map stays visible while layers change
 const panelSnapPoint = inject(panelSnapPointKey, ref(null));
+// On mobile the open background list takes the whole drawer, the cart comes back
+// when the panel closes or shows another sidebar.
+const isBackgroundListOpen = ref(false);
 watch(
   () => uiStore.currentSidebar,
   (sidebar) => {
@@ -35,6 +38,18 @@ defineSlots<{
 }>();
 
 const isDesktop = useIsDesktop();
+// The background list only lives in the mobile cart drawer
+watch(
+  () =>
+    isVisible &&
+    !isDesktop.value &&
+    uiStore.currentSidebar === SidebarType.LAYER_CART,
+  (isCartDrawerShown) => {
+    if (!isCartDrawerShown) {
+      isBackgroundListOpen.value = false;
+    }
+  },
+);
 // On mobile the cart and the catalog are bottom drawers, side column
 // only shows on desktop.
 const isSidebarContentVisible = computed(() => isDesktop.value);
@@ -91,14 +106,18 @@ watch(
         :collapseLabel="t('layerCart.collapse')"
         :hasHeader="false"
         :itemCount="mapLayers.value.length"
+        :isFooterExpanded="isBackgroundListOpen"
         :isVisible="isVisible"
         @close="uiStore.closeSidebar()"
       >
-        <LayerCart :mapLayers="mapLayers" />
+        <LayerCart :mapLayers="mapLayers" :isHidden="isBackgroundListOpen" />
         <!-- The side column is hidden on mobile, so the drawer shows its own background selector -->
         <template v-if="!isDesktop" #footer>
-          <div class="border-t border-default px-2 py-4">
-            <BackgroundSelector />
+          <div
+            :class="{ 'border-t border-default': !isBackgroundListOpen }"
+            class="px-2 py-4"
+          >
+            <BackgroundSelector v-model:open="isBackgroundListOpen" />
           </div>
         </template>
       </ResponsivePanel>
