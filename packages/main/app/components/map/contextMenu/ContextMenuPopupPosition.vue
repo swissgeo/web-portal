@@ -15,25 +15,24 @@ const { rows, isLoading } = useContextMenuPosition(
 </script>
 
 <template>
-  <div class="divide-y divide-gray-100">
-    <div v-if="isLoading" class="flex flex-col gap-2 px-4 py-3">
-      <div
-        v-for="i in 6"
-        :key="i"
-        class="grid grid-cols-[minmax(8.75rem,auto)_minmax(0,1fr)_auto] items-center gap-4"
-      >
-        <USkeleton class="h-4 w-30 rounded" />
-        <USkeleton class="h-4 rounded" />
-        <USkeleton class="size-7 rounded" />
-      </div>
+  <div v-if="isLoading" class="flex flex-col gap-2 px-4 py-3">
+    <div
+      v-for="i in 6"
+      :key="i"
+      class="grid grid-cols-[minmax(8.75rem,auto)_minmax(0,1fr)_auto] items-center gap-4"
+    >
+      <USkeleton class="h-4 w-30 rounded" />
+      <USkeleton class="h-4 rounded" />
+      <USkeleton class="size-7 rounded" />
     </div>
-    <MapContextMenuPopupRow
-      v-else
-      v-for="row in rows"
-      :key="row.label"
-      :label="row.label"
-      :label-link="row.labelLink"
-      :value="row.value"
-    />
   </div>
+  <MapContextMenuPopupRow
+    v-else
+    v-for="row in rows"
+    :key="row.label"
+    :label="row.label"
+    :label-link="row.labelLink"
+    :value="row.value"
+    class="mb-2 last:mb-0"
+  />
 </template>
