@@ -682,6 +682,9 @@
     "blockedContent": "(Link rimosso per motivi di sicurezza)",
     "noInformation": "Nessuna informazione disponibile.",
     "popupTitle": "Informazioni sull'oggetto",
+    "close": "Chiudi le informazioni sull'oggetto",
+    "expand": "Ingrandisci le informazioni sull'oggetto",
+    "collapse": "Riduci le informazioni sull'oggetto",
     "featureFlag": {
       "notAvailable": "La finestra «Informazioni sull'oggetto» non è ancora disponibile.",
       "workingOnIt": "Seguirà in una versione successiva."

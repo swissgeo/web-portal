@@ -1,17 +1,21 @@
 <script lang="ts" setup>
-import type { TabsItem } from "@nuxt/ui";
+import type { AccordionItem, TabsItem } from "@nuxt/ui";
 
 import { useFeaturesStore } from "@swissgeo/feature";
 import { useLayerStore } from "@swissgeo/layers";
 
 import FeatureInfoLayerPage from "./FeatureInfoLayerPage.vue";
 
+// Stacked shows every layer below the other, for narrow screens
+const { isStacked = false } = defineProps<{ isStacked?: boolean }>();
+
 const featureStore = useFeaturesStore();
 const layerStore = useLayerStore();
 
 const featureDataByUuid = computed(() => featureStore.selectedFeaturesByUuid);
 
-const tabs: Ref<TabsItem[]> = computed(() =>
+// The stacked list and the tabs show the same layers
+const tabs: Ref<Array<AccordionItem & TabsItem>> = computed(() =>
   Object.entries(featureDataByUuid.value).map(([layerUuid, featuresData]) => {
     const layer = layerStore.getLayer(layerUuid);
     return {
@@ -29,7 +33,22 @@ watch(featureDataByUuid, () => {
 });
 </script>
 <template>
+  <!-- A single layer opens at once, several start closed so all their names fit -->
+  <UAccordion
+    v-if="isStacked"
+    :items="tabs"
+    type="multiple"
+    :default-value="tabs.length === 1 ? Object.keys(featureDataByUuid) : []"
+    class="px-4 pb-4"
+    :ui="{ label: 'text-sm font-semibold text-highlighted' }"
+    data-testid="feature-info-sections"
+  >
+    <template #content="{ item }">
+      <FeatureInfoLayerPage :features-data="item.featuresData" />
+    </template>
+  </UAccordion>
   <UTabs
+    v-else
     v-model="active"
     :items="tabs"
     data-testid="feature-info-tabs"
