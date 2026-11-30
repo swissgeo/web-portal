@@ -28,6 +28,7 @@ const tabs = computed(() => [
   <div
     v-show="isVisible"
     class="pointer-events-none flex flex-col items-center"
+    data-testid="context-menu-popup"
   >
     <MapPin
       aria-hidden="true"
