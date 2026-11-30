@@ -2,7 +2,7 @@
 import { usePositionStore } from "@swissgeo/map";
 import { useI18n } from "vue-i18n";
 
-const props = defineProps<{
+defineProps<{
   coordinate: [number, number] | null;
   isVisible: boolean;
   close: () => void;
@@ -13,21 +13,14 @@ const { t } = useI18n();
 const { isEnabled } = useFeatureFlags();
 const { cmsUrl } = useCmsUrl();
 
-const isCollapsed = ref(false);
-
 const tabs = computed(() => [
   { label: t("map.contextMenuPopup.tabPosition"), slot: "position" as const },
-  { label: t("map.contextMenuPopup.tabShare"), slot: "share" as const },
-]);
-
-watch(
-  () => props.isVisible,
-  (visible) => {
-    if (visible) {
-      isCollapsed.value = false;
-    }
+  {
+    label: t("map.contextMenuPopup.tabShare"),
+    slot: "share" as const,
+    disabled: true,
   },
-);
+]);
 </script>
 
 <template>
@@ -45,14 +38,6 @@ watch(
       }}</span>
       <div class="flex items-center gap-1">
         <UButton
-          :icon="isCollapsed ? 'i-lucide-chevron-down' : 'i-lucide-chevron-up'"
-          color="primary"
-          variant="ghost"
-          square
-          size="xs"
-          @click="isCollapsed = !isCollapsed"
-        />
-        <UButton
           icon="i-lucide-x"
           color="primary"
           variant="ghost"
@@ -63,19 +48,17 @@ watch(
       </div>
     </div>
 
-    <div v-show="!isCollapsed">
-      <UTabs :items="tabs" variant="link" size="sm" :unmount-on-hide="false">
-        <template #position>
-          <MapContextMenuPopupPosition
-            :coordinate="coordinate"
-            :projection="positionStore.projection"
-          />
-        </template>
-        <template #share>
-          <MapContextMenuPopupShare />
-        </template>
-      </UTabs>
-    </div>
+    <UTabs :items="tabs" variant="link" size="sm" :unmount-on-hide="false">
+      <template #position>
+        <MapContextMenuPopupPosition
+          :coordinate="coordinate"
+          :projection="positionStore.projection"
+        />
+      </template>
+      <template #share>
+        <MapContextMenuPopupShare />
+      </template>
+    </UTabs>
   </div>
   <div
     v-else
