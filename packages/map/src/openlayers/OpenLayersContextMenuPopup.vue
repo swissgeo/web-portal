@@ -48,7 +48,7 @@ onUnmounted(() => olMap?.value?.removeOverlay(overlay));
 </script>
 
 <template>
-  <div @click.right.stop ref="popupEl" class="w-96">
+  <div @click.right.stop ref="popupEl">
     <slot :coordinate="coordinate" :is-visible="isVisible" :close="close" />
   </div>
 </template>
