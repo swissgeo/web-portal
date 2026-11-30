@@ -53,13 +53,14 @@ const tabs = computed(() => [
         square: true,
       }"
       :ui="{
-        root: 'rounded-md p-4 pb-8',
+        root: 'max-h-96 overflow-y-auto overscroll-contain rounded-md p-4 pb-8',
         title: 'font-semibold text-highlighted border-b border-default pb-4',
         description: 'mt-2',
       }"
       @update:open="close"
       @click.stop
       @click.right.stop
+      @wheel.stop
     >
       <template #description>
         <UTabs
@@ -92,11 +93,12 @@ const tabs = computed(() => [
       variant="outline"
       class="pointer-events-auto mt-2.5 w-full"
       :ui="{
-        root: 'light rounded-md px-2 py-1',
+        root: 'light max-h-96 overflow-y-auto overscroll-contain rounded-md px-2 py-1',
         description: 'text-xs font-medium text-highlighted',
       }"
       @click.stop
       @click.right.stop
+      @wheel.stop
     >
       <template #description>
         <p>{{ t("map.contextMenuPopup.featureFlag.notAvailable") }}</p>
