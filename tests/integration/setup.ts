@@ -255,7 +255,7 @@ export async function mockThesaurus(page: Page) {
  * of these flows and would cover the search results, so close it if it shows.
  */
 export async function dismissToasts(page: Page) {
-  const close = page.locator('[data-slot="root"] [data-slot="close"]');
+  const close = page.locator('[data-slot="root"] [data-slot="close"]:visible');
   if (await close.count()) {
     await close.first().click();
   }
