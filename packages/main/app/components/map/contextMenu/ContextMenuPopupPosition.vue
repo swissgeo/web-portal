@@ -20,10 +20,10 @@ const { rows, isLoading } = useContextMenuPosition(
       <div
         v-for="i in 6"
         :key="i"
-        class="flex items-center justify-between gap-4"
+        class="grid grid-cols-[minmax(8.75rem,auto)_minmax(0,1fr)_auto] items-center gap-4"
       >
         <USkeleton class="h-4 w-30 rounded" />
-        <USkeleton class="h-4 flex-1 rounded" />
+        <USkeleton class="h-4 rounded" />
         <USkeleton class="size-7 rounded" />
       </div>
     </div>

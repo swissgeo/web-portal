@@ -9,8 +9,10 @@ const { copy, copied } = useClipboard({ legacy: true }); // legacy: true enables
 </script>
 
 <template>
-  <div class="flex justify-between gap-4 px-4 py-2 text-sm font-medium">
-    <div class="min-w-35 text-highlighted">
+  <div
+    class="grid grid-cols-[minmax(8.75rem,auto)_minmax(0,1fr)_auto] items-center gap-4 px-4 py-2 text-sm font-medium"
+  >
+    <div class="text-highlighted">
       <template v-if="labelLink">
         <UButton
           :to="labelLink"
@@ -33,7 +35,7 @@ const { copy, copied } = useClipboard({ legacy: true }); // legacy: true enables
         {{ label }}
       </span>
     </div>
-    <span class="text-accent flex-1 whitespace-pre-line">
+    <span class="text-accent whitespace-pre-line">
       {{ value }}
     </span>
     <UButton
