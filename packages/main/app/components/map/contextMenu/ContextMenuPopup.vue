@@ -27,13 +27,13 @@ const tabs = computed(() => [
   <div
     v-if="isEnabled('enablePositionPopup')"
     v-show="isVisible"
-    class="light overflow-hidden rounded-md bg-default text-default shadow-lg ring-1 ring-default"
+    class="overflow-hidden rounded-md bg-default p-4 pb-8 text-default shadow-lg ring-1 ring-default"
     @click.stop
   >
     <div
-      class="flex items-center justify-between border-b border-gray-200 px-4 py-2"
+      class="mb-2 flex items-center justify-between border-b border-default pb-4"
     >
-      <span class="text-sm font-semibold text-gray-800">{{
+      <span class="text-sm font-semibold text-highlighted">{{
         t("map.contextMenuPopup.title")
       }}</span>
       <div class="flex items-center gap-1">
@@ -48,7 +48,18 @@ const tabs = computed(() => [
       </div>
     </div>
 
-    <UTabs :items="tabs" variant="link" size="sm" :unmount-on-hide="false">
+    <UTabs
+      :items="tabs"
+      color="primary"
+      variant="link"
+      size="sm"
+      :unmount-on-hide="false"
+      :ui="{
+        trigger:
+          'data-[state=active]:text-primary-900 dark:data-[state=active]:text-primary-50 data-[state=inactive]:text-primary font-medium',
+        indicator: 'bg-primary-900 dark:bg-primary-50',
+      }"
+    >
       <template #position>
         <MapContextMenuPopupPosition
           :coordinate="coordinate"
