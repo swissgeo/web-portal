@@ -23,6 +23,10 @@ function setupOverlay() {
     offset: [0, -PIN_TIP_OFFSET_PX],
     stopEvent: true,
   });
+  const overlayElement = overlay.getElement();
+  if (overlayElement) {
+    overlayElement.style.pointerEvents = "none";
+  }
   // The watch is intentionally nested here so it only runs once the overlay instance exists.
   watch(
     () => olMap?.value,
@@ -51,7 +55,7 @@ onUnmounted(() => olMap?.value?.removeOverlay(overlay));
 </script>
 
 <template>
-  <div @click.right.stop ref="popupEl">
+  <div ref="popupEl">
     <slot :coordinate="coordinate" :is-visible="isVisible" :close="close" />
   </div>
 </template>

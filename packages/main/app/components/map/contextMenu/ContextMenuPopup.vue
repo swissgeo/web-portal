@@ -25,7 +25,10 @@ const tabs = computed(() => [
 </script>
 
 <template>
-  <div v-show="isVisible" class="flex flex-col items-center" @click.stop>
+  <div
+    v-show="isVisible"
+    class="pointer-events-none flex flex-col items-center"
+  >
     <MapPin
       aria-hidden="true"
       class="pointer-events-none size-14 fill-[#D4311F] text-[#D4311F] drop-shadow-md [&>circle]:fill-none"
@@ -42,7 +45,7 @@ const tabs = computed(() => [
       :title="t('map.contextMenuPopup.title')"
       color="neutral"
       variant="outline"
-      class="mt-2.5 w-full"
+      class="pointer-events-auto mt-2.5 w-full"
       :close="{
         color: 'primary',
         variant: 'ghost',
@@ -55,6 +58,8 @@ const tabs = computed(() => [
         description: 'mt-2',
       }"
       @update:open="close"
+      @click.stop
+      @click.right.stop
     >
       <template #description>
         <UTabs
@@ -85,11 +90,13 @@ const tabs = computed(() => [
       v-else
       color="neutral"
       variant="outline"
-      class="mt-2.5 w-full"
+      class="pointer-events-auto mt-2.5 w-full"
       :ui="{
         root: 'light rounded-md px-2 py-1',
         description: 'text-xs font-medium text-highlighted',
       }"
+      @click.stop
+      @click.right.stop
     >
       <template #description>
         <p>{{ t("map.contextMenuPopup.featureFlag.notAvailable") }}</p>
