@@ -165,7 +165,7 @@ export default defineNuxtConfig({
         enableCmsSearch: false,
         enableMobileUi: false,
         enableFeatureInfo: false,
-        enablePositionPopup: false,
+        enablePositionPopup: true,
         enableReportIssueForm: false,
         tools: {
           enableMeasure: false,
