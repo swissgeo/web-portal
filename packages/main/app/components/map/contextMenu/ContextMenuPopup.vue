@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import { MapPin } from "@lucide/vue";
-import { usePositionStore } from "@swissgeo/map";
+import { panelSnapPointKey } from "~/types/injectionKeys";
 import { useI18n } from "vue-i18n";
+
+import ResponsivePanel from "@/components/sidebar/ResponsivePanel.vue";
+
+import ContextMenuPopupContent from "./ContextMenuPopupContent.vue";
 
 defineProps<{
   coordinate: [number, number] | null;
@@ -9,19 +13,13 @@ defineProps<{
   close: () => void;
 }>();
 
-const positionStore = usePositionStore();
 const { t } = useI18n();
 const { isEnabled } = useFeatureFlags();
-const { cmsUrl } = useCmsUrl();
+const isDesktop = useIsDesktop();
 
-const tabs = computed(() => [
-  { label: t("map.contextMenuPopup.tabPosition"), slot: "position" as const },
-  {
-    label: t("map.contextMenuPopup.tabShare"),
-    slot: "share" as const,
-    disabled: true,
-  },
-]);
+provide(panelSnapPointKey, ref(null));
+
+const isPositionAvailable = computed(() => isEnabled("enablePositionPopup"));
 </script>
 
 <template>
@@ -41,81 +39,63 @@ const tabs = computed(() => [
       }"
       data-testid="context-menu-pin"
     />
-    <UAlert
-      v-if="isEnabled('enablePositionPopup')"
+    <template v-if="isDesktop">
+      <UAlert
+        v-if="isPositionAvailable"
+        :title="t('map.contextMenuPopup.title')"
+        color="neutral"
+        variant="outline"
+        class="pointer-events-auto mt-2.5 w-full"
+        :close="{
+          color: 'primary',
+          variant: 'ghost',
+          size: 'xs',
+          square: true,
+        }"
+        :ui="{
+          root: 'max-h-96 overflow-y-auto overscroll-contain rounded-md p-4 pb-8',
+          title: 'font-semibold text-highlighted border-b border-default pb-4',
+          description: 'mt-2',
+        }"
+        @update:open="close"
+        @click.stop
+        @click.right.stop
+        @wheel.stop
+      >
+        <template #description>
+          <ContextMenuPopupContent :coordinate :enabled="true" />
+        </template>
+      </UAlert>
+      <UAlert
+        v-else
+        color="neutral"
+        variant="outline"
+        class="pointer-events-auto mt-2.5 w-full"
+        :ui="{
+          root: 'light max-h-96 overflow-y-auto overscroll-contain rounded-md px-2 py-1',
+          description: 'text-xs font-medium text-highlighted',
+        }"
+        @click.stop
+        @click.right.stop
+        @wheel.stop
+      >
+        <template #description>
+          <ContextMenuPopupContent :coordinate :enabled="false" />
+        </template>
+      </UAlert>
+    </template>
+    <ResponsivePanel
+      v-else-if="isVisible"
       :title="t('map.contextMenuPopup.title')"
-      color="neutral"
-      variant="outline"
-      class="pointer-events-auto mt-2.5 w-full"
-      :close="{
-        color: 'primary',
-        variant: 'ghost',
-        size: 'xs',
-        square: true,
-      }"
-      :ui="{
-        root: 'max-h-96 overflow-y-auto overscroll-contain rounded-md p-4 pb-8',
-        title: 'font-semibold text-highlighted border-b border-default pb-4',
-        description: 'mt-2',
-      }"
-      @update:open="close"
-      @click.stop
-      @click.right.stop
-      @wheel.stop
+      :closeLabel="t('map.contextMenuPopup.close')"
+      :expandLabel="t('map.contextMenuPopup.expand')"
+      :collapseLabel="t('map.contextMenuPopup.collapse')"
+      :isVisible="isVisible"
+      @close="close"
     >
-      <template #description>
-        <UTabs
-          :items="tabs"
-          color="primary"
-          variant="link"
-          size="sm"
-          :unmount-on-hide="false"
-          :ui="{
-            trigger:
-              'data-[state=active]:text-primary-900 dark:data-[state=active]:text-primary-50 data-[state=inactive]:text-primary font-medium',
-            indicator: 'bg-primary-900 dark:bg-primary-50',
-          }"
-        >
-          <template #position>
-            <MapContextMenuPopupPosition
-              :coordinate="coordinate"
-              :projection="positionStore.projection"
-            />
-          </template>
-          <template #share>
-            <MapContextMenuPopupShare />
-          </template>
-        </UTabs>
-      </template>
-    </UAlert>
-    <UAlert
-      v-else
-      color="neutral"
-      variant="outline"
-      class="pointer-events-auto mt-2.5 w-full"
-      :ui="{
-        root: 'light max-h-96 overflow-y-auto overscroll-contain rounded-md px-2 py-1',
-        description: 'text-xs font-medium text-highlighted',
-      }"
-      @click.stop
-      @click.right.stop
-      @wheel.stop
-    >
-      <template #description>
-        <p>{{ t("map.contextMenuPopup.featureFlag.notAvailable") }}</p>
-        <UButton
-          :to="cmsUrl(t('toolbox.featureFlag.links.roadmap'))"
-          variant="link"
-          size="xs"
-          target="_blank"
-          class="mt-2"
-          :ui="{
-            base: 'p-0',
-          }"
-        >
-          {{ t("map.contextMenuPopup.featureFlag.workingOnIt") }}
-        </UButton>
-      </template>
-    </UAlert>
+      <div class="p-4">
+        <ContextMenuPopupContent :coordinate :enabled="isPositionAvailable" />
+      </div>
+    </ResponsivePanel>
   </div>
 </template>
