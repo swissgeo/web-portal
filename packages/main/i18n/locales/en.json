@@ -682,6 +682,9 @@
     "blockedContent": "(Link removed for security reasons)",
     "noInformation": "No information available.",
     "popupTitle": "Feature information",
+    "close": "Close feature information",
+    "expand": "Enlarge feature information",
+    "collapse": "Shrink feature information",
     "featureFlag": {
       "notAvailable": "The feature information window is not available yet.",
       "workingOnIt": "It will follow in a later version."

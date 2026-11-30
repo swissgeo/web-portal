@@ -2,6 +2,7 @@ import type * as layersModule from "@swissgeo/layers";
 import type { MapClickEvent } from "@swissgeo/map";
 
 import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
+import { flushPromises } from "@vue/test-utils";
 import { useToolboxStore } from "~/stores/toolbox";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { computed, defineComponent } from "vue";
@@ -9,6 +10,21 @@ import { computed, defineComponent } from "vue";
 import BaseMapViewer from "../BaseMapViewer.vue";
 
 const DISTRIBUTION_URL = "https://example.test/distributions";
+
+const { featureState, isDesktop, recenterAboveDrawer, toastAdd } = vi.hoisted(
+  () => ({
+    featureState: { hasSelectedFeatures: false, isFeatureInfoEnabled: true },
+    isDesktop: { value: true },
+    recenterAboveDrawer: vi.fn(),
+    toastAdd: vi.fn(),
+  }),
+);
+
+mockNuxtImport("useIsDesktop", () => () => isDesktop);
+mockNuxtImport("useToaster", () => () => ({ add: toastAdd }));
+vi.mock("@/components/featuresinfo/useRecenterAboveDrawer", () => ({
+  useRecenterAboveDrawer: () => ({ recenterAboveDrawer }),
+}));
 
 const LAYER_1_FEATURE_INFO = {
   protocol: "geoadmin:features",
@@ -84,7 +100,9 @@ vi.mock("@swissgeo/feature", () => ({
   FEATURE_LIMIT: 10,
 
   useFeaturesStore: () => ({
-    hasSelectedFeatures: false,
+    get hasSelectedFeatures() {
+      return featureState.hasSelectedFeatures;
+    },
     $reset: vi.fn(),
     getWmsCapability: vi.fn(() => undefined),
   }),
@@ -110,7 +128,7 @@ mockNuxtImport("useRuntimeConfig", () => () => {
       ...config.public,
       featureFlags: {
         ...config.public.featureFlags,
-        enableFeatureInfo: true,
+        enableFeatureInfo: featureState.isFeatureInfoEnabled,
         enablePositionPopup: true,
       },
     },
@@ -467,5 +485,67 @@ describe("BaseMapViewer — identify-source filtering", () => {
     );
 
     expect(uuids).toEqual(["layer-1", "layer-2"]);
+  });
+});
+
+describe("BaseMapViewer — feature info on mobile", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    setAllLayersVisible();
+    isDesktop.value = false;
+    featureState.isFeatureInfoEnabled = true;
+    selectFeaturesSpy.mockImplementation(() => {
+      featureState.hasSelectedFeatures = true;
+      return Promise.resolve();
+    });
+  });
+
+  async function tapMap() {
+    const wrapper = await mountSuspended(BaseMapViewer, {
+      global: {
+        stubs: {
+          ClientOnly: { template: "<div><slot /></div>" },
+          MapModule: MapModuleStub,
+          SourceToMapDataConverter: SourceToMapDataConverterStub,
+          Toolbox: ToolboxStub,
+          FeaturesinfoFeatureInfoDrawer: true,
+        },
+      },
+    });
+    wrapper.getComponent(MapModuleStub).vm.$emit("map-click", clickEvent());
+    await vi.waitFor(() => expect(selectFeaturesSpy).toHaveBeenCalledOnce());
+    await flushPromises();
+  }
+
+  it("moves the tapped point above the drawer when the tap has hits", async () => {
+    await tapMap();
+
+    expect(recenterAboveDrawer).toHaveBeenCalledOnce();
+    expect(toastAdd).not.toHaveBeenCalled();
+  });
+
+  it("shows a toast instead of the drawer when the tap has no hits", async () => {
+    selectFeaturesSpy.mockImplementation(() => {
+      featureState.hasSelectedFeatures = false;
+      return Promise.resolve();
+    });
+
+    await tapMap();
+
+    expect(toastAdd).toHaveBeenCalledWith(
+      expect.objectContaining({
+        description: "No information available.",
+      }),
+    );
+    expect(recenterAboveDrawer).not.toHaveBeenCalled();
+  });
+
+  it("shows a toast when the feature info flag is off", async () => {
+    featureState.isFeatureInfoEnabled = false;
+
+    await tapMap();
+
+    expect(toastAdd).toHaveBeenCalledOnce();
+    expect(recenterAboveDrawer).not.toHaveBeenCalled();
   });
 });

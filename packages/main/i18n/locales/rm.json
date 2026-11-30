@@ -682,6 +682,9 @@
     "blockedContent": "(Link allontanà per motivs da segirezza)",
     "noInformation": "Naginas infurmaziuns disponiblas.",
     "popupTitle": "Infurmaziuns davart l'object",
+    "close": "Serrar las infurmaziuns davart l'object",
+    "expand": "Engrondir las infurmaziuns davart l'object",
+    "collapse": "Reducir las infurmaziuns davart l'object",
     "featureFlag": {
       "notAvailable": "La fanestra «Infurmaziuns davart l'object» n'è anc betg disponibla.",
       "workingOnIt": "El suonda en ina versiun posteriura."

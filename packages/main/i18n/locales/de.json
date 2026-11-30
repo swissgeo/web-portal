@@ -682,6 +682,9 @@
     "blockedContent": "(Link aus Sicherheitsgründen entfernt)",
     "noInformation": "Keine Informationen verfügbar.",
     "popupTitle": "Objektinformationen",
+    "close": "Objektinformationen schliessen",
+    "expand": "Objektinformationen vergrössern",
+    "collapse": "Objektinformationen verkleinern",
     "featureFlag": {
       "notAvailable": "Das Fenster «Objektinformationen» ist noch nicht verfügbar.",
       "workingOnIt": "Es folgt in einer späteren Version."

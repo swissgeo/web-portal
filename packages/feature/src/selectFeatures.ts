@@ -58,6 +58,11 @@ export async function selectFeatures(
     ),
   );
 
+  // A newer click or a close aborted this one, its results are stale
+  if (abortSignal?.aborted) {
+    return;
+  }
+
   const storePayload: Record<string, FeatureData[]> = {};
 
   for (let i = 0; i < results.length; i++) {
