@@ -38,7 +38,7 @@ const tabs = computed(() => [
     }"
     :ui="{
       root: 'rounded-md p-4 pb-8',
-      title: 'font-semibold text-highlighted',
+      title: 'font-semibold text-highlighted border-b border-default pb-4',
       description: 'mt-2',
     }"
     @update:open="close"
