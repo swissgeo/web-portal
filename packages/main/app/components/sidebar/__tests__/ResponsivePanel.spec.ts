@@ -79,13 +79,11 @@ function mountPanel(
 function mountPanelWithFooter(
   itemCount = 1,
   isVisible = true,
-  contentVersion = 0,
   sharedSnapPoint?: Ref<number | string | null>,
 ) {
   return mount(ResponsivePanel, {
     props: {
       itemCount,
-      contentVersion,
       isVisible,
       title: "Map",
       closeLabel: "Close",
@@ -108,6 +106,7 @@ function layOut(
   wrapper: ReturnType<typeof mountPanelWithFooter>,
   contentHeight: number,
   footerHeight = 100,
+  drawerHeight = 608,
 ) {
   const drawer = wrapper.get("[data-testid='drawer']").element as HTMLElement;
   const container = wrapper.get("[data-slot='container']")
@@ -115,7 +114,7 @@ function layOut(
   const footer = wrapper.get("[data-slot='footer']").element as HTMLElement;
   Object.defineProperties(drawer, {
     offsetTop: { value: 96 },
-    offsetHeight: { value: 608 },
+    offsetHeight: { value: drawerHeight },
     getAnimations: { value: () => [] },
   });
   Object.defineProperty(container, "offsetTop", { value: 20 });
@@ -483,19 +482,16 @@ describe("ResponsivePanel.vue", () => {
         ).toEqual(["380px", 1]);
       });
 
-      it("measures the content again when the footer changes", async () => {
+      it("opens fully when the footer is taller than the window allows", async () => {
         const wrapper = mountPanelWithFooter();
         await flushPromises();
-        layOut(wrapper, 60);
+        layOut(wrapper, 0, 500, 200);
         window.dispatchEvent(new Event("resize"));
         await nextTick();
-        setContentHeight(wrapper, 100);
-        await wrapper.setProps({ contentVersion: 1 });
-        await flushPromises();
 
         expect(
           wrapper.getComponent({ name: "UDrawer" }).props("snapPoints"),
-        ).toEqual(["380px", 1]);
+        ).toEqual(["768px", 1]);
       });
 
       it("grows past the partial limit when the footer alone needs it", async () => {
@@ -543,7 +539,7 @@ describe("ResponsivePanel.vue", () => {
 
       it("shrinks a fully open drawer down to the footer height", async () => {
         const sharedSnapPoint = ref<number | string | null>(1);
-        const wrapper = mountPanelWithFooter(1, true, 0, sharedSnapPoint);
+        const wrapper = mountPanelWithFooter(1, true, sharedSnapPoint);
         await flushPromises();
         layOut(wrapper, 0, 500);
         window.dispatchEvent(new Event("resize"));
@@ -553,6 +549,27 @@ describe("ResponsivePanel.vue", () => {
         await flushPromises();
 
         expect(sharedSnapPoint.value).toBe("680px");
+      });
+
+      it("returns to the full height after the footer closes", async () => {
+        const sharedSnapPoint = ref<number | string | null>(1);
+        const wrapper = mountPanelWithFooter(1, true, sharedSnapPoint);
+        await flushPromises();
+        layOut(wrapper, 0, 500);
+        window.dispatchEvent(new Event("resize"));
+        await nextTick();
+
+        await wrapper.setProps({ isFooterExpanded: true });
+        await flushPromises();
+        expect(sharedSnapPoint.value).toBe("680px");
+
+        await wrapper.setProps({ isFooterExpanded: false });
+        wrapper
+          .get("[data-testid='drawer']")
+          .element.dispatchEvent(new Event("transitionend"));
+        await nextTick();
+
+        expect(sharedSnapPoint.value).toBe(1);
       });
 
       it("does not expand from the keyboard button while the footer is open", async () => {

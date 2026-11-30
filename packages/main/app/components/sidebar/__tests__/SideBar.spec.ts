@@ -55,7 +55,6 @@ function mountSideBar(
             "closeLabel",
             "isVisible",
             "hasHeader",
-            "contentVersion",
             "isFooterExpanded",
           ],
           emits: ["close"],
@@ -339,11 +338,6 @@ describe("SideBar", () => {
       expect(
         wrapper
           .getComponent({ name: "ResponsivePanel" })
-          .props("contentVersion"),
-      ).toBe(1);
-      expect(
-        wrapper
-          .getComponent({ name: "ResponsivePanel" })
           .props("isFooterExpanded"),
       ).toBe(true);
 
@@ -354,30 +348,8 @@ describe("SideBar", () => {
       expect(
         wrapper
           .getComponent({ name: "ResponsivePanel" })
-          .props("contentVersion"),
-      ).toBe(0);
-      expect(
-        wrapper
-          .getComponent({ name: "ResponsivePanel" })
           .props("isFooterExpanded"),
       ).toBe(false);
-    });
-
-    it("returns to the snap point it had before the background list opened", async () => {
-      const panelSnapPoint = ref<number | string | null>(1);
-      const wrapper = mountSideBar(true, panelSnapPoint);
-      const background = wrapper
-        .getComponent({ name: "ResponsivePanel" })
-        .getComponent({ name: "BackgroundSelector" });
-
-      background.vm.$emit("update:open", true);
-      await nextTick();
-      panelSnapPoint.value = "520px";
-
-      background.vm.$emit("update:open", false);
-      await nextTick();
-
-      expect(panelSnapPoint.value).toBe(1);
     });
 
     it("keeps the snap point a closed panel had when another sidebar opens", async () => {
@@ -412,10 +384,40 @@ describe("SideBar", () => {
       await nextTick();
 
       expect(
-        wrapper
-          .getComponent({ name: "ResponsivePanel" })
-          .props("contentVersion"),
-      ).toBe(0);
+        wrapper.findComponent({ name: "LayerCart" }).props("isHidden"),
+      ).toBe(false);
+    });
+
+    it("closes the background list when the sidebar hides", async () => {
+      const wrapper = mountSideBar();
+      wrapper
+        .getComponent({ name: "ResponsivePanel" })
+        .getComponent({ name: "BackgroundSelector" })
+        .vm.$emit("update:open", true);
+      await nextTick();
+
+      await wrapper.setProps({ isVisible: false });
+      await nextTick();
+
+      expect(
+        wrapper.findComponent({ name: "LayerCart" }).props("isHidden"),
+      ).toBe(false);
+    });
+
+    it("closes the background list when the viewport grows to desktop", async () => {
+      const wrapper = mountSideBar();
+      wrapper
+        .getComponent({ name: "ResponsivePanel" })
+        .getComponent({ name: "BackgroundSelector" })
+        .vm.$emit("update:open", true);
+      await nextTick();
+
+      isDesktop.value = true;
+      await nextTick();
+
+      expect(
+        wrapper.findComponent({ name: "LayerCart" }).props("isHidden"),
+      ).toBe(false);
     });
 
     it("closes the sidebar when the cart panel is closed", () => {
