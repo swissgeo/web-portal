@@ -119,6 +119,11 @@ export function geogesserDistance(
   return Math.hypot(to[0]! - from[0]!, to[1]! - from[1]!);
 }
 
+/** Share of the points removed by the zoom-out steps used in the round */
+export function geogesserZoomPenalty(zoomOuts: number): number {
+  return Math.min(1, Math.max(0, zoomOuts) * GEOGESSER_ZOOM_OUT_PENALTY);
+}
+
 /**
  * Scores a guess. `zoomOuts` is the furthest zoom-out step reached in the
  * round: zooming back in does not cancel the penalty.
@@ -130,10 +135,7 @@ export function geogesserScore(
 ): number {
   const distancePoints =
     GEOGESSER_MAX_POINTS * Math.exp(-distance / GEOGESSER_DISTANCE_SCALE);
-  const penalty = Math.max(
-    0,
-    1 - Math.max(0, zoomOuts) * GEOGESSER_ZOOM_OUT_PENALTY,
-  );
+  const penalty = 1 - geogesserZoomPenalty(zoomOuts);
   return Math.round(distancePoints * penalty * factor);
 }
 

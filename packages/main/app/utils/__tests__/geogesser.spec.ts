@@ -8,6 +8,7 @@ import {
   geogesserDistance,
   geogesserPhotoResolution,
   geogesserScore,
+  geogesserZoomPenalty,
   isGeogesserTrigger,
   pickGeogesserTarget,
 } from "../geogesser";
@@ -60,6 +61,16 @@ describe("geogesser", () => {
 
   it("ignores a negative zoom-out count", () => {
     expect(geogesserScore(0, -2)).toBe(GEOGESSER_MAX_POINTS);
+  });
+
+  it("removes 15% of the points per zoom-out step", () => {
+    expect(geogesserZoomPenalty(0)).toBe(0);
+    expect(geogesserZoomPenalty(1)).toBeCloseTo(0.15);
+    expect(geogesserZoomPenalty(2)).toBeCloseTo(0.3);
+  });
+
+  it("never removes more than all points", () => {
+    expect(geogesserZoomPenalty(20)).toBe(1);
   });
 
   it("does not change the photo resolution without a zoom step", () => {
