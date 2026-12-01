@@ -40,9 +40,20 @@ watch(featureDataByUuid, () => {
     type="multiple"
     :default-value="tabs.length === 1 ? Object.keys(featureDataByUuid) : []"
     class="px-4 pb-4"
-    :ui="{ label: 'text-sm font-semibold text-highlighted' }"
+    :ui="{
+      item: 'border-b-0',
+      trailingIcon: 'hidden',
+      trigger:
+        'px-2 py-2 font-normal text-muted hover:bg-elevated data-[state=open]:bg-elevated data-[state=open]:text-highlighted',
+    }"
     data-testid="feature-info-sections"
   >
+    <template #leading="{ open }">
+      <UIcon
+        :name="open ? 'i-lucide-chevron-down' : 'i-lucide-chevron-right'"
+        class="size-4 shrink-0"
+      />
+    </template>
     <template #content="{ item }">
       <FeatureInfoLayerPage :features-data="item.featuresData" />
     </template>
