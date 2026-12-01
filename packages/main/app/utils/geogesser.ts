@@ -4,65 +4,68 @@
  * gives more points.
  */
 
-/** LV95 coordinate of a municipality, from the geo.admin.ch search service */
+/**
+ * LV95 center point of a settlement, from swissNAMES3D 2026
+ * (point layer, OBJEKTART "Ort", STATUS "offiziell")
+ */
 export type GeogesserPlace = { name: string; coordinate: [number, number] };
 
 export const GEOGESSER_PLACES: GeogesserPlace[] = [
-  { name: "Bern", coordinate: [2_598_634, 1_200_387] },
-  { name: "Zürich", coordinate: [2_682_217, 1_247_945] },
-  { name: "Genève", coordinate: [2_499_959, 1_117_840] },
-  { name: "Basel", coordinate: [2_611_414, 1_267_104] },
-  { name: "Lausanne", coordinate: [2_538_612, 1_153_353] },
-  { name: "Lugano", coordinate: [2_720_031, 1_098_728] },
-  { name: "Luzern", coordinate: [2_665_512, 1_211_883] },
-  { name: "St. Gallen", coordinate: [2_747_115, 1_254_359] },
-  { name: "Chur", coordinate: [2_758_514, 1_188_900] },
-  { name: "Sion", coordinate: [2_592_608, 1_118_392] },
-  { name: "Neuchâtel", coordinate: [2_562_705, 1_207_887] },
-  { name: "Fribourg", coordinate: [2_578_866, 1_183_617] },
-  { name: "Winterthur", coordinate: [2_696_563, 1_261_710] },
-  { name: "Thun", coordinate: [2_612_916, 1_176_599] },
-  { name: "Biel/Bienne", coordinate: [2_587_135, 1_222_071] },
-  { name: "Schaffhausen", coordinate: [2_690_161, 1_286_052] },
-  { name: "Locarno", coordinate: [2_711_536, 1_113_567] },
-  { name: "Bellinzona", coordinate: [2_719_614, 1_118_850] },
-  { name: "Zug", coordinate: [2_682_107, 1_222_853] },
-  { name: "Aarau", coordinate: [2_645_864, 1_249_090] },
-  { name: "Solothurn", coordinate: [2_606_907, 1_228_573] },
-  { name: "Interlaken", coordinate: [2_633_662, 1_170_427] },
-  { name: "Zermatt", coordinate: [2_623_512, 1_093_253] },
-  { name: "Davos", coordinate: [2_784_107, 1_182_025] },
-  { name: "St. Moritz", coordinate: [2_783_867, 1_151_049] },
-  { name: "Montreux", coordinate: [2_561_374, 1_144_234] },
-  { name: "Brig-Glis", coordinate: [2_641_339, 1_126_534] },
-  { name: "Olten", coordinate: [2_634_378, 1_243_336] },
-  { name: "Frauenfeld", coordinate: [2_710_481, 1_268_360] },
-  { name: "Altdorf", coordinate: [2_691_428, 1_193_564] },
-  { name: "Delémont", coordinate: [2_591_878, 1_246_763] },
-  { name: "Yverdon-les-Bains", coordinate: [2_538_453, 1_179_975] },
-  { name: "Martigny", coordinate: [2_573_851, 1_106_228] },
-  { name: "Baden", coordinate: [2_664_346, 1_258_060] },
-  { name: "Grindelwald", coordinate: [2_646_199, 1_163_373] },
-  { name: "Andermatt", coordinate: [2_690_959, 1_163_987] },
-  { name: "Einsiedeln", coordinate: [2_701_486, 1_219_692] },
-  { name: "Appenzell", coordinate: [2_747_949, 1_244_297] },
-  { name: "Nyon", coordinate: [2_507_224, 1_137_612] },
-  { name: "Vevey", coordinate: [2_553_430, 1_143_594] },
-  { name: "Rapperswil-Jona", coordinate: [2_707_620, 1_231_934] },
-  { name: "Arosa", coordinate: [2_772_430, 1_185_764] },
-  { name: "Scuol", coordinate: [2_816_315, 1_186_069] },
-  { name: "Poschiavo", coordinate: [2_801_061, 1_135_779] },
-  { name: "Saas-Fee", coordinate: [2_635_559, 1_103_870] },
-  { name: "La Chaux-de-Fonds", coordinate: [2_554_856, 1_218_308] },
-  { name: "Engelberg", coordinate: [2_675_567, 1_185_777] },
-  { name: "Sarnen", coordinate: [2_657_013, 1_193_898] },
+  { name: "Bern", coordinate: [2_600_227, 1_199_675] },
+  { name: "Zürich", coordinate: [2_683_500, 1_247_184] },
+  { name: "Genève", coordinate: [2_500_226, 1_118_241] },
+  { name: "Basel", coordinate: [2_611_212, 1_267_404] },
+  { name: "Lausanne", coordinate: [2_538_331, 1_152_456] },
+  { name: "Lugano", coordinate: [2_717_163, 1_095_981] },
+  { name: "Luzern", coordinate: [2_665_966, 1_211_624] },
+  { name: "St. Gallen", coordinate: [2_745_972, 1_254_367] },
+  { name: "Chur", coordinate: [2_759_591, 1_191_142] },
+  { name: "Sion", coordinate: [2_593_980, 1_120_186] },
+  { name: "Neuchâtel", coordinate: [2_561_194, 1_204_634] },
+  { name: "Fribourg", coordinate: [2_578_950, 1_183_901] },
+  { name: "Winterthur", coordinate: [2_697_124, 1_261_685] },
+  { name: "Thun", coordinate: [2_614_491, 1_178_759] },
+  { name: "Biel/Bienne", coordinate: [2_585_470, 1_220_617] },
+  { name: "Schaffhausen", coordinate: [2_689_736, 1_283_678] },
+  { name: "Locarno", coordinate: [2_704_943, 1_114_040] },
+  { name: "Bellinzona", coordinate: [2_722_412, 1_117_217] },
+  { name: "Zug", coordinate: [2_681_653, 1_224_673] },
+  { name: "Aarau", coordinate: [2_645_686, 1_249_247] },
+  { name: "Solothurn", coordinate: [2_607_464, 1_228_555] },
+  { name: "Interlaken", coordinate: [2_631_796, 1_170_489] },
+  { name: "Zermatt", coordinate: [2_623_908, 1_096_776] },
+  { name: "Davos", coordinate: [2_781_852, 1_185_223] },
+  { name: "St. Moritz", coordinate: [2_784_225, 1_152_407] },
+  { name: "Montreux", coordinate: [2_559_415, 1_142_337] },
+  { name: "Brig-Glis", coordinate: [2_642_391, 1_129_576] },
+  { name: "Olten", coordinate: [2_634_973, 1_244_524] },
+  { name: "Frauenfeld", coordinate: [2_709_862, 1_268_385] },
+  { name: "Altdorf", coordinate: [2_691_807, 1_193_017] },
+  { name: "Delémont", coordinate: [2_593_292, 1_245_849] },
+  { name: "Yverdon-les-Bains", coordinate: [2_538_993, 1_181_191] },
+  { name: "Martigny", coordinate: [2_571_710, 1_105_567] },
+  { name: "Baden", coordinate: [2_665_507, 1_258_455] },
+  { name: "Grindelwald", coordinate: [2_645_921, 1_163_748] },
+  { name: "Andermatt", coordinate: [2_688_561, 1_165_303] },
+  { name: "Einsiedeln", coordinate: [2_699_239, 1_220_421] },
+  { name: "Appenzell", coordinate: [2_749_068, 1_244_092] },
+  { name: "Nyon", coordinate: [2_507_692, 1_137_431] },
+  { name: "Vevey", coordinate: [2_554_212, 1_145_715] },
+  { name: "Rapperswil-Jona", coordinate: [2_704_345, 1_231_507] },
+  { name: "Arosa", coordinate: [2_770_935, 1_183_226] },
+  { name: "Scuol", coordinate: [2_818_526, 1_187_031] },
+  { name: "Poschiavo", coordinate: [2_801_699, 1_133_909] },
+  { name: "Saas-Fee", coordinate: [2_638_012, 1_106_766] },
+  { name: "La Chaux-de-Fonds", coordinate: [2_553_924, 1_217_063] },
+  { name: "Engelberg", coordinate: [2_673_721, 1_186_029] },
+  { name: "Sarnen", coordinate: [2_661_527, 1_194_265] },
 ];
 
 /** The search text that starts the game */
 export const GEOGESSER_TRIGGER = "geoguessinggame";
 
-/** Largest distance in meters between the target and the place center */
-export const GEOGESSER_MAX_OFFSET = 1_000;
+/** Largest distance in meters between the target and the settlement center */
+export const GEOGESSER_MAX_OFFSET = 400;
 export const GEOGESSER_MAX_POINTS = 5_000;
 /** Distance in meters at which a guess keeps about 37% of the points */
 export const GEOGESSER_DISTANCE_SCALE = 15_000;
