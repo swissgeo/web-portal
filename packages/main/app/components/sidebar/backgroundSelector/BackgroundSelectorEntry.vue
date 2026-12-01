@@ -38,7 +38,7 @@ const layerTranslationKey = computed(() =>
     <div
       class="absolute inset-0 rounded-md"
       :class="
-        isCurrent ? 'border-6 border-default bg-(--ui-border)' : 'bg-white'
+        isCurrent ? 'border-2 border-default bg-(--ui-border)' : 'bg-white'
       "
     >
       <img
@@ -53,8 +53,8 @@ const layerTranslationKey = computed(() =>
       ></div>
     </div>
     <div
-      class="bg-opacity-50 bg-accent absolute right-0 bottom-0 left-0 content-center rounded-sm p-space-2xs text-left text-xs font-medium text-inverted group-hover:bg-accent-hover"
-      :class="isCurrent ? 'mx-1.5 mb-1.5 bg-accent-active' : 'mx-1 mb-1'"
+      class="bg-opacity-50 bg-accent absolute right-0 bottom-0 left-0 mx-1 mb-1 content-center rounded-sm p-space-2xs text-left text-xs font-medium text-inverted group-hover:bg-accent-hover"
+      :class="{ 'bg-accent-active': isCurrent }"
     >
       {{ layerTranslationKey }}
     </div>
