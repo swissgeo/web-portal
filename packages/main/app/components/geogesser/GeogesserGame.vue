@@ -466,16 +466,20 @@ onBeforeUnmount(() => {
       </span>
       <span
         v-if="round.maxZoomOut > 0"
-        class="flex items-center gap-2 tabular-nums"
+        data-testid="geogesser-zoom-level"
+        class="tabular-nums"
       >
-        <span data-testid="geogesser-zoom-level">
-          {{ t("geogesser.zoom_out_used", { count: round.maxZoomOut }) }}
-        </span>
-        <span data-testid="geogesser-penalty" class="font-medium text-error">
-          {{ t("geogesser.round_penalty", { percent: zoomPenaltyPercent }) }}
-        </span>
+        {{ t("geogesser.zoom_out_used", { count: round.maxZoomOut }) }}
       </span>
     </div>
+
+    <p
+      v-if="round.maxZoomOut > 0"
+      data-testid="geogesser-penalty"
+      class="mt-1 text-sm font-medium text-error"
+    >
+      {{ t("geogesser.round_penalty", { percent: zoomPenaltyPercent }) }}
+    </p>
 
     <p v-if="!isFinished" class="mt-2 text-sm">
       {{
