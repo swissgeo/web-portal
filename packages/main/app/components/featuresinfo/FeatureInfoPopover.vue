@@ -35,7 +35,7 @@ function toggleContent() {
     <UCard
       :ui="{
         header: 'cursor-grab active:cursor-grabbing select-none',
-        body: 'max-h-[40vh]',
+        body: 'max-h-[40vh] overflow-y-auto',
       }"
     >
       <template #header>
@@ -68,7 +68,7 @@ function toggleContent() {
           />
         </div>
       </template>
-      <div v-show="!isCollapsed"><FeatureInfo /></div>
+      <div v-show="!isCollapsed"><FeatureInfo isStacked /></div>
     </UCard>
   </div>
 </template>

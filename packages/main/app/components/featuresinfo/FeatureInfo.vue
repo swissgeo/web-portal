@@ -44,7 +44,7 @@ watch(featureDataByUuid, () => {
       item: 'border-b-0',
       trailingIcon: 'hidden',
       trigger:
-        'px-2 py-2 font-normal text-muted hover:bg-elevated data-[state=open]:bg-elevated data-[state=open]:text-highlighted',
+        'px-2 py-2 font-normal text-muted hover:bg-elevated data-[state=open]:text-highlighted',
     }"
     data-testid="feature-info-sections"
   >
