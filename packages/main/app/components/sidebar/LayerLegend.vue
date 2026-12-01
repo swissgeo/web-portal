@@ -112,8 +112,7 @@ const documentLinks = computed(() =>
       data-testid="layer-legend-images"
       class="block bg-white p-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       :class="{
-        'max-h-64 overflow-auto rounded-lg':
-          presentation === 'sidebar',
+        'max-h-64 overflow-auto rounded-lg': presentation === 'sidebar',
         'w-fit max-w-full rounded-lg': presentation === 'detail',
       }"
     >
