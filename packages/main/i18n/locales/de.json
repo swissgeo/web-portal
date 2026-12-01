@@ -746,6 +746,7 @@
     "total": "Total: {points}",
     "time_left": "Noch {seconds} s",
     "zoom_out_used": "Herausgezoomt: {count}×",
+    "round_penalty": "−{percent} % Punkte",
     "zoom_in": "Kleineren Ausschnitt zeigen",
     "zoom_out": "Grösseren Ausschnitt zeigen",
     "instructions": "Wo ist dieses Luftbild? Klicken Sie auf die Karte, um Ihren Tipp zu setzen.",

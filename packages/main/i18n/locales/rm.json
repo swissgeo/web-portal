@@ -746,6 +746,7 @@
     "total": "Total: {points}",
     "time_left": "Anc {seconds} s",
     "zoom_out_used": "Zoom enora: {count}×",
+    "round_penalty": "−{percent}% puncts",
     "zoom_in": "Mussar in champ pli pitschen",
     "zoom_out": "Mussar in champ pli grond",
     "instructions": "Nua è questa fotografia aviatica? Cliccai sin la charta per plazzar Voss tip.",

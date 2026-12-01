@@ -37,6 +37,7 @@ import {
   geogesserDistance,
   geogesserPhotoResolution,
   geogesserScore,
+  geogesserZoomPenalty,
   pickGeogesserTarget,
 } from "@/utils/geogesser";
 
@@ -79,6 +80,9 @@ const canZoomIn = computed(
 );
 const canZoomOut = computed(
   () => round.value.zoomLevel < GEOGESSER_MAX_ZOOM_OUTS,
+);
+const zoomPenaltyPercent = computed(() =>
+  Math.round(geogesserZoomPenalty(round.value.maxZoomOut) * 100),
 );
 
 function newRound(): Round {
@@ -462,10 +466,14 @@ onBeforeUnmount(() => {
       </span>
       <span
         v-if="round.maxZoomOut > 0"
-        data-testid="geogesser-zoom-level"
-        class="tabular-nums"
+        class="flex items-center gap-2 tabular-nums"
       >
-        {{ t("geogesser.zoom_out_used", { count: round.maxZoomOut }) }}
+        <span data-testid="geogesser-zoom-level">
+          {{ t("geogesser.zoom_out_used", { count: round.maxZoomOut }) }}
+        </span>
+        <span data-testid="geogesser-penalty" class="font-medium text-error">
+          {{ t("geogesser.round_penalty", { percent: zoomPenaltyPercent }) }}
+        </span>
       </span>
     </div>
 

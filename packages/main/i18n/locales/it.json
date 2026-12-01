@@ -746,6 +746,7 @@
     "total": "Totale: {points}",
     "time_left": "Ancora {seconds} s",
     "zoom_out_used": "Zoom indietro: {count}×",
+    "round_penalty": "−{percent}% di punti",
     "zoom_in": "Mostrare un'area più piccola",
     "zoom_out": "Mostrare un'area più grande",
     "instructions": "Dov'è questa immagine aerea? Cliccate sulla carta per inserire la vostra scelta.",

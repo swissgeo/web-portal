@@ -746,6 +746,7 @@
     "total": "Total: {points}",
     "time_left": "{seconds} s left",
     "zoom_out_used": "Zoomed out: {count}×",
+    "round_penalty": "−{percent}% points",
     "zoom_in": "Show a smaller area",
     "zoom_out": "Show a larger area",
     "instructions": "Where is this aerial image? Click on the map to place your guess.",
