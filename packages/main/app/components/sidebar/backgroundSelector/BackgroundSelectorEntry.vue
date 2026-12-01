@@ -36,8 +36,10 @@ const layerTranslationKey = computed(() =>
     @click="emit('click')"
   >
     <div
-      class="absolute inset-0 rounded-md bg-white"
-      :class="{ 'border-6 border-default': isCurrent }"
+      class="absolute inset-0 rounded-md"
+      :class="
+        isCurrent ? 'border-6 border-default bg-(--ui-border)' : 'bg-white'
+      "
     >
       <img
         v-if="backgroundLayer !== null && backgroundLayer !== undefined"
@@ -47,7 +49,7 @@ const layerTranslationKey = computed(() =>
       />
       <div
         v-else
-        class="void-background h-full w-full rounded-md object-cover"
+        class="void-background h-full w-full rounded-md bg-white object-cover"
       ></div>
     </div>
     <div
