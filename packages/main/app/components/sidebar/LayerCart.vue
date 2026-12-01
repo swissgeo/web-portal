@@ -76,7 +76,7 @@ function openLayerCatalog() {
        the other panel headers -->
   <div
     v-show="!isHidden"
-    class="sticky top-0 z-10 flex items-center justify-between gap-2 bg-default p-4 after:absolute after:start-4 after:end-0 after:bottom-0 after:border-b after:border-default"
+    class="sticky top-0 z-10 flex items-center justify-between gap-2 bg-default p-4 after:absolute after:start-4 after:end-4 after:bottom-0 after:border-b after:border-default"
   >
     <!-- h2 carries global heading styles (see main.css), which do not fit a
          panel header, hence the h3 -->
@@ -101,7 +101,7 @@ function openLayerCatalog() {
     ref="layerCartRef"
     @pointerdown="keepDrawerStill"
     data-testid="layer-cart"
-    class="mt-2.5 flex min-w-0 flex-1 [scrollbar-gutter:stable] flex-col gap-2 overflow-y-auto px-2 py-1.5"
+    class="mt-2.5 flex min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-y-auto px-4 py-1.5"
   >
     <LayerCartEntry
       v-for="{ layer, layerIndex } in sortedLayers"
