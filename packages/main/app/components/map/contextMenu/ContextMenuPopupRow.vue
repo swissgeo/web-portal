@@ -10,27 +10,38 @@ const { copy, copied } = useClipboard({ legacy: true }); // legacy: true enables
 
 <template>
   <div
-    class="flex items-center justify-between gap-4 px-4 py-2 hover:bg-gray-50"
+    class="grid grid-cols-[minmax(8.75rem,auto)_minmax(0,1fr)_auto] items-center gap-1.5 p-1 pr-2 text-sm font-medium"
   >
-    <ULink
-      v-if="labelLink"
-      :to="labelLink"
-      target="_blank"
-      rel="noopener noreferrer"
-      class="min-w-30"
-    >
-      {{ label }}
-    </ULink>
-    <span v-else class="min-w-30">
-      {{ label }}
-    </span>
-    <span class="flex-1 text-sm whitespace-pre-line text-gray-700">
+    <div class="text-highlighted">
+      <template v-if="labelLink">
+        <UButton
+          :to="labelLink"
+          target="_blank"
+          rel="noopener noreferrer"
+          variant="ghost"
+          trailingIcon="i-lucide-external-link"
+          size="md"
+          color="neutral"
+          class="text-highlighted"
+          :ui="{
+            base: 'p-0 hover:bg-transparent',
+            trailingIcon: 'text-accent size-4',
+          }"
+        >
+          {{ label }}
+        </UButton>
+      </template>
+      <span v-else>
+        {{ label }}
+      </span>
+    </div>
+    <span class="text-accent">
       {{ value }}
     </span>
     <UButton
       :icon="copied ? 'i-lucide-check' : 'i-lucide-copy'"
-      :class="copied ? 'text-green-500' : ''"
-      color="primary"
+      :class="copied ? 'text-success' : ''"
+      color="accent"
       variant="ghost"
       square
       size="xs"

@@ -44,6 +44,7 @@ const displayMode = inject(displayModeKey, "web");
   >
     <template #context-menu-popup="{ coordinate, isVisible, close }">
       <MapContextMenuPopup
+        class="w-110"
         :coordinate="coordinate"
         :is-visible="isVisible"
         :close="close"

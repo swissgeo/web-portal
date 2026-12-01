@@ -7,6 +7,9 @@ import { inject, onMounted, onUnmounted, ref, watch } from "vue";
 
 import { useOlMapContextMenu } from "../composables/useOlMapContextMenu.composable";
 
+// Lucide MapPin at size-14 has its tip 53px below its top edge.
+const PIN_TIP_OFFSET_PX = 53;
+
 const olMap = inject<Ref<OlMap | undefined>>("olMap");
 const { isVisible, coordinate, close } = useOlMapContextMenu();
 
@@ -17,7 +20,7 @@ function setupOverlay() {
   overlay = new Overlay({
     element: popupEl.value,
     positioning: "top-center",
-    offset: [0, 10],
+    offset: [0, -PIN_TIP_OFFSET_PX],
     stopEvent: true,
   });
   // The watch is intentionally nested here so it only runs once the overlay instance exists.
@@ -26,6 +29,10 @@ function setupOverlay() {
     (map) => {
       if (map) {
         map.addOverlay(overlay);
+        const overlayContainer = popupEl.value?.parentElement;
+        if (overlayContainer) {
+          overlayContainer.style.pointerEvents = "none";
+        }
       }
     },
     { immediate: true },
@@ -48,7 +55,7 @@ onUnmounted(() => olMap?.value?.removeOverlay(overlay));
 </script>
 
 <template>
-  <div @click.right.stop ref="popupEl" class="w-96">
+  <div ref="popupEl" class="pointer-events-none">
     <slot :coordinate="coordinate" :is-visible="isVisible" :close="close" />
   </div>
 </template>
