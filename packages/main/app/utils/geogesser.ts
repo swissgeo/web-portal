@@ -66,9 +66,10 @@ export const GEOGESSER_MAX_OFFSET = 1_000;
 export const GEOGESSER_MAX_POINTS = 5_000;
 /** Distance in meters at which a guess keeps about 37% of the points */
 export const GEOGESSER_DISTANCE_SCALE = 15_000;
-/** Part of the points that each "bigger view" step removes */
+/** Part of the points that each zoom-out step removes */
 export const GEOGESSER_ZOOM_OUT_PENALTY = 0.15;
 export const GEOGESSER_MAX_ZOOM_OUTS = 5;
+export const GEOGESSER_MAX_ZOOM_INS = 5;
 export const GEOGESSER_ROUND_SECONDS = 90;
 
 /**
@@ -115,15 +116,31 @@ export function geogesserDistance(
   return Math.hypot(to[0]! - from[0]!, to[1]! - from[1]!);
 }
 
+/**
+ * Scores a guess. `zoomOuts` is the furthest zoom-out step reached in the
+ * round: zooming back in does not cancel the penalty.
+ */
 export function geogesserScore(
   distance: number,
-  zoomOuts: number,
+  zoomOuts = 0,
   factor = 1,
 ): number {
   const distancePoints =
     GEOGESSER_MAX_POINTS * Math.exp(-distance / GEOGESSER_DISTANCE_SCALE);
-  const penalty = Math.max(0, 1 - zoomOuts * GEOGESSER_ZOOM_OUT_PENALTY);
+  const penalty = Math.max(
+    0,
+    1 - Math.max(0, zoomOuts) * GEOGESSER_ZOOM_OUT_PENALTY,
+  );
   return Math.round(distancePoints * penalty * factor);
+}
+
+/** Resolution in meters per pixel of the aerial image */
+export function geogesserPhotoResolution(
+  width: number,
+  photoWidth: number,
+  zoomLevel: number,
+): number {
+  return (width / photoWidth) * 2 ** zoomLevel;
 }
 
 export function formatGeogesserDistance(distance: number): string {

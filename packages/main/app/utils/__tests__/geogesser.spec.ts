@@ -6,6 +6,7 @@ import {
   GEOGESSER_PLACES,
   formatGeogesserDistance,
   geogesserDistance,
+  geogesserPhotoResolution,
   geogesserScore,
   isGeogesserTrigger,
   pickGeogesserTarget,
@@ -44,7 +45,7 @@ describe("geogesser", () => {
     ).toBe(5_000);
   });
 
-  it("gives all points for an exact guess without a bigger view", () => {
+  it("gives all points for an exact guess without zooming out", () => {
     expect(geogesserScore(0, 0)).toBe(GEOGESSER_MAX_POINTS);
   });
 
@@ -52,9 +53,22 @@ describe("geogesser", () => {
     expect(geogesserScore(10_000, 0)).toBeLessThan(geogesserScore(1_000, 0));
   });
 
-  it("removes points for each bigger view", () => {
+  it("removes points for each zoom-out step", () => {
     expect(geogesserScore(0, 1)).toBe(4_250);
     expect(geogesserScore(0, 2)).toBe(3_500);
+  });
+
+  it("ignores a negative zoom-out count", () => {
+    expect(geogesserScore(0, -2)).toBe(GEOGESSER_MAX_POINTS);
+  });
+
+  it("does not change the photo resolution without a zoom step", () => {
+    expect(geogesserPhotoResolution(10_000, 264, 0)).toBeCloseTo(37.88, 2);
+  });
+
+  it("doubles the photo resolution per zoom-out step", () => {
+    expect(geogesserPhotoResolution(10_000, 264, 1)).toBeCloseTo(75.76, 2);
+    expect(geogesserPhotoResolution(10_000, 264, -1)).toBeCloseTo(18.94, 2);
   });
 
   it("gives fewer points on an easier level", () => {
