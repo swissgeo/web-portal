@@ -68,7 +68,7 @@ function toggleContent() {
           />
         </div>
       </template>
-      <div v-show="!isCollapsed"><FeatureInfo isStacked /></div>
+      <div v-show="!isCollapsed"><FeatureInfo /></div>
     </UCard>
   </div>
 </template>
