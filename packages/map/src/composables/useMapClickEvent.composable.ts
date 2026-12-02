@@ -4,7 +4,7 @@ import type { Circle as OlCircle, Geometry } from "ol/geom";
 import type VectorSource from "ol/source/Vector";
 import type { Ref } from "vue";
 
-import { onLongPress } from "@vueuse/core";
+import { onLongPress, useEventListener } from "@vueuse/core";
 import { GeoJSON } from "ol/format";
 import { fromCircle } from "ol/geom/Polygon";
 import { inject, onUnmounted, shallowRef, watch } from "vue";
@@ -72,6 +72,10 @@ export function useMapClickEvent(onClick: (evt: MapClickEvent) => void): void {
     },
     { delay: LONG_PRESS_DELAY },
   );
+  // A long press that ends in a drag fires no singleclick, a new press clears it
+  useEventListener(viewportEl, "pointerdown", () => {
+    isLongPress = false;
+  });
 
   const handler = (olEvent: { coordinate: number[]; pixel: number[] }) => {
     if (isLongPress) {

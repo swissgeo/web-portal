@@ -151,6 +151,23 @@ describe("singleclick coexistence — useMapClickEvent + useOlMapContextMenu", (
     expect(onClick).not.toHaveBeenCalled();
   });
 
+  it("a click after a long press that ended in a drag emits map-click", async () => {
+    const { onClick, fakeMap, fireLeftClick } = setup();
+    const viewport = fakeMap.getViewport();
+
+    viewport.dispatchEvent(
+      new PointerEvent("pointerdown", { bubbles: true, pointerType: "touch" }),
+    );
+    await new Promise((resolve) => setTimeout(resolve, LONG_PRESS_DELAY + 100));
+    // The drag fires no singleclick, the next tap starts a new press
+    viewport.dispatchEvent(
+      new PointerEvent("pointerdown", { bubbles: true, pointerType: "touch" }),
+    );
+    fireLeftClick();
+
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
   it("a left click without a prior right click emits map-click and stays closed", () => {
     const { contextMenu, onClick, fireLeftClick } = setup();
 

@@ -1,7 +1,7 @@
 import type { Map as OlMap } from "ol";
 import type { Ref } from "vue";
 
-import { onLongPress } from "@vueuse/core";
+import { onLongPress, useEventListener } from "@vueuse/core";
 import { inject, onUnmounted, ref, shallowRef, watch } from "vue";
 
 export const LONG_PRESS_DELAY = 500;
@@ -77,6 +77,10 @@ export function useOlMapContextMenu() {
     },
     { delay: LONG_PRESS_DELAY },
   );
+  // A long press that ends in a drag fires no singleclick, a new press clears it
+  useEventListener(viewportEl, "pointerdown", () => {
+    suppressNextSingleClick = false;
+  });
 
   onUnmounted(() => cleanup?.());
 
