@@ -14,6 +14,13 @@ const sanitizedHtml = computed(() => {
     : sanitizeHtml(featureData.content.html, t("featureInfo.blockedContent"));
 });
 
+const ERROR_TEXT_KEYS: Partial<Record<FeatureData["content"]["kind"], string>> =
+  {
+    unsupported: "featureInfo.notSupported",
+    unavailable: "featureInfo.notAvailable",
+  };
+const errorTextKey = computed(() => ERROR_TEXT_KEYS[featureData.content.kind]);
+
 const jsonEntries = computed(() =>
   featureData.content.kind === "json"
     ? Object.entries(featureData.content.properties).filter(
@@ -43,8 +50,8 @@ const jsonEntries = computed(() =>
         {{ t("featureInfo.noInformation") }}
       </div>
     </div>
-    <ErrorPill v-else-if="featureData.content.kind === 'unsupported'">
-      {{ t("featureInfo.notSupported") }}
+    <ErrorPill v-else-if="errorTextKey">
+      {{ t(errorTextKey) }}
     </ErrorPill>
   </div>
 </template>

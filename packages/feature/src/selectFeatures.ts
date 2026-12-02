@@ -12,7 +12,7 @@ import type {
   WMSLayerRequest,
 } from "@/types";
 
-import { FEATURE_LIMIT } from "@/constants";
+import { FEATURE_LIMIT, LAYER_ERROR_FEATURE_ID } from "@/constants";
 import { useFeaturesStore } from "@/stores/feature";
 import { toHtmlContent } from "@/utils/htmlContent";
 import { sourcesToLayerRequests } from "@/utils/sourceToLayerRequest";
@@ -75,6 +75,13 @@ export async function selectFeatures(
     } else if (result.status === "rejected") {
       const err = result.reason;
       log.error(err);
+      storePayload[layer.layerUuid] = [
+        {
+          featureId: LAYER_ERROR_FEATURE_ID,
+          geometry: null,
+          content: { kind: "unavailable" },
+        },
+      ];
     }
   }
 
@@ -115,10 +122,9 @@ export async function getFeaturesForOneLayer(
     const identifyUrl = `${identifyBase}/identify?layers=all:${layerRequest.externalId}&sr=${epsgNumber}&geometry=${extent.join(",")}&geometryFormat=geojson&geometryType=esriGeometryEnvelope&limit=${limit}&tolerance=0&returnGeometry=true&lang=${lang}`;
     const identifyResult = await fetch(identifyUrl, { signal: abortSignal });
     if (identifyResult.status !== 200) {
-      log.warn(
+      throw new Error(
         `[Identify Request]: getting a ${identifyResult.status} code when running identify for ${describeLayerOrigin(layerRequest.origin)}`,
       );
-      return [];
     }
 
     const identifyFeatures =
@@ -235,30 +241,44 @@ export function getPopupFromIdentifyFeature(
   lang: string,
   abortSignal?: AbortSignal,
 ) {
-  return Promise.allSettled(
-    identifyFeatures.map(async (feature): Promise<FeatureData> => {
-      const popupUrl = urlTemplate!
-        .replace("{featureId}", String(feature.id))
-        .replace("{lang}", lang);
-      const response = await fetch(popupUrl, { signal: abortSignal });
-      return {
+  return Promise.all(
+    identifyFeatures.map(
+      async (feature): Promise<FeatureData> => ({
         featureId: String(feature.id),
         geometry: feature.geometry,
         label:
           feature.properties?.label ??
           feature.properties?.name ??
           String(feature.id),
-        content: toHtmlContent(await response.text(), true, true),
-      };
-    }),
-  ).then((results) =>
-    results
-      .filter(
-        (result): result is PromiseFulfilledResult<FeatureData> =>
-          result.status === "fulfilled",
-      )
-      .map((result) => result.value),
+        content: await getPopupContent(
+          urlTemplate!
+            .replace("{featureId}", String(feature.id))
+            .replace("{lang}", lang),
+          abortSignal,
+        ),
+      }),
+    ),
   );
+}
+
+// A popup that does not load keeps its feature, with a "not available" note
+async function getPopupContent(
+  popupUrl: string,
+  abortSignal?: AbortSignal,
+): Promise<FeatureData["content"]> {
+  try {
+    const response = await fetch(popupUrl, { signal: abortSignal });
+    if (response.status !== 200) {
+      log.warn(
+        `[Popup Request]: getting a ${response.status} code for ${popupUrl}`,
+      );
+      return { kind: "unavailable" };
+    }
+    return toHtmlContent(await response.text(), true, true);
+  } catch (error) {
+    log.warn(`[Popup Request]: ${popupUrl} failed: ${String(error)}`);
+    return { kind: "unavailable" };
+  }
 }
 
 // This is used by the state import, to create an identify response from the state's
@@ -340,10 +360,9 @@ async function getFeaturesFromWmsServer(
     method: wmsRequest.wmsGetFeatureInfo.method,
   });
   if (featureInfoResult.status !== 200) {
-    log.warn(
+    throw new Error(
       `[GetFeatureInfo Request]: getting a ${featureInfoResult.status} code when running identify for ${describeLayerOrigin(wmsRequest.origin)}`,
     );
-    return [];
   }
   if (format.startsWith("application/json")) {
     const body = (await featureInfoResult.json()) as WmsGetFeatureInfoResponse;

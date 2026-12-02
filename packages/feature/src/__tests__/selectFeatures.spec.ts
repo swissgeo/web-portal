@@ -22,7 +22,7 @@ import type {
   WMSLayerRequest,
 } from "@/types";
 
-import { FEATURE_LIMIT } from "@/constants";
+import { FEATURE_LIMIT, LAYER_ERROR_FEATURE_ID } from "@/constants";
 import {
   createIdentifyResponse,
   getFeaturesForOneLayer,
@@ -62,6 +62,14 @@ const geoadminInfo = {
 const EXTENT: FlatExtent = [2599000, 1199000, 2601000, 1201000];
 const EPSG = 2056;
 const LANG = "de";
+
+const LAYER_ERROR: FeatureData[] = [
+  {
+    featureId: LAYER_ERROR_FEATURE_ID,
+    geometry: null,
+    content: { kind: "unavailable" },
+  },
+];
 
 function mockResponse(body: unknown, status = 200): Response {
   return {
@@ -248,7 +256,7 @@ describe("Feature Selection from layers and extent", () => {
       }
     });
 
-    it("returns an empty array and warns when the identify endpoint answers non-200", async () => {
+    it("throws when the identify endpoint answers non-200", async () => {
       const layer: LayerRequest = {
         layerUuid: "uuid-identify",
         origin: { kind: "dataset", datasetId: LAYER_ID },
@@ -259,18 +267,10 @@ describe("Feature Selection from layers and extent", () => {
       };
       fetchSpy.mockResolvedValue(mockResponse("", 500));
 
-      const result = await getFeaturesForOneLayer(
-        layer,
-        EXTENT,
-        EPSG,
-        LANG,
-        10,
-      );
-
-      expect(result).toEqual([]);
+      await expect(
+        getFeaturesForOneLayer(layer, EXTENT, EPSG, LANG, 10),
+      ).rejects.toThrow("500");
       expect(fetchSpy).toHaveBeenCalledTimes(1);
-      expect(log.warn).toHaveBeenCalledWith(expect.stringContaining("500"));
-      expect(log.warn).toHaveBeenCalledWith(expect.stringContaining(LAYER_ID));
     });
 
     it("returns an empty array when the identify response has no results", async () => {
@@ -296,7 +296,33 @@ describe("Feature Selection from layers and extent", () => {
       expect(fetchSpy).toHaveBeenCalledTimes(1); // identify only
     });
 
-    it("keeps successful popup fetches and silently drops failed ones (per-feature resilience)", async () => {
+    it("marks a feature whose popup answers non-200 as unavailable", async () => {
+      const layer: LayerRequest = {
+        layerUuid: "uuid-identify",
+        origin: { kind: "dataset", datasetId: LAYER_ID },
+        urlTemplate: URL_TEMPLATE,
+        externalId: LAYER_ID,
+        baseUrl: BASE_URL,
+        layerName: null,
+      };
+      fetchSpy.mockImplementation((url: string) =>
+        url.includes("/identify")
+          ? Promise.resolve(mockResponse(identifyResponse))
+          : Promise.resolve(mockResponse("Internal Server Error", 500)),
+      );
+
+      const result = await getFeaturesForOneLayer(
+        layer,
+        EXTENT,
+        EPSG,
+        LANG,
+        10,
+      );
+
+      expect(result[0]!.content).toEqual({ kind: "unavailable" });
+    });
+
+    it("keeps a feature whose popup fails, marked as unavailable", async () => {
       const layer: LayerRequest = {
         layerUuid: "uuid-identify",
         origin: { kind: "dataset", datasetId: LAYER_ID },
@@ -325,8 +351,9 @@ describe("Feature Selection from layers and extent", () => {
         10,
       );
 
-      expect(result).toHaveLength(1);
+      expect(result).toHaveLength(2);
       expect(result[0]!.featureId).toBe(firstFeatureId);
+      expect(result[1]!.content).toEqual({ kind: "unavailable" });
     });
 
     it("threads the abort signal into every fetch call", async () => {
@@ -491,7 +518,7 @@ describe("Feature Selection from layers and extent", () => {
       ]);
     });
 
-    it("keeps popup fetches that resolved and drops the ones aborted mid-flight (per-feature resilience)", async () => {
+    it("keeps popup fetches that resolved and marks the ones aborted mid-flight as unavailable", async () => {
       const controller = new AbortController();
       const abortError = new DOMException("signal aborted", "AbortError");
       const firstFeatureId = String(identifyResponse.results[0]!.id);
@@ -524,8 +551,9 @@ describe("Feature Selection from layers and extent", () => {
       controller.abort();
       const result = await selection;
 
-      expect(result).toHaveLength(1);
+      expect(result).toHaveLength(2);
       expect(result[0]!.featureId).toBe(firstFeatureId);
+      expect(result[1]!.content).toEqual({ kind: "unavailable" });
     });
   });
 
@@ -604,7 +632,7 @@ describe("Feature Selection from layers and extent", () => {
       expect(Object.keys(store.selectedFeaturesByUuid)).toEqual(["uuid-a"]);
     });
 
-    it("logs and skips a rejecting layer without breaking the others (Promise.allSettled)", async () => {
+    it("logs a rejecting layer and shows it as unavailable, without breaking the others", async () => {
       fetchSpy.mockImplementation((url: string) => {
         if (url.includes("/identify")) {
           return Promise.reject(new Error("identify boom"));
@@ -635,7 +663,7 @@ describe("Feature Selection from layers and extent", () => {
       expect(store.selectedFeaturesByUuid["uuid-ok"]).toHaveLength(
         vectorFeatures.features.length,
       );
-      expect(store.selectedFeaturesByUuid["uuid-fail"]).toBeUndefined();
+      expect(store.selectedFeaturesByUuid["uuid-fail"]).toEqual(LAYER_ERROR);
     });
 
     it("logs a layer without externalId as an error and keeps the other layers", async () => {
@@ -671,9 +699,9 @@ describe("Feature Selection from layers and extent", () => {
       expect(store.selectedFeaturesByUuid["uuid-ok"]).toHaveLength(
         vectorFeatures.features.length,
       );
-      expect(
-        store.selectedFeaturesByUuid["uuid-no-external-id"],
-      ).toBeUndefined();
+      expect(store.selectedFeaturesByUuid["uuid-no-external-id"]).toEqual(
+        LAYER_ERROR,
+      );
     });
 
     it("resets the store (no popover) when no layer produced features", async () => {
@@ -1063,21 +1091,14 @@ describe("Feature Selection from layers and extent", () => {
       expect(result[2]!.featureId).not.toBe("");
     });
 
-    it("returns an empty array with a warning on a non-200 response", async () => {
+    it("throws on a non-200 response", async () => {
       fetchSpy.mockImplementation(() =>
         Promise.resolve(mockResponse({ features: [] }, 500)),
       );
 
-      const result = await getFeaturesForOneLayer(
-        makeWmsRequest(),
-        EXTENT,
-        EPSG,
-        LANG,
-        10,
-      );
-
-      expect(result).toEqual([]);
-      expect(log.warn).toHaveBeenCalled();
+      await expect(
+        getFeaturesForOneLayer(makeWmsRequest(), EXTENT, EPSG, LANG, 10),
+      ).rejects.toThrow("500");
     });
 
     it("returns an empty array with a warning for an unrecognized response shape", async () => {
@@ -1243,7 +1264,9 @@ describe("Feature Selection from layers and extent", () => {
         },
       ]);
 
-      expect(store.selectedFeaturesByUuid).toEqual({});
+      expect(store.selectedFeaturesByUuid).toEqual({
+        "uuid-dual": LAYER_ERROR,
+      });
       // the failed identify ran, the WMS endpoint was never consulted
       expect(fetchSpy).toHaveBeenCalledTimes(1);
       expect(String(fetchSpy.mock.calls[0]![0])).toContain("/identify");

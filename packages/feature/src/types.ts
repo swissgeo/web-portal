@@ -16,7 +16,8 @@ export interface FeatureData {
   content:
     | { kind: "html"; html: string; trusted: boolean; shareable: boolean }
     | { kind: "json"; properties: Record<string, unknown> }
-    | { kind: "unsupported" };
+    | { kind: "unsupported" }
+    | { kind: "unavailable" };
 }
 
 export interface LayerRequest {

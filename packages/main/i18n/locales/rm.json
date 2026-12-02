@@ -684,6 +684,7 @@
   "featureInfo": {
     "blockedContent": "(Link allontanà per motivs da segirezza)",
     "noInformation": "Naginas infurmaziuns disponiblas.",
+    "notAvailable": "Las infurmaziuns n'han betg pudì vegnir chargiadas.",
     "notSupported": "Infurmaziuns per quest object na vegnan anc betg sustegnidas.",
     "popupTitle": "Infurmaziuns davart l'object",
     "close": "Serrar las infurmaziuns davart l'object",
