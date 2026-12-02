@@ -4,11 +4,14 @@ import type { Circle as OlCircle, Geometry } from "ol/geom";
 import type VectorSource from "ol/source/Vector";
 import type { Ref } from "vue";
 
+import { onLongPress } from "@vueuse/core";
 import { GeoJSON } from "ol/format";
 import { fromCircle } from "ol/geom/Polygon";
-import { inject, onUnmounted, watch } from "vue";
+import { inject, onUnmounted, shallowRef, watch } from "vue";
 
 import type { MapClickEvent } from "@/types";
+
+import { LONG_PRESS_DELAY } from "@/composables/useOlMapContextMenu.composable";
 
 const IDENTIFY_TOLERANCE_PX = 10;
 const CIRCLE_POLYGON_SEGMENTS = 64;
@@ -55,8 +58,26 @@ export function useMapClickEvent(onClick: (evt: MapClickEvent) => void): void {
   const format = new GeoJSON();
 
   let cleanup: (() => void) | null = null;
+  const viewportEl = shallowRef<HTMLElement | null>(null);
+
+  // A touch long press opens the position popup. OL also fires a singleclick
+  // when the finger lifts, this click must not query the feature info.
+  let isLongPress = false;
+  onLongPress(
+    viewportEl,
+    (evt) => {
+      if (evt.pointerType !== "mouse") {
+        isLongPress = true;
+      }
+    },
+    { delay: LONG_PRESS_DELAY },
+  );
 
   const handler = (olEvent: { coordinate: number[]; pixel: number[] }) => {
+    if (isLongPress) {
+      isLongPress = false;
+      return;
+    }
     const map: OlMap | undefined = olMap?.value;
 
     if (!map) {
@@ -128,6 +149,7 @@ export function useMapClickEvent(onClick: (evt: MapClickEvent) => void): void {
     () => olMap?.value,
     (map) => {
       cleanup?.();
+      viewportEl.value = map?.getViewport() ?? null;
       if (!map) {
         return;
       }

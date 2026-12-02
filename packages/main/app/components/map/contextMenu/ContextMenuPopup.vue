@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { MapPin } from "@lucide/vue";
+import { useFeaturesStore } from "@swissgeo/feature";
 import { useSidebarStore } from "@swissgeo/skeleton";
 import { panelSnapPointKey } from "~/types/injectionKeys";
 import { useI18n } from "vue-i18n";
@@ -18,6 +19,7 @@ const { t } = useI18n();
 const { isEnabled } = useFeatureFlags();
 const isDesktop = useIsDesktop();
 const sidebarStore = useSidebarStore();
+const featuresStore = useFeaturesStore();
 
 provide(panelSnapPointKey, ref(null));
 
@@ -26,8 +28,10 @@ const isPositionAvailable = computed(() => isEnabled("enablePositionPopup"));
 watch(
   [() => props.isVisible, isDesktop],
   ([visible, desktop]) => {
+    // Only one drawer shows at a time: this one, a map panel or the feature info
     if (visible && !desktop) {
       sidebarStore.closeSidebar();
+      featuresStore.$reset();
     }
   },
   { immediate: true },

@@ -7,7 +7,10 @@ import { defineComponent, ref } from "vue";
 import type { MapClickEvent } from "@/types";
 
 import { useMapClickEvent } from "../useMapClickEvent.composable";
-import { useOlMapContextMenu } from "../useOlMapContextMenu.composable";
+import {
+  LONG_PRESS_DELAY,
+  useOlMapContextMenu,
+} from "../useOlMapContextMenu.composable";
 import { createFakeOlMap } from "./__mocks__/composables";
 
 const LEFT_CLICK_COORDINATE: [number, number] = [2600000, 1200000];
@@ -129,6 +132,23 @@ describe("singleclick coexistence — useMapClickEvent + useOlMapContextMenu", (
     expect(event.pixel).toEqual(LEFT_CLICK_PIXEL);
     // popup being open must not alter the click payload (resolution 1 → ±10)
     expect(event.extent).toEqual([2599990, 1199990, 2600010, 1200010]);
+  });
+
+  it("a touch long press opens the context popup without emitting map-click", async () => {
+    const { contextMenu, onClick, fakeMap, fireLeftClick } = setup();
+
+    fakeMap.getViewport().dispatchEvent(
+      new PointerEvent("pointerdown", {
+        bubbles: true,
+        pointerType: "touch",
+      }),
+    );
+    await new Promise((resolve) => setTimeout(resolve, LONG_PRESS_DELAY + 100));
+    // OL fires a singleclick when the finger lifts
+    fireLeftClick();
+
+    expect(contextMenu.isVisible.value).toBe(true);
+    expect(onClick).not.toHaveBeenCalled();
   });
 
   it("a left click without a prior right click emits map-click and stays closed", () => {

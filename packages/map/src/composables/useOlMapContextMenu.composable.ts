@@ -4,7 +4,7 @@ import type { Ref } from "vue";
 import { onLongPress } from "@vueuse/core";
 import { inject, onUnmounted, ref, shallowRef, watch } from "vue";
 
-const LONG_PRESS_DELAY = 500;
+export const LONG_PRESS_DELAY = 500;
 
 export function useOlMapContextMenu() {
   const olMap = inject<Ref<OlMap | undefined>>("olMap");
