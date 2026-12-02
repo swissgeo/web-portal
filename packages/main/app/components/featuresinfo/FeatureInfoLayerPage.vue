@@ -4,11 +4,18 @@
 import type { AccordionItem } from "@nuxt/ui";
 import type { FeatureData } from "@swissgeo/feature";
 
+import { LAYER_ERROR_FEATURE_ID } from "@swissgeo/feature";
+
 import FeatureInfoContent from "@/components/featuresinfo/FeatureInfoContent.vue";
 
 const { featuresData } = defineProps<{
   featuresData: FeatureData[];
 }>();
+
+// A failed layer has only a stand-in feature, it shows the note without a row
+const isLayerError = computed(
+  () => featuresData[0]?.featureId === LAYER_ERROR_FEATURE_ID,
+);
 
 const accordionItems: Ref<AccordionItem[]> = computed(() =>
   featuresData.map((featureData, index) => {
@@ -23,7 +30,11 @@ const accordionItems: Ref<AccordionItem[]> = computed(() =>
 </script>
 
 <template>
+  <div v-if="isLayerError" class="ps-7.5 pt-0.5">
+    <FeatureInfoContent :feature-data="featuresData[0]!" />
+  </div>
   <UAccordion
+    v-else
     :items="accordionItems"
     type="multiple"
     :ui="{

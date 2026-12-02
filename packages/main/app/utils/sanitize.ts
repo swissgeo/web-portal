@@ -16,6 +16,8 @@ const BLOCKED_EXTENSIONS = [
 
 const SANITIZE_CONFIG: Config = {
   ALLOWED_URI_REGEXP: /^(https?|mailto|tel|sms):/i,
+  // A style tag in the content changes the styles of the whole page
+  FORBID_TAGS: ["style"],
 };
 
 let blockedContentMessage = "";

@@ -1,6 +1,7 @@
 import type { AccordionItem } from "@nuxt/ui";
 import type { FeatureData } from "@swissgeo/feature";
 
+import { LAYER_ERROR_FEATURE_ID } from "@swissgeo/feature";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import { defineComponent, h } from "vue";
@@ -104,6 +105,21 @@ describe("FeatureInfoLayerPage.vue", () => {
     expect(itemsSeen).toHaveLength(2);
     expect(itemsSeen[0]!.featureData).toStrictEqual(features[0]);
     expect(itemsSeen[1]!.featureData).toStrictEqual(features[1]);
+  });
+
+  it("shows a failed layer without an accordion row", () => {
+    const wrapper = mountPage([
+      {
+        featureId: LAYER_ERROR_FEATURE_ID,
+        geometry: null,
+        content: { kind: "unavailable" },
+      },
+    ]);
+
+    expect(wrapper.find(".accordion-stub").exists()).toBe(false);
+    expect(wrapper.get('[data-testid="feature-info-content"]').text()).toBe(
+      LAYER_ERROR_FEATURE_ID,
+    );
   });
 
   it("labels items with the featureId", () => {

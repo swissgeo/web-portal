@@ -8,6 +8,7 @@ enableAutoUnmount(afterEach);
 
 const state = vi.hoisted(() => ({ enabled: true }));
 const closeMock = vi.hoisted(() => vi.fn());
+const resetFeaturesMock = vi.hoisted(() => vi.fn());
 const { isDesktop } = await vi.hoisted(async () => {
   const { ref } = await import("vue");
   return { isDesktop: ref(true) };
@@ -28,6 +29,10 @@ vi.mock("vue-i18n", () => ({
 
 vi.mock("@swissgeo/skeleton", () => ({
   useSidebarStore: () => sidebar,
+}));
+
+vi.mock("@swissgeo/feature", () => ({
+  useFeaturesStore: () => ({ $reset: resetFeaturesMock }),
 }));
 
 mockNuxtImport("useFeatureFlags", () => {
@@ -187,12 +192,13 @@ describe("ContextMenuPopup", () => {
     ).toContain("display: none");
   });
 
-  it("closes an open map panel when the mobile drawer opens", () => {
+  it("closes an open map panel and the feature info when the mobile drawer opens", () => {
     isDesktop.value = false;
 
     mountPopup();
 
     expect(sidebar.closeSidebar).toHaveBeenCalledOnce();
+    expect(resetFeaturesMock).toHaveBeenCalledOnce();
   });
 
   it("closes the mobile drawer when a map panel opens", async () => {

@@ -76,6 +76,19 @@ describe("FeatureInfoContent.vue", () => {
     });
   });
 
+  it.each([
+    ["unsupported", "t:featureInfo.notSupported"],
+    ["unavailable", "t:featureInfo.notAvailable"],
+  ] as const)("shows the note for %s content", (kind, text) => {
+    const wrapper = mount(FeatureInfoContent, {
+      props: { featureData: makeFeatureData({ kind }) },
+      // UBadge inside ErrorPill needs the Nuxt app, the happy-dom env has none
+      global: { stubs: { ErrorPill: { template: "<span><slot /></span>" } } },
+    });
+
+    expect(wrapper.text()).toContain(text);
+  });
+
   describe("json content", () => {
     it("renders each property as a key/value pair", () => {
       const wrapper = mount(FeatureInfoContent, {

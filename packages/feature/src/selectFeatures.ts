@@ -2,7 +2,10 @@ import type { FlatExtent } from "@swissgeo/shared";
 import type { Geometry, GeometryCollection } from "geojson";
 
 import log from "@swissgeo/log";
-import { describeLayerOrigin } from "@swissgeo/shared";
+import {
+  describeLayerOrigin,
+  FEATURE_INFO_CLICK_BOX_SIZE_PX,
+} from "@swissgeo/shared";
 
 import type {
   FeatureData,
@@ -12,8 +15,13 @@ import type {
   WMSLayerRequest,
 } from "@/types";
 
-import { FEATURE_LIMIT } from "@/constants";
+import {
+  FEATURE_LIMIT,
+  IDENTIFY_DPI,
+  LAYER_ERROR_FEATURE_ID,
+} from "@/constants";
 import { useFeaturesStore } from "@/stores/feature";
+import { toHtmlContent } from "@/utils/htmlContent";
 import { sourcesToLayerRequests } from "@/utils/sourceToLayerRequest";
 
 interface IdentifyResponse {
@@ -74,6 +82,13 @@ export async function selectFeatures(
     } else if (result.status === "rejected") {
       const err = result.reason;
       log.error(err);
+      storePayload[layer.layerUuid] = [
+        {
+          featureId: LAYER_ERROR_FEATURE_ID,
+          geometry: null,
+          content: { kind: "unavailable" },
+        },
+      ];
     }
   }
 
@@ -111,17 +126,24 @@ export async function getFeaturesForOneLayer(
     // the baseUrl may or may not carry a trailing slash, depending on the
     // service's `describes` href — normalize before joining with `identify`
     const identifyBase = layerRequest.baseUrl.replace(/\/+$/, "");
-    const identifyUrl = `${identifyBase}/identify?layers=all:${layerRequest.externalId}&sr=${epsgNumber}&geometry=${extent.join(",")}&geometryFormat=geojson&geometryType=esriGeometryEnvelope&limit=${limit}&tolerance=0&returnGeometry=true&lang=${lang}`;
+    // mapExtent and imageDisplay give the map scale, so identify only returns
+    // the features that are visible at this scale. The click box is enough
+    // for that: its size in pixels and in map units give the same scale.
+    const boxSizePx = FEATURE_INFO_CLICK_BOX_SIZE_PX;
+    const identifyUrl = `${identifyBase}/identify?layers=all:${layerRequest.externalId}&sr=${epsgNumber}&geometry=${extent.join(",")}&geometryFormat=geojson&geometryType=esriGeometryEnvelope&limit=${limit}&tolerance=0&returnGeometry=true&lang=${lang}&mapExtent=${extent.join(",")}&imageDisplay=${boxSizePx},${boxSizePx},${IDENTIFY_DPI}`;
     const identifyResult = await fetch(identifyUrl, { signal: abortSignal });
     if (identifyResult.status !== 200) {
-      log.warn(
+      throw new Error(
         `[Identify Request]: getting a ${identifyResult.status} code when running identify for ${describeLayerOrigin(layerRequest.origin)}`,
       );
-      return [];
     }
 
-    const identifyFeatures =
-      ((await identifyResult.json()) as IdentifyResponse).results ?? [];
+    const { results = [] }: IdentifyResponse = await identifyResult.json();
+    // Some layers return the same feature more than once
+    const identifyFeatures = results.filter(
+      (feature, index) =>
+        results.findIndex(({ id }) => id === feature.id) === index,
+    );
 
     return getPopupFromIdentifyFeature(
       identifyFeatures,
@@ -234,35 +256,44 @@ export function getPopupFromIdentifyFeature(
   lang: string,
   abortSignal?: AbortSignal,
 ) {
-  return Promise.allSettled(
-    identifyFeatures.map(async (feature): Promise<FeatureData> => {
-      const popupUrl = urlTemplate!
-        .replace("{featureId}", String(feature.id))
-        .replace("{lang}", lang);
-      const response = await fetch(popupUrl, { signal: abortSignal });
-      return {
+  return Promise.all(
+    identifyFeatures.map(
+      async (feature): Promise<FeatureData> => ({
         featureId: String(feature.id),
         geometry: feature.geometry,
         label:
           feature.properties?.label ??
           feature.properties?.name ??
           String(feature.id),
-        content: {
-          kind: "html",
-          html: await response.text(),
-          trusted: true,
-          shareable: true,
-        },
-      };
-    }),
-  ).then((results) =>
-    results
-      .filter(
-        (result): result is PromiseFulfilledResult<FeatureData> =>
-          result.status === "fulfilled",
-      )
-      .map((result) => result.value),
+        content: await getPopupContent(
+          urlTemplate!
+            .replace("{featureId}", String(feature.id))
+            .replace("{lang}", lang),
+          abortSignal,
+        ),
+      }),
+    ),
   );
+}
+
+// A popup that does not load keeps its feature, with a "not available" note
+async function getPopupContent(
+  popupUrl: string,
+  abortSignal?: AbortSignal,
+): Promise<FeatureData["content"]> {
+  try {
+    const response = await fetch(popupUrl, { signal: abortSignal });
+    if (response.status !== 200) {
+      log.warn(
+        `[Popup Request]: getting a ${response.status} code for ${popupUrl}`,
+      );
+      return { kind: "unavailable" };
+    }
+    return toHtmlContent(await response.text(), true, true);
+  } catch (error) {
+    log.warn(`[Popup Request]: ${popupUrl} failed: ${String(error)}`);
+    return { kind: "unavailable" };
+  }
 }
 
 // This is used by the state import, to create an identify response from the state's
@@ -283,11 +314,8 @@ export async function createIdentifyResponse(
       );
       return [];
     }
-    return (((await result.json()) as IdentifyResponse).results ?? []).map(
-      (feature) => {
-        return { id: feature.id, geometry: feature.geometry };
-      },
-    );
+    const { results = [] }: IdentifyResponse = await result.json();
+    return results.map(({ id, geometry }) => ({ id, geometry }));
   } catch (error) {
     log.error(
       `[create identify response] unexpected error ${error.toString()} while attempting to create an identify response`,
@@ -344,10 +372,9 @@ async function getFeaturesFromWmsServer(
     method: wmsRequest.wmsGetFeatureInfo.method,
   });
   if (featureInfoResult.status !== 200) {
-    log.warn(
+    throw new Error(
       `[GetFeatureInfo Request]: getting a ${featureInfoResult.status} code when running identify for ${describeLayerOrigin(wmsRequest.origin)}`,
     );
-    return [];
   }
   if (format.startsWith("application/json")) {
     const body = (await featureInfoResult.json()) as WmsGetFeatureInfoResponse;
@@ -380,16 +407,16 @@ async function getFeaturesFromWmsServer(
     return wmsFeatures;
   } else {
     const body = await featureInfoResult.text();
+    // MapServer answers an empty body when the click hits no object
+    if (!body.trim()) {
+      return [];
+    }
     return [
       {
         featureId: crypto.randomUUID(),
         geometry: null,
-        content: {
-          kind: "html" as const,
-          trusted: true,
-          shareable: false,
-          html: body,
-        },
+        // External WMS HTML goes through the sanitizer of the viewer
+        content: toHtmlContent(body, false, false),
       },
     ];
   }

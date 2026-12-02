@@ -4,13 +4,16 @@ import type { Circle as OlCircle, Geometry } from "ol/geom";
 import type VectorSource from "ol/source/Vector";
 import type { Ref } from "vue";
 
+import { FEATURE_INFO_CLICK_BOX_SIZE_PX } from "@swissgeo/shared";
+import { onLongPress, useEventListener } from "@vueuse/core";
 import { GeoJSON } from "ol/format";
 import { fromCircle } from "ol/geom/Polygon";
-import { inject, onUnmounted, watch } from "vue";
+import { inject, onUnmounted, shallowRef, watch } from "vue";
 
 import type { MapClickEvent } from "@/types";
 
-const IDENTIFY_TOLERANCE_PX = 10;
+import { LONG_PRESS_DELAY } from "@/composables/useOlMapContextMenu.composable";
+
 const CIRCLE_POLYGON_SEGMENTS = 64;
 
 // exported only for testing purposes. If we need this somewhere else, we'll make an
@@ -55,8 +58,30 @@ export function useMapClickEvent(onClick: (evt: MapClickEvent) => void): void {
   const format = new GeoJSON();
 
   let cleanup: (() => void) | null = null;
+  const viewportEl = shallowRef<HTMLElement | null>(null);
+
+  // A touch long press opens the position popup. OL also fires a singleclick
+  // when the finger lifts, this click must not query the feature info.
+  let isLongPress = false;
+  onLongPress(
+    viewportEl,
+    (evt) => {
+      if (evt.pointerType !== "mouse") {
+        isLongPress = true;
+      }
+    },
+    { delay: LONG_PRESS_DELAY },
+  );
+  // A long press that ends in a drag fires no singleclick, a new press clears it
+  useEventListener(viewportEl, "pointerdown", () => {
+    isLongPress = false;
+  });
 
   const handler = (olEvent: { coordinate: number[]; pixel: number[] }) => {
+    if (isLongPress) {
+      isLongPress = false;
+      return;
+    }
     const map: OlMap | undefined = olMap?.value;
 
     if (!map) {
@@ -68,7 +93,7 @@ export function useMapClickEvent(onClick: (evt: MapClickEvent) => void): void {
       return;
     }
 
-    const halfBox = IDENTIFY_TOLERANCE_PX * resolution;
+    const halfBox = (FEATURE_INFO_CLICK_BOX_SIZE_PX / 2) * resolution;
     const [x, y] = olEvent.coordinate as [number, number];
     const extent: FlatExtent = [
       x - halfBox,
@@ -128,6 +153,7 @@ export function useMapClickEvent(onClick: (evt: MapClickEvent) => void): void {
     () => olMap?.value,
     (map) => {
       cleanup?.();
+      viewportEl.value = map?.getViewport() ?? null;
       if (!map) {
         return;
       }
