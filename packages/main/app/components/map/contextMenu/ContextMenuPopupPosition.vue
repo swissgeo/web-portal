@@ -15,7 +15,11 @@ const { rows, isLoading } = useContextMenuPosition(
 </script>
 
 <template>
-  <div v-if="isLoading" class="flex flex-col gap-2 px-4 py-3">
+  <div
+    v-if="isLoading"
+    class="flex flex-col gap-2 px-4 py-3"
+    data-testid="context-menu-position-loading"
+  >
     <div
       v-for="i in 6"
       :key="i"

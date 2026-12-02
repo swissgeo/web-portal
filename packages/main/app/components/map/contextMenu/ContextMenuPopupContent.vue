@@ -29,6 +29,7 @@ const tabs = computed(() => [
     variant="link"
     size="sm"
     :unmount-on-hide="false"
+    data-testid="context-menu-tabs"
     :ui="{
       trigger:
         'data-[state=active]:text-primary-900 dark:data-[state=active]:text-primary-50 data-[state=inactive]:text-primary font-medium',
@@ -42,9 +43,14 @@ const tabs = computed(() => [
         enable-touch
         :content="{ side: 'bottom', sideOffset: 8 }"
       >
-        <span>{{ item.label }}</span>
+        <span :data-testid="`context-menu-${item.slot}-tab`">{{
+          item.label
+        }}</span>
         <template #content>
-          <div class="max-w-52 px-3 py-2 text-xs font-medium text-highlighted">
+          <div
+            class="max-w-52 px-3 py-2 text-xs font-medium text-highlighted"
+            data-testid="context-menu-share-tooltip"
+          >
             <p>{{ t("toolbox.featureFlag.notAvailable") }}</p>
             <UButton
               :to="cmsUrl(t('toolbox.featureFlag.links.roadmap'))"
@@ -52,6 +58,7 @@ const tabs = computed(() => [
               size="xs"
               target="_blank"
               class="mt-2"
+              data-testid="context-menu-share-tooltip-link"
               :ui="{
                 base: 'p-0',
               }"
@@ -61,9 +68,9 @@ const tabs = computed(() => [
           </div>
         </template>
       </UPopover>
-      <template v-else>
+      <span v-else :data-testid="`context-menu-${item.slot}-tab`">
         {{ item.label }}
-      </template>
+      </span>
     </template>
     <template #position>
       <MapContextMenuPopupPosition
@@ -76,7 +83,10 @@ const tabs = computed(() => [
     </template>
   </UTabs>
   <template v-else>
-    <p class="text-xs font-medium text-highlighted">
+    <p
+      class="text-xs font-medium text-highlighted"
+      data-testid="context-menu-feature-flag"
+    >
       {{ t("map.contextMenuPopup.featureFlag.notAvailable") }}
     </p>
     <UButton
@@ -85,6 +95,7 @@ const tabs = computed(() => [
       size="xs"
       target="_blank"
       class="mt-2"
+      data-testid="context-menu-feature-flag-link"
       :ui="{
         base: 'p-0',
       }"
