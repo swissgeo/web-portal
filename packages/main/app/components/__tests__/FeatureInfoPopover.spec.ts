@@ -35,31 +35,18 @@ const FeatureInfoStub = defineComponent({
   },
 });
 
-const UButtonStub = defineComponent({
-  name: "UButton",
-  props: { icon: { type: String, default: "" } },
-  emits: ["click"],
-  setup(props, { emit }) {
-    return () =>
-      h(
-        "button",
-        {
-          class: "button-stub",
-          "data-icon": props.icon,
-          type: "button",
-          onClick: (event: MouseEvent) => emit("click", event),
-        },
-        props.icon,
-      );
-  },
-});
-
 const UAlertStub = defineComponent({
   name: "UAlert",
-  setup(_, { slots }) {
+  emits: ["update:open"],
+  setup(_, { slots, emit }) {
     return () =>
       h("div", { class: "alert-stub" }, [
         h("div", { class: "alert-title" }, slots.title?.() ?? []),
+        h("button", {
+          type: "button",
+          "data-slot": "close",
+          onClick: () => emit("update:open", false),
+        }),
         h("div", { class: "alert-description" }, slots.description?.() ?? []),
       ]);
   },
@@ -71,7 +58,6 @@ function mountPopover() {
     global: {
       stubs: {
         UAlert: UAlertStub,
-        UButton: UButtonStub,
         FeatureInfo: FeatureInfoStub,
       },
     },
@@ -102,9 +88,7 @@ describe("FeatureInfoPopover.vue", () => {
   it("emits close when the close button is clicked", async () => {
     const wrapper = mountPopover();
 
-    const closeButton = wrapper.find(
-      "[data-testid='feature-info-popover-close']",
-    );
+    const closeButton = wrapper.find("[data-slot='close']");
     expect(closeButton.exists()).toBe(true);
     await closeButton.trigger("click");
 

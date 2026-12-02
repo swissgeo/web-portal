@@ -33,29 +33,27 @@ const emit = defineEmits<{
       color="neutral"
       variant="outline"
       class="w-110"
+      :close="{
+        color: 'neutral',
+        variant: 'ghost',
+        size: 'xs',
+        square: true,
+      }"
       :ui="{
         root: 'px-4 pt-4 pb-8',
         wrapper: 'gap-4',
         title: 'text-base font-semibold text-highlighted',
         description: 'mt-0 max-h-[40vh] overflow-y-auto opacity-100',
       }"
+      @update:open="emit('close')"
     >
       <template #title>
         <div
           ref="dragHandle"
-          class="flex cursor-grab items-center justify-between border-b border-default pb-4 select-none active:cursor-grabbing"
+          class="cursor-grab border-b border-default pb-4 select-none active:cursor-grabbing"
           data-testid="feature-info-popover-header"
         >
-          <span>{{ t("featureInfo.popupTitle") }}</span>
-          <UButton
-            icon="i-lucide-x"
-            color="neutral"
-            variant="ghost"
-            square
-            size="xs"
-            data-testid="feature-info-popover-close"
-            @click="emit('close')"
-          />
+          {{ t("featureInfo.popupTitle") }}
         </div>
       </template>
       <template #description>
