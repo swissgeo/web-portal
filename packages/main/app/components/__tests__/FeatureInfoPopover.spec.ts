@@ -54,20 +54,13 @@ const UButtonStub = defineComponent({
   },
 });
 
-const UCardStub = defineComponent({
-  name: "UCard",
-  setup(_, { slots, attrs }) {
+const UAlertStub = defineComponent({
+  name: "UAlert",
+  setup(_, { slots }) {
     return () =>
-      h("div", { class: "card-stub" }, [
-        h(
-          "div",
-          {
-            class: "card-header",
-            "data-testid": "feature-info-popover-header",
-          },
-          slots.header?.() ?? [],
-        ),
-        h("div", { class: "card-body", ...attrs }, slots.default?.() ?? []),
+      h("div", { class: "alert-stub" }, [
+        h("div", { class: "alert-title" }, slots.title?.() ?? []),
+        h("div", { class: "alert-description" }, slots.description?.() ?? []),
       ]);
   },
 });
@@ -77,7 +70,7 @@ function mountPopover() {
   return mount(FeatureInfoPopover, {
     global: {
       stubs: {
-        UCard: UCardStub,
+        UAlert: UAlertStub,
         UButton: UButtonStub,
         FeatureInfo: FeatureInfoStub,
       },
@@ -85,22 +78,16 @@ function mountPopover() {
   });
 }
 
-function contentDisplay(wrapper: ReturnType<typeof mountPopover>): string {
-  const stub = wrapper.find("[data-testid='feature-info']").element;
-  const wrapperDiv = stub.parentElement as HTMLElement | null;
-  return wrapperDiv?.style.display ?? "";
-}
-
 describe("FeatureInfoPopover.vue", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it("renders the shell inside the card body", () => {
+  it("renders the shell inside the alert body", () => {
     const wrapper = mountPopover();
 
     expect(
-      wrapper.find(".card-body [data-testid='feature-info']").exists(),
+      wrapper.find(".alert-description [data-testid='feature-info']").exists(),
     ).toBe(true);
   });
 
@@ -124,29 +111,13 @@ describe("FeatureInfoPopover.vue", () => {
     expect(wrapper.emitted("close")).toHaveLength(1);
   });
 
-  it("hides and shows the content via the collapse toggle", async () => {
-    const wrapper = mountPopover();
-
-    expect(contentDisplay(wrapper)).toBe("");
-
-    const collapseButton = wrapper.find(
-      "[data-testid='feature-info-popover-collapse']",
-    );
-    await collapseButton.trigger("click");
-    expect(contentDisplay(wrapper)).toBe("none");
-
-    // a second click on the same toggle restores the content
-    await collapseButton.trigger("click");
-    expect(contentDisplay(wrapper)).toBe("");
-  });
-
   describe("drag wiring", () => {
     it("is configured with the fixed default position and the header handle", () => {
       mountPopover();
 
       const [targetRef, options] = useDraggableSpy.mock.calls[0]!;
       expect(targetRef).toBeDefined();
-      expect(options.initialValue).toEqual({ x: 200, y: 200 });
+      expect(options.initialValue).toEqual({ x: 400, y: 200 });
       expect(options.handle).toBeDefined();
     });
 

@@ -112,6 +112,12 @@ describe("FeatureInfoLayerPage.vue", () => {
     expect(itemsSeen.map((item) => item.label)).toEqual(["id-1", "id-2"]);
   });
 
+  it("falls back to the featureId when the label is empty", () => {
+    mountPage([{ ...makeFeatureData("id-1"), label: "" }]);
+
+    expect(itemsSeen[0]!.label).toBe("id-1");
+  });
+
   it("opens only the first item by default", () => {
     mountPage([
       makeFeatureData("a"),

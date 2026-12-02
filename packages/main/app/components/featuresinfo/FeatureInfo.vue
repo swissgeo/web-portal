@@ -30,12 +30,12 @@ const layerItems: Ref<AccordionItem[]> = computed(() =>
     :default-value="
       layerItems.length === 1 ? Object.keys(featureDataByUuid) : []
     "
-    class="px-4 pb-4"
     :ui="{
+      root: 'flex flex-col gap-2',
       item: 'border-b-0',
       trailingIcon: 'hidden',
       trigger:
-        'px-2 py-2 font-normal text-muted hover:bg-elevated data-[state=open]:text-highlighted',
+        'py-1 ps-1 pe-2 text-muted hover:bg-elevated data-[state=open]:text-highlighted',
     }"
     data-testid="feature-info-sections"
   >

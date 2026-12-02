@@ -13,7 +13,8 @@ const { featuresData } = defineProps<{
 const accordionItems: Ref<AccordionItem[]> = computed(() =>
   featuresData.map((featureData, index) => {
     return {
-      label: featureData.label ?? featureData.featureId,
+      // Some providers send an empty label
+      label: featureData.label || featureData.featureId,
       featureData,
       defaultOpen: index === 0,
     };
@@ -26,9 +27,9 @@ const accordionItems: Ref<AccordionItem[]> = computed(() =>
     :items="accordionItems"
     type="multiple"
     :ui="{
-      root: 'flex flex-col gap-1 ps-5 pt-1',
+      root: 'flex flex-col gap-0.5 ps-7.5 pt-0.5',
       item: 'rounded-md border-b-0 hover:bg-warning/10 data-[state=open]:bg-elevated data-[state=open]:hover:bg-warning/10',
-      trigger: 'px-2 py-2 font-normal',
+      trigger: 'py-1 ps-1 pe-2',
       body: 'px-2 pb-2 text-xs',
       trailingIcon: 'hidden',
     }"
