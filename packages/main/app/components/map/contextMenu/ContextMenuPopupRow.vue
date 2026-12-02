@@ -11,8 +11,9 @@ const { copy, copied } = useClipboard({ legacy: true }); // legacy: true enables
 <template>
   <div
     class="grid grid-cols-[minmax(8.75rem,auto)_minmax(0,1fr)_auto] items-center gap-1.5 p-1 pr-2 text-sm font-medium"
+    data-testid="context-menu-row"
   >
-    <div class="text-highlighted">
+    <div class="text-highlighted" data-testid="context-menu-row-label">
       <template v-if="labelLink">
         <UButton
           :to="labelLink"
@@ -35,7 +36,7 @@ const { copy, copied } = useClipboard({ legacy: true }); // legacy: true enables
         {{ label }}
       </span>
     </div>
-    <span class="text-accent">
+    <span class="text-accent" data-testid="context-menu-row-value">
       {{ value }}
     </span>
     <UButton
@@ -45,6 +46,7 @@ const { copy, copied } = useClipboard({ legacy: true }); // legacy: true enables
       variant="ghost"
       square
       size="xs"
+      data-testid="context-menu-row-copy"
       @click="copy(value)"
     />
   </div>

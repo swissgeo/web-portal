@@ -67,6 +67,7 @@ watch(
         color="neutral"
         variant="outline"
         class="pointer-events-auto mt-2.5 w-full"
+        data-testid="context-menu-desktop"
         :close="{
           color: 'primary',
           variant: 'ghost',
@@ -92,6 +93,7 @@ watch(
         color="neutral"
         variant="outline"
         class="pointer-events-auto mt-2.5 w-full"
+        data-testid="context-menu-desktop"
         :ui="{
           root: 'light max-h-96 overflow-y-auto overscroll-contain rounded-md px-2 py-1',
           description: 'text-xs font-medium text-highlighted',
@@ -115,7 +117,7 @@ watch(
       hasCloseButton
       @close="close"
     >
-      <div class="p-4">
+      <div class="p-4" data-testid="context-menu-drawer">
         <ContextMenuPopupContent :coordinate :enabled="isPositionAvailable" />
       </div>
     </ResponsivePanel>

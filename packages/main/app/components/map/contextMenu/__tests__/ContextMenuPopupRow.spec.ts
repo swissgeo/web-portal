@@ -30,7 +30,7 @@ const UButtonStub = {
     <a v-if="to" data-testid="label-link" :href="to" v-bind="$attrs">
       <slot />
     </a>
-    <button v-else data-testid="copy-button" v-bind="$attrs">
+    <button v-else v-bind="$attrs">
       <slot />
     </button>
   `,
@@ -56,7 +56,7 @@ describe("ContextMenuPopupRow", () => {
     expect(wrapper.text()).toContain("2'600'000");
     expect(wrapper.find('[data-testid="label-link"]').exists()).toBe(false);
 
-    await wrapper.get('[data-testid="copy-button"]').trigger("click");
+    await wrapper.get('[data-testid="context-menu-row-copy"]').trigger("click");
 
     expect(copyMock).toHaveBeenCalledWith("2'600'000");
   });
@@ -81,8 +81,8 @@ describe("ContextMenuPopupRow", () => {
     expect(wrapper.findAllComponents(UButtonStub).at(-1)?.props("icon")).toBe(
       "i-lucide-check",
     );
-    expect(wrapper.get('[data-testid="copy-button"]').classes()).toContain(
-      "text-success",
-    );
+    expect(
+      wrapper.get('[data-testid="context-menu-row-copy"]').classes(),
+    ).toContain("text-success");
   });
 });

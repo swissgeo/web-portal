@@ -8,7 +8,7 @@ const { copy, copied } = useClipboard();
 
 <template>
   <div class="flex items-center justify-between gap-4 px-4 py-3">
-    <span class="text-sm text-gray-700">
+    <span class="text-sm text-gray-700" data-testid="context-menu-share-url">
       {{ SHARE_URL }}
     </span>
     <UButton
@@ -18,6 +18,7 @@ const { copy, copied } = useClipboard();
       variant="ghost"
       square
       size="xs"
+      data-testid="context-menu-share-copy"
       @click="copy(SHARE_URL)"
     />
   </div>

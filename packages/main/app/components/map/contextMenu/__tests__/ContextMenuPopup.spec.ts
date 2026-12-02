@@ -40,7 +40,7 @@ const UAlertStub = {
   name: "UAlert",
   props: ["title", "color", "variant", "close", "ui"],
   emits: ["update:open"],
-  template: `<div data-testid="alert"><slot name="description" /></div>`,
+  template: `<div v-bind="$attrs"><slot name="description" /></div>`,
 };
 
 const ResponsivePanelStub = {
@@ -91,7 +91,9 @@ describe("ContextMenuPopup", () => {
   it("renders the desktop popup with the pin and content", () => {
     const wrapper = mountPopup();
 
-    expect(wrapper.find('[data-testid="alert"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="context-menu-desktop"]').exists()).toBe(
+      true,
+    );
     expect(wrapper.find('[data-testid="responsive-panel"]').exists()).toBe(
       false,
     );
@@ -139,8 +141,13 @@ describe("ContextMenuPopup", () => {
     const wrapper = mountPopup();
     const panel = wrapper.getComponent({ name: "ResponsivePanel" });
 
-    expect(wrapper.find('[data-testid="alert"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="context-menu-desktop"]').exists()).toBe(
+      false,
+    );
     expect(wrapper.find('[data-testid="context-menu-pin"]').exists()).toBe(
+      true,
+    );
+    expect(wrapper.find('[data-testid="context-menu-drawer"]').exists()).toBe(
       true,
     );
     expect(panel.props()).toMatchObject({
