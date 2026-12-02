@@ -481,6 +481,9 @@
     "contextMenuPopup": {
       "elevation": "Höhe",
       "title": "Position",
+      "close": "Schliessen",
+      "expand": "Positionsdetails anzeigen",
+      "collapse": "Positionsdetails ausblenden",
       "tabPosition": "Koordinaten",
       "tabShare": "Position teilen",
       "errorFetchingElevation": "Fehler beim Abrufen der Höhe",

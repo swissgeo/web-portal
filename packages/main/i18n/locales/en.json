@@ -481,6 +481,9 @@
     "contextMenuPopup": {
       "elevation": "Elevation",
       "title": "Position",
+      "close": "Close",
+      "expand": "Show position details",
+      "collapse": "Hide position details",
       "tabPosition": "Coordinates",
       "tabShare": "Share position",
       "errorFetchingElevation": "Error retrieving elevation",

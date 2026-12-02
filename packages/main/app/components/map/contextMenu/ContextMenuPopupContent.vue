@@ -1,0 +1,65 @@
+<script setup lang="ts">
+import { usePositionStore } from "@swissgeo/map";
+import { useI18n } from "vue-i18n";
+
+const { coordinate, enabled } = defineProps<{
+  coordinate: [number, number] | null;
+  enabled: boolean;
+}>();
+
+const positionStore = usePositionStore();
+const { t } = useI18n();
+const { cmsUrl } = useCmsUrl();
+
+const tabs = computed(() => [
+  { label: t("map.contextMenuPopup.tabPosition"), slot: "position" as const },
+  {
+    label: t("map.contextMenuPopup.tabShare"),
+    slot: "share" as const,
+    disabled: true,
+  },
+]);
+</script>
+
+<template>
+  <UTabs
+    v-if="enabled"
+    :items="tabs"
+    color="primary"
+    variant="link"
+    size="sm"
+    :unmount-on-hide="false"
+    :ui="{
+      trigger:
+        'data-[state=active]:text-primary-900 dark:data-[state=active]:text-primary-50 data-[state=inactive]:text-primary font-medium',
+      indicator: 'bg-primary-900 dark:bg-primary-50',
+    }"
+  >
+    <template #position>
+      <MapContextMenuPopupPosition
+        :coordinate="coordinate"
+        :projection="positionStore.projection"
+      />
+    </template>
+    <template #share>
+      <MapContextMenuPopupShare />
+    </template>
+  </UTabs>
+  <template v-else>
+    <p class="text-xs font-medium text-highlighted">
+      {{ t("map.contextMenuPopup.featureFlag.notAvailable") }}
+    </p>
+    <UButton
+      :to="cmsUrl(t('toolbox.featureFlag.links.roadmap'))"
+      variant="link"
+      size="xs"
+      target="_blank"
+      class="mt-2"
+      :ui="{
+        base: 'p-0',
+      }"
+    >
+      {{ t("map.contextMenuPopup.featureFlag.workingOnIt") }}
+    </UButton>
+  </template>
+</template>
