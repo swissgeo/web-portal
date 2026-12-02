@@ -212,8 +212,17 @@ export async function mockFeatureInfo(page: Page) {
       },
     }),
   );
+  await mockFeaturePopup(page, 200, "<p>Feature content</p>");
+}
+
+/** Replaces the answer of the htmlPopup that mockFeatureInfo serves. */
+export async function mockFeaturePopup(
+  page: Page,
+  status: number,
+  body: string,
+) {
   await page.route(`${IDENTIFY_BASE_URL}/test/1/htmlPopup?**`, (route) =>
-    route.fulfill({ status: 200, body: "<p>Feature content</p>" }),
+    route.fulfill({ status, body }),
   );
 }
 
