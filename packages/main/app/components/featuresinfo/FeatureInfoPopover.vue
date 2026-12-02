@@ -9,7 +9,8 @@ const draggableContainer = useTemplateRef("container");
 const dragHandle = useTemplateRef<HTMLDivElement>("dragHandle");
 
 const { style } = useDraggable(draggableContainer, {
-  initialValue: { x: 200, y: 200 },
+  // Start right of the map sidebar
+  initialValue: { x: 400, y: 200 },
   handle: dragHandle,
   onStart: (_position, event) => {
     if ((event.target as HTMLElement).closest("button")) {
@@ -20,10 +21,6 @@ const { style } = useDraggable(draggableContainer, {
 const emit = defineEmits<{
   close: [];
 }>();
-const isCollapsed = ref(false);
-function toggleContent() {
-  isCollapsed.value = !isCollapsed.value;
-}
 </script>
 <template>
   <div
@@ -32,43 +29,36 @@ function toggleContent() {
     :style="style"
     data-testid="feature-info-popover"
   >
-    <UCard
-      :ui="{
-        header: 'cursor-grab active:cursor-grabbing select-none',
-        body: 'max-h-[40vh]',
+    <UAlert
+      color="neutral"
+      variant="outline"
+      class="w-110"
+      :close="{
+        color: 'neutral',
+        variant: 'ghost',
+        size: 'xs',
+        square: true,
       }"
+      :ui="{
+        root: 'px-4 pt-4 pb-8',
+        wrapper: 'gap-4',
+        title: 'text-base font-semibold text-highlighted',
+        description: 'mt-0 max-h-[40vh] overflow-y-auto opacity-100',
+      }"
+      @update:open="emit('close')"
     >
-      <template #header>
+      <template #title>
         <div
           ref="dragHandle"
-          class="flex items-center justify-between"
+          class="cursor-grab border-b border-default pb-4 select-none active:cursor-grabbing"
           data-testid="feature-info-popover-header"
         >
-          <span class="font-semibold text-highlighted">{{
-            t("featureInfo.popupTitle")
-          }}</span>
-          <UButton
-            :icon="
-              isCollapsed ? 'i-lucide-chevron-down' : 'i-lucide-chevron-up'
-            "
-            color="neutral"
-            variant="ghost"
-            square
-            size="xs"
-            data-testid="feature-info-popover-collapse"
-            @click="toggleContent"
-          /><UButton
-            icon="i-lucide-x"
-            color="neutral"
-            variant="ghost"
-            square
-            size="xs"
-            data-testid="feature-info-popover-close"
-            @click="emit('close')"
-          />
+          {{ t("featureInfo.popupTitle") }}
         </div>
       </template>
-      <div v-show="!isCollapsed"><FeatureInfo /></div>
-    </UCard>
+      <template #description>
+        <FeatureInfo />
+      </template>
+    </UAlert>
   </div>
 </template>

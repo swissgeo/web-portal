@@ -49,6 +49,6 @@ panelSnapPoint.value = null;
         class="size-6 animate-spin text-muted"
       />
     </div>
-    <FeatureInfo v-else isStacked />
+    <FeatureInfo v-else class="px-4 pb-4" />
   </ResponsivePanel>
 </template>
