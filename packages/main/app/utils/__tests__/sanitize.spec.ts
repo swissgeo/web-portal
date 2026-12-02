@@ -28,6 +28,14 @@ describe("sanitizeHtml", () => {
       expect(result).not.toContain("alert");
     });
 
+    it("strips style tags", () => {
+      const result = sanitizeHtml(
+        "<style>body { color: red; }</style><b>Name</b>",
+        MESSAGE,
+      );
+      expect(result).toBe("<b>Name</b>");
+    });
+
     it("strips inline event handlers", () => {
       const result = sanitizeHtml(
         '<button onclick="alert(1)">click</button>',

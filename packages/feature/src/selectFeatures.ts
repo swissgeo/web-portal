@@ -14,6 +14,7 @@ import type {
 
 import { FEATURE_LIMIT } from "@/constants";
 import { useFeaturesStore } from "@/stores/feature";
+import { toHtmlContent } from "@/utils/htmlContent";
 import { sourcesToLayerRequests } from "@/utils/sourceToLayerRequest";
 
 interface IdentifyResponse {
@@ -247,12 +248,7 @@ export function getPopupFromIdentifyFeature(
           feature.properties?.label ??
           feature.properties?.name ??
           String(feature.id),
-        content: {
-          kind: "html",
-          html: await response.text(),
-          trusted: true,
-          shareable: true,
-        },
+        content: toHtmlContent(await response.text(), true, true),
       };
     }),
   ).then((results) =>
@@ -384,12 +380,8 @@ async function getFeaturesFromWmsServer(
       {
         featureId: crypto.randomUUID(),
         geometry: null,
-        content: {
-          kind: "html" as const,
-          trusted: true,
-          shareable: false,
-          html: body,
-        },
+        // External WMS HTML goes through the sanitizer of the viewer
+        content: toHtmlContent(body, false, false),
       },
     ];
   }

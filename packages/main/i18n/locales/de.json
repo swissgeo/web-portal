@@ -684,6 +684,7 @@
   "featureInfo": {
     "blockedContent": "(Link aus Sicherheitsgründen entfernt)",
     "noInformation": "Keine Informationen verfügbar.",
+    "notSupported": "Für dieses Objekt werden Informationen noch nicht unterstützt.",
     "popupTitle": "Objektinformationen",
     "close": "Objektinformationen schliessen",
     "expand": "Objektinformationen vergrössern",

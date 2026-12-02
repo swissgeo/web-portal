@@ -43,6 +43,9 @@ const jsonEntries = computed(() =>
         {{ t("featureInfo.noInformation") }}
       </div>
     </div>
+    <ErrorPill v-else-if="featureData.content.kind === 'unsupported'">
+      {{ t("featureInfo.notSupported") }}
+    </ErrorPill>
   </div>
 </template>
 

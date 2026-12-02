@@ -684,6 +684,7 @@
   "featureInfo": {
     "blockedContent": "(Link removed for security reasons)",
     "noInformation": "No information available.",
+    "notSupported": "Information for this object is not supported yet.",
     "popupTitle": "Feature information",
     "close": "Close feature information",
     "expand": "Enlarge feature information",

@@ -196,6 +196,32 @@ describe("Feature Selection from layers and extent", () => {
       });
     });
 
+    it("marks a htmlPopup with JavaScript as unsupported", async () => {
+      const layer: LayerRequest = {
+        layerUuid: "uuid-identify",
+        origin: { kind: "dataset", datasetId: LAYER_ID },
+        urlTemplate: URL_TEMPLATE,
+        externalId: LAYER_ID,
+        baseUrl: BASE_URL,
+        layerName: null,
+      };
+      fetchSpy.mockImplementation((url: string) =>
+        url.includes("/identify")
+          ? Promise.resolve(mockResponse(identifyResponse))
+          : Promise.resolve(mockResponse("<p>a</p><script>run()</script>")),
+      );
+
+      const result = await getFeaturesForOneLayer(
+        layer,
+        EXTENT,
+        EPSG,
+        LANG,
+        10,
+      );
+
+      expect(result[0]!.content).toEqual({ kind: "unsupported" });
+    });
+
     it("substitutes {lang} so the htmlPopup follows the runtime locale", async () => {
       const layer: LayerRequest = {
         layerUuid: "uuid-identify",
@@ -941,7 +967,7 @@ describe("Feature Selection from layers and extent", () => {
       );
     });
 
-    it("wraps a text/html response as a single unshareable html feature, passed through untouched", async () => {
+    it("wraps a text/html response as a single unshareable untrusted html feature", async () => {
       // Some WMS services answer with several concatenated "full"
       // html documents in one body. We deliberately do not handle these in
       // a specific manner (for example: no splitting): the blob is passed
@@ -975,7 +1001,7 @@ describe("Feature Selection from layers and extent", () => {
           content: {
             kind: "html",
             html: htmlBlob,
-            trusted: true,
+            trusted: false,
             shareable: false,
           },
         },
