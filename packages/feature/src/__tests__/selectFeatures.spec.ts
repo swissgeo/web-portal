@@ -179,6 +179,10 @@ describe("Feature Selection from layers and extent", () => {
       expect(identifyUrl).toContain("tolerance=0");
       expect(identifyUrl).toContain("returnGeometry=true");
       expect(identifyUrl).toContain("lang=de");
+      expect(identifyUrl).toContain(
+        "mapExtent=2599000,1199000,2601000,1201000",
+      );
+      expect(identifyUrl).toContain("imageDisplay=20,20,96");
 
       // htmlPopup URL: both {featureId} and {lang} are substituted from the template
       const firstFeatureId = String(identifyResponse.results[0]!.id);
@@ -202,6 +206,36 @@ describe("Feature Selection from layers and extent", () => {
           shareable: true,
         },
       });
+    });
+
+    it("removes identify results with the same feature id", async () => {
+      const layer: LayerRequest = {
+        layerUuid: "uuid-identify",
+        origin: { kind: "dataset", datasetId: LAYER_ID },
+        urlTemplate: URL_TEMPLATE,
+        externalId: LAYER_ID,
+        baseUrl: BASE_URL,
+        layerName: null,
+      };
+      const [first, second] = identifyResponse.results;
+      fetchSpy.mockImplementation((url: string) =>
+        url.includes("/identify")
+          ? Promise.resolve(mockResponse({ results: [first, second, first] }))
+          : Promise.resolve(mockResponse(htmlPopup)),
+      );
+
+      const result = await getFeaturesForOneLayer(
+        layer,
+        EXTENT,
+        EPSG,
+        LANG,
+        10,
+      );
+
+      expect(result.map((feature) => feature.featureId)).toEqual([
+        String(first!.id),
+        String(second!.id),
+      ]);
     });
 
     it("marks a htmlPopup with JavaScript as unsupported", async () => {

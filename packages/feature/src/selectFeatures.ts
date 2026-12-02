@@ -12,7 +12,12 @@ import type {
   WMSLayerRequest,
 } from "@/types";
 
-import { FEATURE_LIMIT, LAYER_ERROR_FEATURE_ID } from "@/constants";
+import {
+  FEATURE_LIMIT,
+  IDENTIFY_DPI,
+  IDENTIFY_TOLERANCE_PX,
+  LAYER_ERROR_FEATURE_ID,
+} from "@/constants";
 import { useFeaturesStore } from "@/stores/feature";
 import { toHtmlContent } from "@/utils/htmlContent";
 import { sourcesToLayerRequests } from "@/utils/sourceToLayerRequest";
@@ -119,7 +124,11 @@ export async function getFeaturesForOneLayer(
     // the baseUrl may or may not carry a trailing slash, depending on the
     // service's `describes` href — normalize before joining with `identify`
     const identifyBase = layerRequest.baseUrl.replace(/\/+$/, "");
-    const identifyUrl = `${identifyBase}/identify?layers=all:${layerRequest.externalId}&sr=${epsgNumber}&geometry=${extent.join(",")}&geometryFormat=geojson&geometryType=esriGeometryEnvelope&limit=${limit}&tolerance=0&returnGeometry=true&lang=${lang}`;
+    // mapExtent and imageDisplay give the map scale, so identify only returns
+    // the features that are visible at this scale. The click box is enough
+    // for that: its size in pixels and in map units give the same scale.
+    const boxSizePx = 2 * IDENTIFY_TOLERANCE_PX;
+    const identifyUrl = `${identifyBase}/identify?layers=all:${layerRequest.externalId}&sr=${epsgNumber}&geometry=${extent.join(",")}&geometryFormat=geojson&geometryType=esriGeometryEnvelope&limit=${limit}&tolerance=0&returnGeometry=true&lang=${lang}&mapExtent=${extent.join(",")}&imageDisplay=${boxSizePx},${boxSizePx},${IDENTIFY_DPI}`;
     const identifyResult = await fetch(identifyUrl, { signal: abortSignal });
     if (identifyResult.status !== 200) {
       throw new Error(
@@ -127,8 +136,12 @@ export async function getFeaturesForOneLayer(
       );
     }
 
-    const identifyFeatures =
-      ((await identifyResult.json()) as IdentifyResponse).results ?? [];
+    const { results = [] }: IdentifyResponse = await identifyResult.json();
+    // Some layers return the same feature more than once
+    const identifyFeatures = results.filter(
+      (feature, index) =>
+        results.findIndex(({ id }) => id === feature.id) === index,
+    );
 
     return getPopupFromIdentifyFeature(
       identifyFeatures,
@@ -299,11 +312,8 @@ export async function createIdentifyResponse(
       );
       return [];
     }
-    return (((await result.json()) as IdentifyResponse).results ?? []).map(
-      (feature) => {
-        return { id: feature.id, geometry: feature.geometry };
-      },
-    );
+    const { results = [] }: IdentifyResponse = await result.json();
+    return results.map(({ id, geometry }) => ({ id, geometry }));
   } catch (error) {
     log.error(
       `[create identify response] unexpected error ${error.toString()} while attempting to create an identify response`,
