@@ -32,7 +32,13 @@ const UAccordionStub = defineComponent({
         { "data-testid": "feature-info-sections" },
         (props.items as LayerItem[]).map((item) =>
           h("div", { class: "accordion-item", "data-value": item.value }, [
-            h("button", { type: "button" }, item.label ?? ""),
+            h("button", { type: "button" }, [
+              slots.leading?.({
+                item,
+                open: props.defaultValue.includes(item.value),
+              }),
+              item.label ?? "",
+            ]),
             props.defaultValue.includes(item.value)
               ? (slots.content?.({ item }) ?? [])
               : [],
@@ -40,6 +46,14 @@ const UAccordionStub = defineComponent({
         ),
       );
     };
+  },
+});
+
+const UIconStub = defineComponent({
+  name: "UIcon",
+  props: { name: { type: String, required: true } },
+  setup(props) {
+    return () => h("i", { "data-testid": "chevron", "data-icon": props.name });
   },
 });
 
@@ -94,6 +108,7 @@ async function mountShell() {
     global: {
       stubs: {
         UAccordion: UAccordionStub,
+        UIcon: UIconStub,
         FeatureInfoLayerPage: FeatureInfoLayerPageStub,
       },
     },
@@ -167,6 +182,9 @@ describe("FeatureInfo.vue", () => {
 
     const features = wrapper.findAll("[data-testid='feature-info-feature']");
     expect(features.map((feature) => feature.text())).toEqual(["a1", "a2"]);
+    expect(
+      wrapper.find("[data-testid='chevron']").attributes("data-icon"),
+    ).toBe("i-lucide-chevron-down");
   });
 
   it("starts with several layers closed", async () => {
@@ -180,6 +198,11 @@ describe("FeatureInfo.vue", () => {
     expect(
       wrapper.findAll("[data-testid='feature-info-feature']"),
     ).toHaveLength(0);
+    expect(
+      wrapper
+        .findAll("[data-testid='chevron']")
+        .map((icon) => icon.attributes("data-icon")),
+    ).toEqual(["i-lucide-chevron-right", "i-lucide-chevron-right"]);
   });
 
   it("renders nothing when the selection is empty", async () => {

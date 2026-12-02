@@ -33,7 +33,9 @@ const UAccordionStub = defineComponent({
           },
           String(props.type),
         ),
-        ...(props.items as Array<{ label?: string }>).map((item, index) =>
+        ...(
+          props.items as Array<{ label?: string; defaultOpen?: boolean }>
+        ).map((item, index) =>
           h(
             "div",
             {
@@ -41,7 +43,10 @@ const UAccordionStub = defineComponent({
               class: "accordion-item",
               "data-testid": "feature-info-accordion-item",
             },
-            slots.body?.({ item, index }) ?? [],
+            [
+              slots.leading?.({ item, index, open: item.defaultOpen }),
+              slots.body?.({ item, index }),
+            ],
           ),
         ),
       ]);
@@ -62,6 +67,14 @@ const FeatureInfoContentStub = defineComponent({
   },
 });
 
+const UIconStub = defineComponent({
+  name: "UIcon",
+  props: { name: { type: String, required: true } },
+  setup(props) {
+    return () => h("i", { "data-testid": "chevron", "data-icon": props.name });
+  },
+});
+
 function makeFeatureData(featureId: string): FeatureData {
   return {
     featureId,
@@ -77,6 +90,7 @@ function mountPage(featuresData: FeatureData[]) {
       stubs: {
         UAccordion: UAccordionStub,
         FeatureInfoContent: FeatureInfoContentStub,
+        UIcon: UIconStub,
       },
     },
   });
@@ -154,5 +168,15 @@ describe("FeatureInfoLayerPage.vue", () => {
     expect(
       wrapper.findAll("[data-testid='feature-info-content']"),
     ).toHaveLength(0);
+  });
+
+  it("points the chevron down on open items and right on closed ones", () => {
+    const wrapper = mountPage([makeFeatureData("a"), makeFeatureData("b")]);
+
+    expect(
+      wrapper
+        .findAll("[data-testid='chevron']")
+        .map((icon) => icon.attributes("data-icon")),
+    ).toEqual(["i-lucide-chevron-down", "i-lucide-chevron-right"]);
   });
 });
