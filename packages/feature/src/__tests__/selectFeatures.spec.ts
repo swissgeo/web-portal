@@ -1029,6 +1029,26 @@ describe("Feature Selection from layers and extent", () => {
       );
     });
 
+    it("returns no feature for an empty text/html response", async () => {
+      fetchSpy.mockImplementation(() => Promise.resolve(mockResponse("")));
+
+      const result = await getFeaturesForOneLayer(
+        makeWmsRequest({
+          wmsGetFeatureInfo: {
+            baseUrl: WMS_BASE_URL,
+            method: "GET",
+            formats: ["text/html"],
+          },
+        }),
+        EXTENT,
+        EPSG,
+        LANG,
+        10,
+      );
+
+      expect(result).toEqual([]);
+    });
+
     it("wraps a text/html response as a single unshareable untrusted html feature", async () => {
       // Some WMS services answer with several concatenated "full"
       // html documents in one body. We deliberately do not handle these in

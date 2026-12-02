@@ -407,6 +407,10 @@ async function getFeaturesFromWmsServer(
     return wmsFeatures;
   } else {
     const body = await featureInfoResult.text();
+    // MapServer answers an empty body when the click hits no object
+    if (!body.trim()) {
+      return [];
+    }
     return [
       {
         featureId: crypto.randomUUID(),
