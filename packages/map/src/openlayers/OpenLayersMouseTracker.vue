@@ -59,7 +59,7 @@ watchDebounced(
       variant="none"
       :ui="{
         content: 'min-w-fit',
-        base: 'min-w-fit py-space-2xs ps-0 pe-[calc(var(--spacing-footer-icon)+0.375rem)] text-tiny leading-small-text font-medium text-accent',
+        base: 'min-w-fit py-space-2xs ps-0 pe-[calc(var(--spacing-footer-icon)+--spacing(1.5))] text-tiny leading-small-text font-medium text-accent',
         trailing: 'pe-0',
         trailingIcon: 'size-footer-icon text-accent',
       }"
