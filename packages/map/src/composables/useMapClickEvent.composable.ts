@@ -4,6 +4,7 @@ import type { Circle as OlCircle, Geometry } from "ol/geom";
 import type VectorSource from "ol/source/Vector";
 import type { Ref } from "vue";
 
+import { FEATURE_INFO_CLICK_BOX_SIZE_PX } from "@swissgeo/shared";
 import { onLongPress, useEventListener } from "@vueuse/core";
 import { GeoJSON } from "ol/format";
 import { fromCircle } from "ol/geom/Polygon";
@@ -13,7 +14,6 @@ import type { MapClickEvent } from "@/types";
 
 import { LONG_PRESS_DELAY } from "@/composables/useOlMapContextMenu.composable";
 
-const IDENTIFY_TOLERANCE_PX = 10;
 const CIRCLE_POLYGON_SEGMENTS = 64;
 
 // exported only for testing purposes. If we need this somewhere else, we'll make an
@@ -93,7 +93,7 @@ export function useMapClickEvent(onClick: (evt: MapClickEvent) => void): void {
       return;
     }
 
-    const halfBox = IDENTIFY_TOLERANCE_PX * resolution;
+    const halfBox = (FEATURE_INFO_CLICK_BOX_SIZE_PX / 2) * resolution;
     const [x, y] = olEvent.coordinate as [number, number];
     const extent: FlatExtent = [
       x - halfBox,
