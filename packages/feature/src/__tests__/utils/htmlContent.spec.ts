@@ -7,6 +7,8 @@ describe("toHtmlContent", () => {
     ["a script tag", "<p>a</p><script>run()</script>"],
     ["an inline event handler", '<img src="a.png" onerror="run()">'],
     ["a javascript: link", '<a href="javascript:run()">a</a>'],
+    ["a handler without a space before it", "<svg/onload=run()>"],
+    ["an encoded javascript: link", '<a href="jav&#x09;ascript:run()">a</a>'],
   ])("marks HTML with %s as unsupported", (_, html) => {
     expect(toHtmlContent(html, true, true)).toEqual({ kind: "unsupported" });
   });
