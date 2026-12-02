@@ -9,6 +9,14 @@ describe("toHtmlContent", () => {
     ["a javascript: link", '<a href="javascript:run()">a</a>'],
     ["a handler without a space before it", "<svg/onload=run()>"],
     ["an encoded javascript: link", '<a href="jav&#x09;ascript:run()">a</a>'],
+    [
+      "an iframe document with a script",
+      '<iframe srcdoc="&lt;script&gt;run()&lt;/script&gt;"></iframe>',
+    ],
+    [
+      "an inline HTML document",
+      '<object data="data:text/html,<script>run()</script>"></object>',
+    ],
   ])("marks HTML with %s as unsupported", (_, html) => {
     expect(toHtmlContent(html, true, true)).toEqual({ kind: "unsupported" });
   });
