@@ -1,7 +1,10 @@
 import { mockNuxtImport } from "@nuxt/test-utils/runtime";
-import { mount } from "@vue/test-utils";
+import { enableAutoUnmount, mount } from "@vue/test-utils";
 import ContextMenuPopup from "~/components/map/contextMenu/ContextMenuPopup.vue";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { nextTick } from "vue";
+
+enableAutoUnmount(afterEach);
 
 const state = vi.hoisted(() => ({ enabled: true }));
 const closeMock = vi.hoisted(() => vi.fn());
@@ -9,9 +12,22 @@ const { isDesktop } = await vi.hoisted(async () => {
   const { ref } = await import("vue");
   return { isDesktop: ref(true) };
 });
+const { sidebar } = await vi.hoisted(async () => {
+  const { reactive } = await import("vue");
+  return {
+    sidebar: reactive({
+      currentSidebar: null as string | null,
+      closeSidebar: vi.fn(),
+    }),
+  };
+});
 
 vi.mock("vue-i18n", () => ({
   useI18n: () => ({ t: (key: string) => key }),
+}));
+
+vi.mock("@swissgeo/skeleton", () => ({
+  useSidebarStore: () => sidebar,
 }));
 
 mockNuxtImport("useFeatureFlags", () => {
@@ -29,7 +45,14 @@ const UAlertStub = {
 
 const ResponsivePanelStub = {
   name: "ResponsivePanel",
-  props: ["title", "closeLabel", "expandLabel", "collapseLabel", "isVisible"],
+  props: {
+    title: String,
+    closeLabel: String,
+    expandLabel: String,
+    collapseLabel: String,
+    isVisible: Boolean,
+    hasCloseButton: Boolean,
+  },
   emits: ["close"],
   template: `<section data-testid="responsive-panel"><slot /></section>`,
 };
@@ -62,6 +85,7 @@ describe("ContextMenuPopup", () => {
     vi.clearAllMocks();
     state.enabled = true;
     isDesktop.value = true;
+    sidebar.currentSidebar = null;
   });
 
   it("renders the desktop popup with the pin and content", () => {
@@ -125,6 +149,7 @@ describe("ContextMenuPopup", () => {
       expandLabel: "map.contextMenuPopup.expand",
       collapseLabel: "map.contextMenuPopup.collapse",
       isVisible: true,
+      hasCloseButton: true,
     });
     expect(
       wrapper.getComponent({ name: "ContextMenuPopupContent" }).props(),
@@ -153,5 +178,33 @@ describe("ContextMenuPopup", () => {
     expect(
       wrapper.get('[data-testid="context-menu-popup"]').attributes("style"),
     ).toContain("display: none");
+  });
+
+  it("closes an open map panel when the mobile drawer opens", () => {
+    isDesktop.value = false;
+
+    mountPopup();
+
+    expect(sidebar.closeSidebar).toHaveBeenCalledOnce();
+  });
+
+  it("closes the mobile drawer when a map panel opens", async () => {
+    isDesktop.value = false;
+    mountPopup();
+
+    sidebar.currentSidebar = "layerCart";
+    await nextTick();
+
+    expect(closeMock).toHaveBeenCalledOnce();
+  });
+
+  it("does not close map panels on desktop", async () => {
+    mountPopup();
+
+    sidebar.currentSidebar = "layerCart";
+    await nextTick();
+
+    expect(sidebar.closeSidebar).not.toHaveBeenCalled();
+    expect(closeMock).not.toHaveBeenCalled();
   });
 });

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { MapPin } from "@lucide/vue";
+import { useSidebarStore } from "@swissgeo/skeleton";
 import { panelSnapPointKey } from "~/types/injectionKeys";
 import { useI18n } from "vue-i18n";
 
@@ -7,7 +8,7 @@ import ResponsivePanel from "@/components/sidebar/ResponsivePanel.vue";
 
 import ContextMenuPopupContent from "./ContextMenuPopupContent.vue";
 
-defineProps<{
+const props = defineProps<{
   coordinate: [number, number] | null;
   isVisible: boolean;
   close: () => void;
@@ -16,10 +17,30 @@ defineProps<{
 const { t } = useI18n();
 const { isEnabled } = useFeatureFlags();
 const isDesktop = useIsDesktop();
+const sidebarStore = useSidebarStore();
 
 provide(panelSnapPointKey, ref(null));
 
 const isPositionAvailable = computed(() => isEnabled("enablePositionPopup"));
+
+watch(
+  [() => props.isVisible, isDesktop],
+  ([visible, desktop]) => {
+    if (visible && !desktop) {
+      sidebarStore.closeSidebar();
+    }
+  },
+  { immediate: true },
+);
+
+watch(
+  () => sidebarStore.currentSidebar,
+  (sidebar) => {
+    if (sidebar && props.isVisible && !isDesktop.value) {
+      props.close();
+    }
+  },
+);
 </script>
 
 <template>
@@ -91,6 +112,7 @@ const isPositionAvailable = computed(() => isEnabled("enablePositionPopup"));
       :expandLabel="t('map.contextMenuPopup.expand')"
       :collapseLabel="t('map.contextMenuPopup.collapse')"
       :isVisible="isVisible"
+      hasCloseButton
       @close="close"
     >
       <div class="p-4">
