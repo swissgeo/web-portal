@@ -35,6 +35,36 @@ const tabs = computed(() => [
       indicator: 'bg-primary-900 dark:bg-primary-50',
     }"
   >
+    <template #default="{ item }">
+      <UPopover
+        v-if="item.disabled"
+        mode="hover"
+        enable-touch
+        :content="{ side: 'bottom', sideOffset: 8 }"
+      >
+        <span>{{ item.label }}</span>
+        <template #content>
+          <div class="max-w-52 px-3 py-2 text-xs font-medium text-highlighted">
+            <p>{{ t("toolbox.featureFlag.notAvailable") }}</p>
+            <UButton
+              :to="cmsUrl(t('toolbox.featureFlag.links.roadmap'))"
+              variant="link"
+              size="xs"
+              target="_blank"
+              class="mt-2"
+              :ui="{
+                base: 'p-0',
+              }"
+            >
+              {{ t("toolbox.featureFlag.workingOnIt") }}
+            </UButton>
+          </div>
+        </template>
+      </UPopover>
+      <template v-else>
+        {{ item.label }}
+      </template>
+    </template>
     <template #position>
       <MapContextMenuPopupPosition
         :coordinate="coordinate"
