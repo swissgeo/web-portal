@@ -45,7 +45,7 @@ const infosLinks = computed<NavigationMenuItem[]>(() => [
 const infoPortalUrl = computed(() => cmsUrl());
 
 const cardUi = {
-  root: "group rounded-[calc(var(--ui-radius)*2.5)] lg:w-1/3",
+  root: "group rounded-xl lg:w-1/3",
   container: "p-6",
   leading: "mb-2",
   leadingIcon: "group-hover:text-btn-hover",
@@ -68,7 +68,7 @@ async function goToMap(openGeoCatalogTree = false): Promise<void> {
 
 <template>
   <div class="relative h-full">
-    <div id="hero" class="relative h-9/10 overflow-hidden lg:h-[42.4375rem]">
+    <div id="hero" class="relative h-9/10 overflow-hidden lg:h-170">
       <img
         src="/images/hero.webp"
         class="absolute h-full w-full translate-y-20 scale-200 object-cover brightness-38 lg:translate-y-0 lg:scale-100"

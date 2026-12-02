@@ -59,9 +59,9 @@ watchDebounced(
       variant="none"
       :ui="{
         content: 'min-w-fit',
-        base: 'min-w-fit py-space-2xs ps-0 pe-[calc(13px+0.375rem)] text-tiny leading-[1.3] font-medium text-accent',
+        base: 'min-w-fit py-space-2xs ps-0 pe-[calc(var(--spacing-footer-icon)+0.375rem)] text-tiny leading-small-text font-medium text-accent',
         trailing: 'pe-0',
-        trailingIcon: 'size-[13px] text-accent',
+        trailingIcon: 'size-footer-icon text-accent',
       }"
       :items="
         allFormats.map((format) => ({

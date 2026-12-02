@@ -40,7 +40,7 @@ const versionUrl = computed(() => {
         raw
         class="flex items-center gap-1.5"
       >
-        <UIcon name="i-lucide-github" class="size-[13px] shrink-0" />
+        <UIcon name="i-lucide-github" class="size-footer-icon shrink-0" />
         {{ runtimeConfig.public.version }}
       </ULink>
       <ULink
