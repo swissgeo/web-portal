@@ -313,4 +313,5 @@ body {
 
 :root {
   --ui-header-height: 6rem;
+  --ui-footer-height: 4rem;
 }

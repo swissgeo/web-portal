@@ -15,19 +15,18 @@ const { cmsUrl } = useCmsUrl();
 
 const notice = useTemplateRef<HTMLDivElement>("notice");
 const { width, height } = useElementSize(notice);
-const { width: windowWidth, height: windowHeight } = useWindowSize();
+const { width: windowWidth } = useWindowSize();
 
 const isDesktop = useIsDesktop();
 
 const MARGIN = 16;
-// On a phone the footer navigation (4rem) covers the bottom of the screen
-const MOBILE_FOOTER_HEIGHT = 64;
 
 const style = computed(() => {
-  const bottom = isDesktop.value ? MARGIN : MARGIN + MOBILE_FOOTER_HEIGHT;
+  // On a phone the footer navigation covers the bottom of the screen
+  const footer = isDesktop.value ? "" : " - var(--ui-footer-height)";
   return {
     left: `${Math.max(MARGIN, Math.min(props.initialPosition.x, windowWidth.value - width.value - MARGIN))}px`,
-    top: `${Math.max(MARGIN, Math.min(props.initialPosition.y, windowHeight.value - height.value - bottom))}px`,
+    top: `calc(max(${MARGIN}px, min(${props.initialPosition.y}px, 100dvh - ${height.value + MARGIN}px${footer})))`,
   };
 });
 </script>

@@ -140,7 +140,11 @@ describe("Toolbox.vue", () => {
 
       expect(zoom.find("[data-stub='ZoomButtons']").exists()).toBe(true);
       expect(zoom.classes()).toEqual(
-        expect.arrayContaining(["right-4", "bottom-24", "z-10"]),
+        expect.arrayContaining([
+          "right-4",
+          "bottom-[calc(var(--ui-footer-height)+--spacing(8))]",
+          "z-10",
+        ]),
       );
     });
 

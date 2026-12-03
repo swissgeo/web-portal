@@ -100,10 +100,10 @@ const [DefineTools, Tools] = createReusableTemplate();
     >
       <MapControls />
     </UCard>
-    <!-- Above the footer (4rem) and the attribution -->
+    <!-- Above the footer and the attribution -->
     <UCard
       v-if="toolboxStore.showZoomButtons"
-      class="absolute right-4 bottom-24 z-10"
+      class="absolute right-4 bottom-[calc(var(--ui-footer-height)+--spacing(8))] z-10"
       :ui="{ body: 'flex flex-col items-center gap-1 p-1 sm:p-1' }"
       data-testid="toolbox-zoom"
     >

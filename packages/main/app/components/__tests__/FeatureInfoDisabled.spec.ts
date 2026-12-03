@@ -70,7 +70,7 @@ describe("FeatureInfoDisabled", () => {
     });
     const style = wrapper.attributes("style");
     expect(style).toContain("left: 345px");
-    expect(style).toContain("top: 120px");
+    expect(style).toContain("min(120px, 100dvh - 16px)");
   });
 
   it("emits close when the close button is clicked", async () => {
@@ -110,8 +110,9 @@ describe("FeatureInfoDisabled", () => {
     it("stays above the footer navigation after a tap at the bottom", () => {
       const style = mountAt(100, 800).attributes("style");
 
-      // 812 - 16 margin - 64 footer
-      expect(style).toContain("top: 732px");
+      expect(style).toContain(
+        "min(800px, 100dvh - 16px - var(--ui-footer-height))",
+      );
     });
 
     it("follows the color mode", () => {
