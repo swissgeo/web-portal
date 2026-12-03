@@ -57,14 +57,26 @@ const mobileNavButtons = computed(() => [
     icon: Wrench,
     label: t("footer.mobileNav.tools"),
     "data-testid": "footer-nav-tools",
-    variant: "ghost-inverted" as const,
+    variant:
+      sidebarStore.currentSidebar === SidebarType.TOOLS
+        ? ("solid-inverted" as const)
+        : ("ghost-inverted" as const),
+    onClick: () => {
+      if (sidebarStore.currentSidebar === SidebarType.TOOLS) {
+        sidebarStore.closeSidebar();
+        return;
+      }
+      sidebarStore.setSidebar(SidebarType.TOOLS);
+      // The tools act on the map, so they only show there.
+      return navigateTo(localePath("/map"));
+    },
   },
 ]);
 
 const wrapperClasses = computed(() => {
   return isDesktop.value
     ? "text-accent absolute bottom-0 left-(--sidebar-width) right-0 z-50 flex min-h-8 items-center justify-between bg-muted px-1 text-tiny leading-small-text font-medium"
-    : "text-accent absolute bottom-0 left-0 z-50 flex w-full items-center justify-center gap-2 bg-primary-50 dark:bg-primary-800 p-1";
+    : "text-accent absolute bottom-0 left-0 z-50 flex h-(--ui-footer-height) w-full items-center justify-center gap-2 bg-primary-50 dark:bg-primary-800 p-1";
 });
 </script>
 

@@ -15,18 +15,26 @@ const { cmsUrl } = useCmsUrl();
 
 const notice = useTemplateRef<HTMLDivElement>("notice");
 const { width, height } = useElementSize(notice);
-const { width: windowWidth, height: windowHeight } = useWindowSize();
+const { width: windowWidth } = useWindowSize();
 
-const style = computed(() => ({
-  left: `${Math.min(props.initialPosition.x, windowWidth.value - width.value)}px`,
-  top: `${Math.min(props.initialPosition.y, windowHeight.value - height.value)}px`,
-}));
+const isDesktop = useIsDesktop();
+
+const MARGIN = 16;
+
+const style = computed(() => {
+  // On a phone the footer navigation covers the bottom of the screen
+  const footer = isDesktop.value ? "" : " - var(--ui-footer-height)";
+  return {
+    left: `${Math.max(MARGIN, Math.min(props.initialPosition.x, windowWidth.value - width.value - MARGIN))}px`,
+    top: `calc(max(${MARGIN}px, min(${props.initialPosition.y}px, 100dvh - ${height.value + MARGIN}px${footer})))`,
+  };
+});
 </script>
 
 <template>
   <div
     ref="notice"
-    class="light fixed z-50 w-96 overflow-hidden rounded-md bg-default px-2 py-1 text-xs font-medium text-highlighted shadow-lg ring-1 ring-default"
+    class="fixed z-50 w-96 max-w-[calc(100vw-2rem)] overflow-hidden rounded-md bg-default px-2 py-1 text-xs font-medium text-highlighted shadow-lg ring-1 ring-default"
     :style="style"
     data-testid="feature-info-disabled"
   >

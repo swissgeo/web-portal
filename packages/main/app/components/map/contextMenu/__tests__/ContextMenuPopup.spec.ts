@@ -141,6 +141,17 @@ describe("ContextMenuPopup", () => {
     expect(closeMock).toHaveBeenCalledOnce();
   });
 
+  it("closes the coming soon popup on desktop", () => {
+    state.enabled = false;
+    const wrapper = mountPopup();
+    const alert = wrapper.getComponent({ name: "UAlert" });
+
+    expect(alert.props("close")).toBeTruthy();
+    alert.vm.$emit("update:open");
+
+    expect(closeMock).toHaveBeenCalledOnce();
+  });
+
   it("renders the pin and a bottom drawer on mobile", () => {
     isDesktop.value = false;
     const wrapper = mountPopup();

@@ -12,6 +12,7 @@ const {
   isDismissible = true,
   hasOwnScroller = false,
   hasCloseButton = false,
+  fitsContent = false,
   itemCount,
   isFooterExpanded = false,
   collapseLabel,
@@ -28,6 +29,8 @@ const {
   hasOwnScroller?: boolean;
   // Shows a close button in the mobile drawer header
   hasCloseButton?: boolean;
+  // Opens only as high as its content, as with a footer
+  fitsContent?: boolean;
   // A change measures the content height again, opening an item does not
   itemCount?: number;
   // The footer takes the whole panel, so the drawer keeps its measured height
@@ -47,9 +50,9 @@ const isDesktop = useIsDesktop();
 
 // For 'full' extension of the panel, stop 'a bit below the topbar' (half the topbar height),
 // so a bit of the map remains visible. Some elements push the topbar down; they set their height variables.
-// Leave 4rem space below for the footer.
+// Leave space below for the footer.
 const drawerHeight =
-  "h-[calc(100%-1.5*var(--ui-header-height)-var(--test-site-banner-height,0px)-4rem)]";
+  "h-[calc(100%-1.5*var(--ui-header-height)-var(--test-site-banner-height,0px)-var(--ui-footer-height))]";
 
 const defaultPartialSnapPoint = 0.75;
 // With few rows the drawer opens only as high as its content
@@ -191,7 +194,7 @@ function restoreFullAfterClose() {
 }
 
 const { drawer } = useDrawerFooterFrame(scroller, contentSnapHeight, {
-  isEnabled: () => !!slots.footer && !isDesktop.value,
+  isEnabled: () => (!!slots.footer || fitsContent) && !isDesktop.value,
   isVisible: () => isVisible,
   itemCount: () => itemCount,
   maxSnapHeight: () => defaultPartialSnapPoint * window.innerHeight,
