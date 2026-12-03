@@ -751,5 +751,34 @@
       "termsOfUse": "conditions-utilisation-et-exploitation",
       "contact": "impressum-fr"
     }
+  },
+  "geogesser": {
+    "title": "Geogesser",
+    "close": "Fermer le jeu",
+    "total": "Total : {points}",
+    "time_left": "Encore {seconds} s",
+    "zoom_out_used": "Zoom arrière : {count}×",
+    "round_penalty": "−{percent} % de points",
+    "zoom_in": "Afficher une zone plus petite",
+    "zoom_out": "Afficher une zone plus grande",
+    "instructions": "Où se trouve cette image aérienne ? Cliquez sur la carte pour placer votre choix.",
+    "guess_placed": "Cliquez à nouveau pour déplacer votre choix, puis validez.",
+    "validate": "Valider",
+    "target_marker": "Point cible sur l'image aérienne",
+    "new_place": "Autre lieu",
+    "next_round": "Manche suivante",
+    "result": "{name} : {points} points. Vert = bon lieu, bleu = votre choix.",
+    "time_up": "Temps écoulé. C'était {name}.",
+    "your_guess": "Votre choix",
+    "difficulty": "Difficulté",
+    "info": "Comment fonctionnent les niveaux",
+    "level_info": "Chaque niveau montre une autre partie de l'image aérienne et donne une autre part des points.",
+    "level_info_easy": "Facile : 10 km de large, 30 % des points.",
+    "level_info_medium": "Moyen : 1 km de large, 60 % des points.",
+    "level_info_hard": "Difficile : 100 m de large, 100 % des points.",
+    "level_info_zoom": "Chaque étape de zoom arrière coûte 15 % des points, même si vous zoomez ensuite en avant.",
+    "easy": "Facile: 10 km de large",
+    "medium": "Moyen: 1 km de large",
+    "hard": "Difficile: 100 m de large"
   }
 }

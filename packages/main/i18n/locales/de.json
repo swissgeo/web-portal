@@ -751,5 +751,34 @@
       "termsOfUse": "nutzungs-und-betriebsbestimmungen",
       "contact": "impressum-de"
     }
+  },
+  "geogesser": {
+    "title": "Geogesser",
+    "close": "Spiel schliessen",
+    "total": "Total: {points}",
+    "time_left": "Noch {seconds} s",
+    "zoom_out_used": "Herausgezoomt: {count}×",
+    "round_penalty": "−{percent} % Punkte",
+    "zoom_in": "Kleineren Ausschnitt zeigen",
+    "zoom_out": "Grösseren Ausschnitt zeigen",
+    "instructions": "Wo ist dieses Luftbild? Klicken Sie auf die Karte, um Ihren Tipp zu setzen.",
+    "guess_placed": "Klicken Sie erneut, um Ihren Tipp zu verschieben, und bestätigen Sie dann.",
+    "validate": "Bestätigen",
+    "target_marker": "Zielpunkt auf dem Luftbild",
+    "new_place": "Anderer Ort",
+    "next_round": "Nächste Runde",
+    "result": "{name}: {points} Punkte. Grün = richtiger Ort, blau = Ihr Tipp.",
+    "time_up": "Zeit abgelaufen. Das war {name}.",
+    "your_guess": "Ihr Tipp",
+    "difficulty": "Schwierigkeit",
+    "info": "So funktionieren die Stufen",
+    "level_info": "Jede Stufe zeigt einen anderen Ausschnitt des Luftbilds und gibt einen anderen Anteil der Punkte.",
+    "level_info_easy": "Leicht: 10 km breit, 30 % der Punkte.",
+    "level_info_medium": "Mittel: 1 km breit, 60 % der Punkte.",
+    "level_info_hard": "Schwierig: 100 m breit, 100 % der Punkte.",
+    "level_info_zoom": "Jeder Schritt zum Herauszoomen kostet 15 % der Punkte, auch wenn Sie wieder hineinzoomen.",
+    "easy": "Leicht: 10 km breit",
+    "medium": "Mittel: 1 km breit",
+    "hard": "Schwierig: 100 m breit"
   }
 }
