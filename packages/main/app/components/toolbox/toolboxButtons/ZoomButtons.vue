@@ -29,6 +29,7 @@ function decreaseZoom() {
     :is-active="false"
     iconName="Plus"
     icon-only
+    class="text-accent p-3.5 hover:text-accent-hover dark:hover:text-accent-hover"
     @click="increaseZoom()"
   />
   <ToolBoxButton
@@ -38,6 +39,7 @@ function decreaseZoom() {
     :is-active="false"
     iconName="Minus"
     icon-only
+    class="text-accent p-3.5 hover:text-accent-hover dark:hover:text-accent-hover"
     @click="decreaseZoom()"
   />
 </template>

@@ -96,7 +96,7 @@ watch(
     <div
       v-show="isSidebarContentVisible"
       :style="{ width: uiStore.sidebarContentWidth + 'px' }"
-      class="flex h-full flex-col bg-default text-default shadow-lg dark:border-r dark:border-default"
+      class="flex h-full flex-col bg-default text-default shadow-drop-right-lg [clip-path:inset(0_-2rem_0_0)] dark:border-r dark:border-default"
     >
       <ResponsivePanel
         v-if="uiStore.currentSidebar === SidebarType.LAYER_CART"
@@ -106,6 +106,7 @@ watch(
         :collapseLabel="t('layerCart.collapse')"
         :hasHeader="false"
         :itemCount="mapLayers.value.length"
+        :hasOwnScroller="isDesktop"
         :isFooterExpanded="isBackgroundListOpen"
         :isVisible="isVisible"
         @close="uiStore.closeSidebar()"
@@ -128,7 +129,7 @@ watch(
         data-testid="sidebar-background-selector"
         class="px-2"
       >
-        <USeparator />
+        <USeparator class="px-2" />
         <div class="my-4">
           <BackgroundSelector />
         </div>
@@ -142,7 +143,7 @@ watch(
     <div
       v-if="uiStore.currentSidebar === SidebarType.GEOCATALOG_TREE"
       data-testid="layer-catalog-overlay"
-      class="absolute inset-y-0 left-0 z-60 hidden w-screen max-w-layer-catalog flex-col bg-default text-default shadow-lg md:flex dark:border-r dark:border-default"
+      class="absolute inset-y-0 left-0 z-60 hidden w-screen max-w-layer-catalog flex-col bg-default text-default shadow-drop-right-lg [clip-path:inset(0_-2rem_0_0)] md:flex dark:border-r dark:border-default"
     >
       <ResponsivePanel
         :title="t('layerCatalog.title')"

@@ -36,6 +36,11 @@
   --leading-heading: 1.2;
   --leading-small-text: 1.3;
 
+  --shadow-drop-lg:
+    0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -2px rgb(0 0 0 / 0.05);
+  --shadow-drop-right-lg:
+    10px 0 7.5px rgb(0 0 0 / 0.1), 4px 0 3px rgb(0 0 0 / 0.05);
+
   --spacing-space-3xs: 0.125rem;
   --spacing-space-2xs: 0.25rem;
   --spacing-space-xs: 0.5rem;
@@ -45,7 +50,8 @@
   --spacing-space-xl: 3rem;
   --spacing-space-2xl: 4rem;
   --spacing-space-3xl: 6rem;
-  --spacing-space-gutter: 0.9375rem;
+  --spacing-space-gutter: 1rem;
+  --spacing-footer-icon: 13px;
 
   --color-petrol-50: #e0ecf1;
   --color-petrol-100: #c1dde6;
@@ -95,6 +101,19 @@
   --color-cyan-900: #1e485b;
   --color-cyan-950: #0e2e3e;
 
+  /* Nuxt green (Figma) instead of the Tailwind green, used for the success colour. */
+  --color-green-50: #effdf5;
+  --color-green-100: #d9fbe8;
+  --color-green-200: #b3f5d1;
+  --color-green-300: #75edae;
+  --color-green-400: #00dc82;
+  --color-green-500: #00c16a;
+  --color-green-600: #00a155;
+  --color-green-700: #007f45;
+  --color-green-800: #016538;
+  --color-green-900: #0a5331;
+  --color-green-950: #052e16;
+
   --color-black: #0e0f0f;
   --color-white: #ffffff;
 
@@ -110,6 +129,7 @@
 
   --color-accent-active: var(--ui-accent-active);
   --color-accent-hover: var(--ui-accent-hover);
+  --color-btn-hover: var(--ui-btn-hover);
 
   --color-nav-brand: var(--ui-nav-brand);
   --color-nav-brand-muted: var(--ui-nav-brand-muted);
@@ -118,6 +138,10 @@
   --color-nav-brand-inverted: var(--ui-nav-brand-inverted);
 
   --text-tiny: 0.625rem;
+  --text-tiny--line-height: 0.875rem;
+  --text-xs--line-height: 1rem;
+  --text-6xl: 4rem;
+  --text-6xl--line-height: 3.75rem;
 }
 
 @layer theme {
@@ -134,7 +158,9 @@
   @media (min-width: 1025px) {
     :root {
       --spacing-space-3xl: 9rem;
-      --spacing-space-gutter: 1.875rem;
+      --spacing-space-gutter: 2rem;
+      --text-tiny--line-height: 1.125rem;
+      --text-xs--line-height: 1.25rem;
     }
   }
 }
@@ -155,59 +181,80 @@
   html:root.light {
     color-scheme: light;
 
-    /* Success green from the Figma toasts. */
-    --ui-success: #00dc82;
+    --ui-text-dimmed: var(--ui-color-neutral-500);
+    --ui-text-muted: var(--ui-color-neutral-600);
+    --ui-text-toned: var(--ui-color-neutral-700);
+    --ui-text: var(--ui-color-neutral-800);
+    --ui-text-highlighted: var(--ui-color-neutral-950);
+
+    --ui-border-muted: var(--ui-color-neutral-100);
+
+    --ui-success: var(--ui-color-success-400);
     --ui-error: var(--ui-color-error-600);
     --ui-info: var(--ui-color-info-600);
     --ui-warning: var(--ui-color-warning-400);
 
-    --ui-success-on-accent: #052e16;
+    --ui-success-on-accent: var(--color-green-950);
     --ui-error-on-accent: #ffffff;
     --ui-warning-on-accent: #432004;
     --ui-info-on-accent: #ffffff;
 
-    --ui-success-muted-on-accent: #016538;
+    --ui-success-muted-on-accent: var(--color-green-800);
     --ui-error-muted-on-accent: #ffc9c9;
     --ui-warning-muted-on-accent: #894b00;
     --ui-info-muted-on-accent: #bedbff;
 
     --ui-accent-active: var(--ui-color-accent-900);
     --ui-accent-hover: var(--ui-color-accent-700);
+    --ui-btn-hover: var(--ui-color-primary-600);
 
     --ui-nav-brand: var(--color-petrol-800);
     --ui-nav-brand-muted: var(--color-petrol-700);
     --ui-nav-brand-shade: #ccd7db;
     --ui-nav-brand-hover: var(--color-petrol-900);
-    --ui-nav-brand-inverted: var(--color-petrol-900);
+    --ui-nav-brand-inverted: var(--color-petrol-50);
   }
 
   html:root.dark {
     color-scheme: dark !important;
 
+    --ui-primary: var(--ui-color-primary-300);
+
+    --ui-text-dimmed: var(--ui-color-neutral-400);
+    --ui-text-muted: var(--ui-color-neutral-300);
+    --ui-text-toned: var(--ui-color-neutral-200);
+    --ui-text: var(--ui-color-neutral-100);
+    --ui-text-inverted: var(--ui-color-neutral-950);
+
+    --ui-bg-muted: var(--ui-color-neutral-900);
+
+    --ui-success: var(--ui-color-success-300);
     --ui-info: var(--ui-color-info-300);
     --ui-warning: var(--ui-color-warning-300);
 
-    --ui-success-on-accent: #052e16;
+    --ui-success-on-accent: var(--color-green-950);
     --ui-error-on-accent: #460809;
     --ui-warning-on-accent: #432004;
     --ui-info-on-accent: #162456;
 
-    --ui-success-muted-on-accent: #016538;
+    --ui-success-muted-on-accent: var(--color-green-800);
     --ui-error-muted-on-accent: #9f0712;
     --ui-warning-muted-on-accent: #894b00;
     --ui-info-muted-on-accent: #193cb8;
 
     --ui-accent-active: var(--ui-color-accent-50);
     --ui-accent-hover: var(--ui-color-accent-200);
+    --ui-btn-hover: var(--ui-color-primary-200);
 
     --ui-border: var(--ui-color-neutral-700);
     --ui-border-accented: var(--ui-color-neutral-600);
+    --ui-border-muted: var(--ui-color-neutral-800);
 
     --ui-nav-brand: var(--color-petrol-100);
     --ui-nav-brand-muted: var(--color-petrol-200);
     --ui-nav-brand-shade: #24424c;
     --ui-nav-brand-hover: var(--color-petrol-50);
-    --ui-nav-brand-inverted: var(--color-petrol-100);
+    --ui-nav-brand-inverted: var(--color-petrol-800);
   }
 }
 

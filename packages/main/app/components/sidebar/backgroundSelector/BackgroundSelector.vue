@@ -82,7 +82,8 @@ function selectBackground(backgroundLayer: Layer | null) {
 <template>
   <UCollapsible
     v-model:open="open"
-    class="flex w-full flex-col-reverse gap-4 rounded-lg bg-elevated"
+    class="flex w-full flex-col-reverse gap-4 rounded-lg"
+    :class="{ 'bg-elevated': open }"
     :ui="{
       root: 'p-2',
     }"
@@ -97,10 +98,11 @@ function selectBackground(backgroundLayer: Layer | null) {
         data-testid="background-selector-toggle"
         :label="currentBackgroundLabel"
         color="neutral"
-        variant="subtle"
+        variant="soft"
         :trailing-icon="open ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'"
         :ui="{
-          base: 'bg-accented',
+          base: 'rounded-lg bg-elevated px-2.5 py-1.5 text-highlighted hover:bg-elevated',
+          trailingIcon: 'text-accent',
         }"
         block
       />

@@ -57,20 +57,19 @@ describe("BackgroundSelectorEntry.vue", () => {
       expect(wrapper.find(".bg-accent-active").exists()).toBe(false);
     });
 
-    // A white border on a light map image is not visible without the gap.
+    // A light border on a light map image is not visible without the dark frame.
     it.each`
-      isCurrent | hasGap
+      isCurrent | hasFrame
       ${true}   | ${true}
       ${false}  | ${false}
     `(
-      "leaves a dark mode gap around the image: $hasGap when isCurrent is $isCurrent",
-      ({ isCurrent, hasGap }) => {
+      "frames the image: $hasFrame when isCurrent is $isCurrent",
+      ({ isCurrent, hasFrame }) => {
         const wrapper = mount(BackgroundSelectorEntry, {
           props: { backgroundLayer: mockLayer, isCurrent },
         });
         expect(wrapper.find("img").element.parentElement?.classList).toSatisfy(
-          (classes: DOMTokenList) =>
-            classes.contains("dark:inset-0.5") === hasGap,
+          (classes: DOMTokenList) => classes.contains("border-2") === hasFrame,
         );
       },
     );
