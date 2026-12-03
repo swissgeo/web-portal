@@ -122,7 +122,7 @@ catalog:
   stylelint: 18.1.0
   stylelint-config-recommended-scss: ^18.0.0
   stylelint-config-recommended-vue: 2.0.0
-  stylelint-order: ^8.0.0
+  stylelint-order: ^9.0.0
   stylelint-scss: ^7.0.0
   tailwindcss: ^4.3.1
   turbo: ^2.9.18
