@@ -24,6 +24,10 @@ declare global {
       drawingAllowedDomains: string[];
       testSiteBanner: string;
       reportIssuePortalUrl: string;
+      matomo: {
+        url: string;
+        siteId: string;
+      };
       featureFlags: {
         enableCmsSearch: boolean;
         enableMobileUi: boolean;
