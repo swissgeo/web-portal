@@ -162,6 +162,11 @@ export default defineNuxtConfig({
       drawingAllowedDomains: [],
       testSiteBanner: "",
       reportIssuePortalUrl: "",
+      matomo: {
+        // Tracking is off when the URL or the site ID is empty
+        url: "",
+        siteId: "",
+      },
       featureFlags: {
         enableCmsSearch: false,
         enableMobileUi: false,
