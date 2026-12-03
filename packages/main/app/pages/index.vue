@@ -5,6 +5,7 @@ import { useSidebarStore, SidebarType } from "@swissgeo/skeleton";
 
 definePageMeta({ key: "home", layout: "landing-page" });
 useSeoMeta({ title: "SWISSGEO" });
+const { trackEvent } = useMatomo();
 
 const { t } = useI18n();
 const localePath = useLocalePath();
@@ -58,7 +59,16 @@ const outlineCardUi = {
   root: `${cardUi.root} cursor-pointer hover:bg-elevated hover:ring-0`,
 };
 
-async function goToMap(openGeoCatalogTree = false): Promise<void> {
+// The events name only the jump to the map, never what was searched or selected
+type LandingPageEvent = "Map tile" | "Catalog tile" | "Search to map";
+
+async function goToMap(
+  trackingAction?: LandingPageEvent,
+  openGeoCatalogTree = false,
+): Promise<void> {
+  if (trackingAction) {
+    trackEvent("Landing page", trackingAction);
+  }
   if (openGeoCatalogTree) {
     uiStore.setSidebar(SidebarType.GEOCATALOG_TREE);
   }
@@ -102,8 +112,8 @@ async function goToMap(openGeoCatalogTree = false): Promise<void> {
                 class="w-full"
                 :skip-mobile="true"
                 large
-                @selected="goToMap()"
-                @coordinates-detected="goToMap()"
+                @selected="goToMap('Search to map')"
+                @coordinates-detected="goToMap('Search to map')"
               />
             </div>
           </ClientOnly>
@@ -128,7 +138,7 @@ async function goToMap(openGeoCatalogTree = false): Promise<void> {
           icon="i-lucide-map"
           variant="outline"
           :ui="outlineCardUi"
-          @click="goToMap()"
+          @click="goToMap('Map tile')"
         >
           <template #footer>
             <UButton
@@ -148,7 +158,7 @@ async function goToMap(openGeoCatalogTree = false): Promise<void> {
           icon="i-lucide-list-todo"
           variant="outline"
           :ui="outlineCardUi"
-          @click="goToMap(true)"
+          @click="goToMap('Catalog tile', true)"
         >
           <template #footer>
             <UButton
