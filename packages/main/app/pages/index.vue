@@ -59,9 +59,11 @@ const outlineCardUi = {
   root: `${cardUi.root} cursor-pointer hover:bg-elevated hover:ring-0`,
 };
 
-// The event names only the jump to the map, never what was searched or selected
+// The events name only the jump to the map, never what was searched or selected
+type LandingPageEvent = "Map tile" | "Catalog tile" | "Search to map";
+
 async function goToMap(
-  trackingAction?: string,
+  trackingAction?: LandingPageEvent,
   openGeoCatalogTree = false,
 ): Promise<void> {
   if (trackingAction) {

@@ -1,8 +1,12 @@
+import { mockNuxtImport } from "@nuxt/test-utils/runtime";
 import { describe, expect, it, vi } from "vitest";
+
+const { matomo } = vi.hoisted(() => ({ matomo: { url: "" } }));
 
 (globalThis as Record<string, unknown>).defineNitroPlugin = (
   fn: (_app: unknown) => void,
 ) => fn;
+mockNuxtImport("useRuntimeConfig", () => () => ({ public: { matomo } }));
 
 vi.mock("h3", () => ({
   getRequestURL: (event: { path: string }) =>
@@ -61,6 +65,20 @@ describe("security-headers plugin", () => {
       "Content-Security-Policy": DEFAULT_CSP,
       "Content-Security-Policy-Report-Only": "script-src 'self'",
     });
+  });
+
+  it.each`
+    url                                  | reportOnlyCsp
+    ${""}                                | ${"script-src 'self'"}
+    ${"https://analytics.example.test/"} | ${"script-src 'self' https://analytics.example.test"}
+  `("allows the Matomo script of '$url'", ({ url, reportOnlyCsp }) => {
+    matomo.url = url;
+
+    expect(headersFor("/de")["Content-Security-Policy-Report-Only"]).toBe(
+      reportOnlyCsp,
+    );
+
+    matomo.url = "";
   });
 
   describe("frame-ancestors", () => {

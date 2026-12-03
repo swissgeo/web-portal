@@ -33,7 +33,6 @@ const SECURITY_HEADERS = {
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "Content-Security-Policy": DEFAULT_CSP,
-  "Content-Security-Policy-Report-Only": "script-src 'self'",
 };
 
 const EMBED_PATH = new RegExp(`^/(?:(?:${VALID_LOCALES.join("|")})/)?embed/?$`);
@@ -50,9 +49,23 @@ function isEmbedPage(url: URL): boolean {
   return EMBED_PATH.test(requestedPathname(url));
 }
 
+// The landing page loads the Matomo script from the Matomo server
+function reportOnlyScriptSrc(matomoUrl: string): string {
+  if (!URL.canParse(matomoUrl)) {
+    return "script-src 'self'";
+  }
+  return `script-src 'self' ${new URL(matomoUrl).origin}`;
+}
+
 export default defineNitroPlugin((app) => {
+  const reportOnlyCsp = reportOnlyScriptSrc(
+    useRuntimeConfig().public.matomo.url,
+  );
   app.hooks.hook("request", (event) => {
-    const security_headers = { ...SECURITY_HEADERS };
+    const security_headers = {
+      ...SECURITY_HEADERS,
+      "Content-Security-Policy-Report-Only": reportOnlyCsp,
+    };
     if (isEmbedPage(getRequestURL(event))) {
       security_headers["Content-Security-Policy"] = EMBED_CSP;
     }
