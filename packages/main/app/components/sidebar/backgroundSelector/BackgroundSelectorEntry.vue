@@ -38,7 +38,9 @@ const layerTranslationKey = computed(() =>
     <div
       class="absolute inset-0 rounded-md"
       :class="
-        isCurrent ? 'border-2 border-default bg-(--ui-border)' : 'bg-white'
+        isCurrent
+          ? 'border-2 border-default bg-(--ui-border)'
+          : 'bg-white group-hover:border-2 group-hover:border-default'
       "
     >
       <img
