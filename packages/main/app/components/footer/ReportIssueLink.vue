@@ -19,7 +19,7 @@ const displayReportIssueForm = ref(false);
       variant="link"
       color="error"
       size="sm"
-      class="gap-1.5 px-0 py-space-2xs leading-small-text font-bold"
+      class="gap-1.5 px-0 py-space-2xs leading-small-text font-bold hover:text-error-800 active:text-error-950 dark:hover:text-error-300 dark:active:text-error-100"
       :to="reportIssuePortalUrl"
       target="_blank"
       external
@@ -55,7 +55,7 @@ const displayReportIssueForm = ref(false);
         variant="link"
         color="error"
         size="sm"
-        class="gap-1.5 px-0 py-space-2xs leading-small-text font-bold"
+        class="gap-1.5 px-0 py-space-2xs leading-small-text font-bold hover:text-error-800 active:text-error-950 dark:hover:text-error-300 dark:active:text-error-100"
         @click="displayReportIssueForm = true"
       >
         <UIcon
