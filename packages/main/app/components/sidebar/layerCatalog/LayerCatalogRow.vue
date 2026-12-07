@@ -44,7 +44,7 @@ async function setOnMap(onMap: boolean): Promise<void> {
     role="row"
     data-testid="catalog-layer-row"
     :data-available="canToggle"
-    class="group/row hover:bg-accent-50 dark:hover:bg-accent-800 col-span-full grid grid-cols-subgrid border-b border-accented last:border-b-0"
+    class="group/row hover:bg-accent-50 dark:hover:bg-accent-800 col-span-full grid grid-cols-subgrid border-b border-accented last:border-b-0 hover:border-transparent has-[+*:hover]:border-transparent"
     :class="isOnMap ? 'text-highlighted' : 'text-toned'"
   >
     <div role="cell" class="flex min-w-0 items-start px-2 py-4">
@@ -115,7 +115,7 @@ async function setOnMap(onMap: boolean): Promise<void> {
         icon="i-lucide-info"
         variant="link"
         color="accent"
-        class="flex cursor-pointer p-0"
+        class="flex cursor-pointer p-0 group-hover/row:text-accent-hover hover:text-accent-hover"
         :title="t('layers.info')"
         :aria-label="t('layers.info')"
         :to="detailPath"
