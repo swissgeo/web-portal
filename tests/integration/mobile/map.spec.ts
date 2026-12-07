@@ -69,6 +69,41 @@ test.describe("mobile map flows", () => {
     await expect(layerCart).toBeHidden();
   });
 
+  test("keeps the background selector in place while its list opens", async ({
+    page,
+  }) => {
+    await page.getByTestId("footer-nav-map").tap();
+    const toggle = page
+      .getByTestId("panel-footer")
+      .getByTestId("background-selector-toggle");
+    await expect(toggle).toBeVisible();
+
+    // Record the top of the toggle on every frame for 1s while the list opens
+    // and the drawer moves to its new height
+    const sampling = toggle.evaluate(
+      (element) =>
+        new Promise<number[]>((resolve) => {
+          const tops: number[] = [];
+          const start = performance.now();
+          const sample = () => {
+            tops.push(element.getBoundingClientRect().top);
+            if (performance.now() - start < 1000) {
+              requestAnimationFrame(sample);
+            } else {
+              resolve(tops);
+            }
+          };
+          sample();
+        }),
+    );
+    await toggle.tap();
+    // The selector is outside the drawer, using it must not close the drawer
+    await expect(toggle).toBeVisible();
+
+    const tops = await sampling;
+    expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(1);
+  });
+
   test("opens and closes the dataset detail view", async ({ page }) => {
     await page.getByTestId("footer-nav-catalog").tap();
 
