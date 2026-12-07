@@ -37,6 +37,7 @@ async function addIfMappable(): Promise<void> {
         icon="i-lucide-check"
         color="primary"
         variant="outline"
+        class="dark:aria-disabled:text-primary-600 dark:aria-disabled:ring-primary-600"
         :aria-disabled="!isMappable || undefined"
         :aria-describedby="isMappable ? undefined : hintId"
         @click="addIfMappable"
