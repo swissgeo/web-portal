@@ -136,6 +136,13 @@ const scroller = useTemplateRef<HTMLElement>("scroller");
 provide(panelScrollerKey, scroller);
 const footer = useTemplateRef<HTMLElement>("footer");
 
+// The footer is outside the drawer box, so using it must not close the drawer
+function keepOpenInFooter(event: Event) {
+  if (footer.value?.contains(event.target as Node)) {
+    event.preventDefault();
+  }
+}
+
 // iOS moves the whole page when the keyboard would cover the focused field
 // (https://bugs.webkit.org/show_bug.cgi?id=176205). A fully open panel keeps
 // the field above the keyboard.
@@ -240,6 +247,7 @@ useDrawerTouchGuard(scroller, {
     :modal="false"
     :overlay="false"
     portal="#main"
+    :content="{ onInteractOutside: keepOpenInFooter }"
     :ui="{
       // The drawer teleports to #main, so a v-show on a parent does not hide it.
       content: `bottom-16 z-20 ${drawerHeight} ${isVisible ? '' : 'hidden'}`,
