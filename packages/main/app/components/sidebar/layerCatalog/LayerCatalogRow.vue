@@ -62,7 +62,7 @@ async function setOnMap(onMap: boolean): Promise<void> {
           :aria-describedby="canToggle ? undefined : hintId"
           :model-value="isOnMap"
           :ui="{
-            base: 'aria-disabled:cursor-not-allowed aria-disabled:opacity-75 data-[state=unchecked]:bg-accent group-hover/row:data-[state=unchecked]:bg-accent-hover data-[state=checked]:bg-accent-active',
+            base: 'aria-disabled:cursor-not-allowed aria-disabled:opacity-75 aria-disabled:bg-accent-disabled! data-[state=unchecked]:bg-accent group-hover/row:data-[state=unchecked]:bg-accent-hover data-[state=checked]:bg-accent-active',
             icon: 'size-3 group-data-[state=checked]:text-accent-active',
           }"
           @update:model-value="setOnMap"

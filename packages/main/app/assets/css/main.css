@@ -129,6 +129,7 @@
 
   --color-accent-active: var(--ui-accent-active);
   --color-accent-hover: var(--ui-accent-hover);
+  --color-accent-disabled: var(--ui-accent-disabled);
   --color-btn-hover: var(--ui-btn-hover);
 
   --color-nav-brand: var(--ui-nav-brand);
@@ -206,6 +207,7 @@
 
     --ui-accent-active: var(--ui-color-accent-900);
     --ui-accent-hover: var(--ui-color-accent-700);
+    --ui-accent-disabled: var(--ui-color-accent-300);
     --ui-btn-hover: var(--ui-color-primary-600);
 
     --ui-nav-brand: var(--color-petrol-800);
@@ -244,6 +246,7 @@
 
     --ui-accent-active: var(--ui-color-accent-50);
     --ui-accent-hover: var(--ui-color-accent-200);
+    --ui-accent-disabled: var(--ui-color-accent-600);
     --ui-btn-hover: var(--ui-color-primary-200);
 
     --ui-border: var(--ui-color-neutral-700);
