@@ -32,10 +32,8 @@ describe("ToolBoxButton.vue", () => {
     "uses the dark gray active background: $hasDarkGray when isActive is $isActive",
     ({ isActive, hasDarkGray }) => {
       const classes = mountButton({ isActive }).get("button").classes();
-      expect(classes.includes("dark:bg-(--ui-color-accent-700)")).toBe(
-        hasDarkGray,
-      );
-      expect(classes.includes("dark:text-accent-active")).toBe(hasDarkGray);
+      expect(classes.includes("dark:bg-accent-800")).toBe(hasDarkGray);
+      expect(classes.includes("text-accent-active")).toBe(hasDarkGray);
     },
   );
 
