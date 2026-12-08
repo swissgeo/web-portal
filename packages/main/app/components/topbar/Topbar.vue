@@ -46,12 +46,13 @@ const items = computed<NavigationMenuItem[]>(() => [
 </script>
 
 <template>
-  <!-- UHeader switches to its mobile layout below lg -->
+  <!-- UHeader switches to its mobile layout below lg. z-100 keeps it above
+       the dataset panel and the sidebar, so their shadows fall below it. -->
   <UHeader
     v-model:open="menuOpen"
     :auto-close="false"
     :ui="{
-      root: 'border-b-0',
+      root: 'border-b-0 z-100',
       container:
         'max-w-full gap-1.5 lg:gap-10 bg-primary-50 dark:bg-primary-800',
       left: 'justify-between gap-10 grow lg:flex-initial lg:min-w-0',

@@ -81,7 +81,13 @@ export default defineAppConfig({
           color: "primary",
           variant: "outline",
           class:
-            "bg-transparent text-primary ring-primary hover:bg-transparent hover:text-btn-hover hover:ring-btn-hover disabled:bg-transparent disabled:text-primary-300 disabled:ring-primary-300 disabled:hover:bg-transparent aria-disabled:bg-transparent aria-disabled:text-primary-300 aria-disabled:ring-primary-300 aria-disabled:hover:bg-transparent focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-secondary!",
+            "bg-transparent text-primary ring-primary hover:bg-transparent hover:text-btn-hover hover:ring-btn-hover disabled:bg-transparent disabled:text-primary-300 disabled:ring-primary-300 disabled:hover:bg-transparent aria-disabled:bg-transparent aria-disabled:text-primary-300 aria-disabled:ring-primary-300 aria-disabled:hover:bg-transparent dark:disabled:text-primary-600 dark:disabled:ring-primary-600 dark:aria-disabled:text-primary-600 dark:aria-disabled:ring-primary-600 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-secondary!",
+        },
+        {
+          color: "error",
+          variant: "link",
+          class:
+            "hover:text-error-800 active:text-error-950 dark:hover:text-error-300 dark:active:text-error-100",
         },
         {
           color: "accent",

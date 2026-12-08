@@ -38,7 +38,7 @@ const versionUrl = computed(() => {
         data-testid="footer-version-link"
         target="_blank"
         raw
-        class="flex items-center gap-1.5"
+        class="flex items-center gap-1.5 hover:text-accent-hover active:text-accent-active"
       >
         <UIcon name="i-lucide-github" class="size-footer-icon shrink-0" />
         {{ runtimeConfig.public.version }}
@@ -47,7 +47,7 @@ const versionUrl = computed(() => {
         target="_blank"
         :to="cmsUrl(t('landing.links.termsOfUse'))"
         raw
-        class="flex items-center gap-1"
+        class="flex items-center gap-1 hover:text-accent-hover active:text-accent-active"
       >
         {{ t("footer.termsOfUse") }}
       </ULink>
@@ -55,7 +55,7 @@ const versionUrl = computed(() => {
         target="_blank"
         :to="cmsUrl(t('landing.links.impressum'))"
         raw
-        class="flex items-center gap-1"
+        class="flex items-center gap-1 hover:text-accent-hover active:text-accent-active"
       >
         {{ t("footer.impressum") }}
       </ULink>
