@@ -317,7 +317,7 @@ useDrawerTouchGuard(scroller, {
       v-show="isOpen && isVisible"
       ref="footer"
       data-testid="panel-footer"
-      class="absolute inset-x-0 bottom-(--ui-footer-height) z-20 bg-default"
+      class="fixed inset-x-0 bottom-(--ui-footer-height) z-20 bg-default"
     >
       <slot name="footer" />
     </div>

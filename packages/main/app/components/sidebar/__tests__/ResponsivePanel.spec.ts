@@ -43,6 +43,7 @@ const stubs = {
       activeSnapPoint: Number,
       snapPoints: Array,
       dismissible: Boolean,
+      content: Object,
       ui: Object,
     },
     emits: ["update:open", "update:activeSnapPoint"],
@@ -403,6 +404,19 @@ describe("ResponsivePanel.vue", () => {
           ).toEqual(snapPoints);
         },
       );
+
+      it("follows the drawer down to its bottom edge", async () => {
+        const wrapper = mountPanel({ fitsContent: true });
+        await flushPromises();
+        const { drawer, container } = layOut(wrapper, 2000);
+
+        drawer.dispatchEvent(new Event("pointerdown"));
+        // The drawer box ends at 96 + 608 and the container starts at 200
+        container.getBoundingClientRect = () => ({ top: 200 }) as DOMRect;
+        await new Promise(requestAnimationFrame);
+        await new Promise(requestAnimationFrame);
+        expect(container.style.height).toBe("504px");
+      });
     });
 
     describe("with a footer", () => {
@@ -415,6 +429,27 @@ describe("ResponsivePanel.vue", () => {
         expect(
           wrapper.get("[data-testid='drawer']").element.contains(footer),
         ).toBe(false);
+      });
+
+      it("stays open when the footer is used", async () => {
+        const wrapper = mountPanelWithFooter();
+        await nextTick();
+        const { onInteractOutside } = wrapper
+          .getComponent({ name: "UDrawer" })
+          .props("content") as { onInteractOutside: EventListener };
+        const isPrevented = (target: Element) => {
+          const event = new Event("pointerdown", { cancelable: true });
+          target.addEventListener("pointerdown", onInteractOutside, {
+            once: true,
+          });
+          target.dispatchEvent(event);
+          return event.defaultPrevented;
+        };
+
+        expect(
+          isPrevented(footerBar()!.querySelector("[data-testid='footer']")!),
+        ).toBe(true);
+        expect(isPrevented(document.body)).toBe(false);
       });
 
       it("opens only as high as its content when that is lower", async () => {

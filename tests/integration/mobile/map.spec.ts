@@ -78,19 +78,30 @@ test.describe("mobile map flows", () => {
       .getByTestId("background-selector-toggle");
     await expect(toggle).toBeVisible();
 
-    // Record the top of the toggle on every frame for 1s while the list opens
-    // and the drawer moves to its new height
+    // Record the top of the toggle on every frame until 1s after the list
+    // shows, while the drawer moves to its new height
     const sampling = toggle.evaluate(
       (element) =>
         new Promise<number[]>((resolve) => {
           const tops: number[] = [];
-          const start = performance.now();
+          let listShownAt: number | undefined;
           const sample = () => {
             tops.push(element.getBoundingClientRect().top);
-            if (performance.now() - start < 1000) {
-              requestAnimationFrame(sample);
-            } else {
+            if (
+              listShownAt === undefined &&
+              document
+                .querySelector("[data-testid='background-selector-list']")
+                ?.checkVisibility()
+            ) {
+              listShownAt = performance.now();
+            }
+            if (
+              listShownAt !== undefined &&
+              performance.now() - listShownAt > 1000
+            ) {
               resolve(tops);
+            } else {
+              requestAnimationFrame(sample);
             }
           };
           sample();
@@ -101,6 +112,7 @@ test.describe("mobile map flows", () => {
     await expect(toggle).toBeVisible();
 
     const tops = await sampling;
+    expect(tops.length).toBeGreaterThan(1);
     expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(1);
   });
 
