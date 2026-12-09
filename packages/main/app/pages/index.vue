@@ -5,6 +5,7 @@ import { useSidebarStore, SidebarType } from "@swissgeo/skeleton";
 
 definePageMeta({ key: "home", layout: "landing-page" });
 useSeoMeta({ title: "SWISSGEO" });
+const { trackEvent } = useMatomo();
 
 const { t } = useI18n();
 const localePath = useLocalePath();
@@ -44,7 +45,16 @@ const infosLinks = computed<NavigationMenuItem[]>(() => [
 
 const infoPortalUrl = computed(() => cmsUrl());
 
-async function goToMap(openGeoCatalogTree = false): Promise<void> {
+// The events name only the jump to the map, never what was searched or selected
+type LandingPageEvent = "Map tile" | "Catalog tile" | "Search to map";
+
+async function goToMap(
+  trackingAction?: LandingPageEvent,
+  openGeoCatalogTree = false,
+): Promise<void> {
+  if (trackingAction) {
+    trackEvent("Landing page", trackingAction);
+  }
   if (openGeoCatalogTree) {
     uiStore.setSidebar(SidebarType.GEOCATALOG_TREE);
   }
@@ -84,8 +94,8 @@ async function goToMap(openGeoCatalogTree = false): Promise<void> {
               <TopbarSearch
                 class="w-full"
                 :skip-mobile="true"
-                @selected="goToMap()"
-                @coordinates-detected="goToMap()"
+                @selected="goToMap('Search to map')"
+                @coordinates-detected="goToMap('Search to map')"
               />
             </div>
           </ClientOnly>
@@ -113,7 +123,7 @@ async function goToMap(openGeoCatalogTree = false): Promise<void> {
             title: 'text-xl',
             description: 'text-base font-medium text-default',
           }"
-          @click="goToMap()"
+          @click="goToMap('Map tile')"
         >
           <template #footer>
             <UButton trailing-icon="i-lucide-arrow-right">
@@ -132,7 +142,7 @@ async function goToMap(openGeoCatalogTree = false): Promise<void> {
             title: 'text-xl',
             description: 'text-base font-medium text-default',
           }"
-          @click="goToMap(true)"
+          @click="goToMap('Catalog tile', true)"
         >
           <template #footer>
             <UButton trailing-icon="i-lucide-arrow-right">
