@@ -221,7 +221,7 @@ catalogs:
       version: 1.2.0
     '@lucide/vue':
       specifier: ^1.18.0
-      version: 1.72.0
+      version: 1.77.0
     '@microsoft/api-extractor':
       specifier: ^7.56.0
       version: 7.60.1
@@ -355,7 +355,7 @@ catalogs:
       specifier: ^2.2.0
       version: 2.2.0
     dompurify:
-      specifier: ^3.4.17
+      specifier: ^3.5.0
       version: 3.5.0
     es-toolkit:
       specifier: ^1.44.0
