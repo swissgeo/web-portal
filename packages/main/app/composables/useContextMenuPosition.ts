@@ -1,4 +1,4 @@
-import type { CoordinateSystem } from "@swissgeo/coordinates";
+import type { Crs } from "@swissgeo/coordinates";
 import type { Lang } from "@swissgeo/shared";
 import type { ContextMenuRow } from "~/types/contextMenu";
 import type { ComputedRef, Ref } from "vue";
@@ -34,7 +34,7 @@ export function useContextMenuPosition(
   coordinate:
     | Ref<[number, number] | null>
     | ComputedRef<[number, number] | null>,
-  projection: Ref<CoordinateSystem> | ComputedRef<CoordinateSystem>,
+  crs: Ref<Crs> | ComputedRef<Crs>,
 ) {
   const { t, locale } = useI18n();
 
@@ -46,7 +46,7 @@ export function useContextMenuPosition(
     if (!coord) {
       return null;
     }
-    const [lon, lat] = proj4(projection.value.epsg, "EPSG:4326", coord);
+    const [lon, lat] = proj4(crs.value.epsg, "EPSG:4326", coord);
     return { lat, lon };
   });
 
@@ -86,7 +86,7 @@ export function useContextMenuPosition(
 
   const rows = computed<ContextMenuRow[]>(() => {
     const coord = coordinate.value;
-    const proj = projection.value;
+    const crsValue = crs.value;
     if (!coord || isLoading.value) {
       return [];
     }
@@ -99,21 +99,21 @@ export function useContextMenuPosition(
       {
         label: LV95Format.label,
         labelLink: swisstopoLink(LV95_LINKS),
-        value: coordinateFormat(LV95Format, coord, proj),
+        value: coordinateFormat(LV95Format, coord, crsValue),
       },
       {
         label: WGS84Format.label,
-        labelLink: "https://epsg.io/4326",
-        value: coordinateFormat(WGS84Format, coord, proj, true),
+        labelLink: "https://epsg.org/crs_4326/WGS-84.html",
+        value: coordinateFormat(WGS84Format, coord, crsValue, true),
       },
       {
         label: UTMFormat.label,
-        labelLink: "https://epsg.io/32632",
-        value: coordinateFormat(UTMFormat, coord, proj),
+        labelLink: "https://epsg.org/crs_32632/WGS-84-UTM-zone-32N.html",
+        value: coordinateFormat(UTMFormat, coord, crsValue),
       },
       {
         label: MGRSFormat.label,
-        value: coordinateFormat(MGRSFormat, coord, proj),
+        value: coordinateFormat(MGRSFormat, coord, crsValue),
       },
       {
         label: t("map.contextMenuPopup.elevation"),

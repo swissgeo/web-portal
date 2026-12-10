@@ -1,4 +1,4 @@
-import type { CoordinateSystem } from "@swissgeo/coordinates";
+import type { TileMatrixSet } from "@swissgeo/coordinates";
 import type { Ref } from "vue";
 
 import { flushPromises } from "@vue/test-utils";
@@ -49,22 +49,28 @@ describe("useOlMapPosition", () => {
     olMapRef.value = createMap();
   });
 
-  // mocking a projection to be given to useOlMapPosition
-  // @ts-expect-error TS2322  Projection would need more props
-  const projection: Ref<Pick<CoordinateSystem, "bounds" | "getDefaultZoom">> =
-    ref({
-      bounds: {
-        center: [13, 37],
+  // mocking a tile matrix set to be given to useOlMapPosition
+  // @ts-expect-error TS2322  Tile matrix set would need more props
+  const tileMatrixSet: Ref<Pick<TileMatrixSet, "crs" | "getDefaultZoom">> = ref(
+    {
+      crs: {
+        bounds: {
+          center: [13, 37],
+        },
       },
       getDefaultZoom: () => 3,
-    });
+    },
+  );
 
   it("Returns defaults when openlayers isn't available", () => {
     useMapStore.mockReturnValueOnce({
       olMap: null,
     });
 
-    const { zoom, center, rotation } = useOlMapPosition(ref(false), projection);
+    const { zoom, center, rotation } = useOlMapPosition(
+      ref(false),
+      tileMatrixSet,
+    );
 
     expect(center.value).toEqual([13, 37]);
     expect(zoom.value).toEqual(3);
@@ -81,7 +87,10 @@ describe("useOlMapPosition", () => {
     );
 
     // cross checking again
-    const { zoom, center, rotation } = useOlMapPosition(ref(false), projection);
+    const { zoom, center, rotation } = useOlMapPosition(
+      ref(false),
+      tileMatrixSet,
+    );
     expect(center.value).toEqual([13, 37]);
     expect(zoom.value).toEqual(3);
     expect(rotation.value).toEqual(0);
@@ -95,7 +104,7 @@ describe("useOlMapPosition", () => {
   });
 
   it("updates zoom when openlayers updates it", () => {
-    const { zoom } = useOlMapPosition(ref(false), projection);
+    const { zoom } = useOlMapPosition(ref(false), tileMatrixSet);
 
     expect(zoom.value).toEqual(1);
     olMapRef.value.getView().setZoom(13);
@@ -104,7 +113,7 @@ describe("useOlMapPosition", () => {
   });
 
   it("updates center when openlayers updates it", () => {
-    const { center } = useOlMapPosition(ref(false), projection);
+    const { center } = useOlMapPosition(ref(false), tileMatrixSet);
 
     expect(center.value).toEqual([0, 0]);
     olMapRef.value.getView().setCenter([46.927652279098595, 7.451517157238107]);
@@ -113,7 +122,7 @@ describe("useOlMapPosition", () => {
   });
 
   it("updates rotation when openlayers updates it", () => {
-    const { rotation } = useOlMapPosition(ref(false), projection);
+    const { rotation } = useOlMapPosition(ref(false), tileMatrixSet);
 
     expect(rotation.value).toEqual(0);
     olMapRef.value.getView().setRotation(Math.PI);
@@ -123,7 +132,10 @@ describe("useOlMapPosition", () => {
 
   it("Still works when the view changes", async () => {
     // cross checking the ol defaults
-    const { zoom, center, rotation } = useOlMapPosition(ref(false), projection);
+    const { zoom, center, rotation } = useOlMapPosition(
+      ref(false),
+      tileMatrixSet,
+    );
     expect(center.value).toEqual([0, 0]);
     expect(zoom.value).toEqual(1);
     expect(rotation.value).toEqual(0);
@@ -159,7 +171,10 @@ describe("useOlMapPosition", () => {
     );
 
     // cross checking again
-    const { zoom, center, rotation } = useOlMapPosition(ref(false), projection);
+    const { zoom, center, rotation } = useOlMapPosition(
+      ref(false),
+      tileMatrixSet,
+    );
     expect(center.value).toEqual([13, 37]);
     expect(zoom.value).toEqual(3);
     expect(rotation.value).toEqual(0);

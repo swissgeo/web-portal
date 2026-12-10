@@ -2,13 +2,14 @@ import TileGrid from "ol/tilegrid/TileGrid";
 import WMTSTileGrid from "ol/tilegrid/WMTS";
 import { describe, expect, it } from "vitest";
 
+import { LV95 } from "@/crs";
 import {
   getLV95WMSTileGrid,
   getLV95WMTSTileGrid,
   getLV95ViewConfig,
 } from "@/ol";
-import { LV95 } from "@/proj";
-import { LV95_RESOLUTIONS } from "@/proj/SwissCoordinateSystem";
+import { LV95_TILE_MATRIX_SET } from "@/tilematrixset";
+import { LV95_RESOLUTIONS } from "@/tilematrixset/SwissTileMatrixSet";
 
 describe("ol", () => {
   describe("getLV95WMSTileGrid", () => {
@@ -24,7 +25,7 @@ describe("ol", () => {
 
     it("has resolutions matching LV95 resolution steps", () => {
       const grid = getLV95WMSTileGrid();
-      const steps = LV95.getResolutionSteps();
+      const steps = LV95_TILE_MATRIX_SET.getResolutionSteps();
       const expectedResolutions = steps.map((s) => s.resolution);
       expect(grid.getResolutions()).toEqual(expectedResolutions);
     });
@@ -36,7 +37,7 @@ describe("ol", () => {
 
     it("uses LV95 tile origin", () => {
       const grid = getLV95WMSTileGrid();
-      expect(grid.getOrigin(0)).toEqual(LV95.getTileOrigin());
+      expect(grid.getOrigin(0)).toEqual(LV95_TILE_MATRIX_SET.getTileOrigin());
     });
   });
 
@@ -69,12 +70,14 @@ describe("ol", () => {
       const grid = getLV95WMTSTileGrid(0.3);
       const resolutions = grid.getResolutions();
       expect(resolutions[resolutions.length - 1]).toBe(0.1);
-      expect(resolutions.length).toBe(LV95.getResolutionSteps().length);
+      expect(resolutions.length).toBe(
+        LV95_TILE_MATRIX_SET.getResolutionSteps().length,
+      );
     });
 
     it("uses LV95 tile origin", () => {
       const grid = getLV95WMTSTileGrid();
-      expect(grid.getOrigin(0)).toEqual(LV95.getTileOrigin());
+      expect(grid.getOrigin(0)).toEqual(LV95_TILE_MATRIX_SET.getTileOrigin());
     });
 
     it("has matrixIds as string indices", () => {
@@ -105,7 +108,7 @@ describe("ol", () => {
 
     it("uses LV95 default zoom", () => {
       const config = getLV95ViewConfig();
-      expect(config.zoom).toBe(LV95.getDefaultZoom());
+      expect(config.zoom).toBe(LV95_TILE_MATRIX_SET.getDefaultZoom());
     });
 
     it("sets minResolution to the smallest LV95 resolution", () => {

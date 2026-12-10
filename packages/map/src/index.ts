@@ -24,7 +24,7 @@ export {
 export type { CoordinateFormat } from "./utils/coordinates/coordinateFormat";
 export { buildWmtsOptions } from "./utils/buildWmtsOptions";
 export type { BuildWmtsOptionsConfig } from "./utils/buildWmtsOptions";
-export type { FeatureCollectionWithCRS } from "./utils/geoJsonUtils";
+export type { FeatureCollectionWithCrs } from "./utils/geoJsonUtils";
 export {
   MapModule,
   OpenLayersScale as OLMapScale,

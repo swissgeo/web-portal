@@ -4,7 +4,7 @@ import ContextMenuPopupContent from "~/components/map/contextMenu/ContextMenuPop
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const cmsUrlMock = vi.hoisted(() => vi.fn((key: string) => `cms:${key}`));
-const positionStore = vi.hoisted(() => ({ projection: "EPSG:2056" }));
+const positionStore = vi.hoisted(() => ({ crs: "EPSG:2056" }));
 
 vi.mock("vue-i18n", () => ({
   useI18n: () => ({ t: (key: string) => key }),
@@ -35,7 +35,7 @@ const stubs = {
   UButton: UButtonStub,
   MapContextMenuPopupPosition: {
     name: "MapContextMenuPopupPosition",
-    props: ["coordinate", "projection"],
+    props: ["coordinate", "crs"],
     template: `<div data-testid="position" />`,
   },
   MapContextMenuPopupShare: {
@@ -73,7 +73,7 @@ describe("ContextMenuPopupContent", () => {
     expect(
       wrapper
         .getComponent({ name: "MapContextMenuPopupPosition" })
-        .props("projection"),
+        .props("crs"),
     ).toBe("EPSG:2056");
     expect(
       wrapper

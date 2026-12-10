@@ -53,7 +53,7 @@ export default function useOlGPXLayer(
     const format = new GPX();
 
     const features = format.readFeatures(gpxData.value, {
-      featureProjection: positionStore.projection.epsg, // CH1903+ / LV95 / EPSG:2056
+      featureProjection: positionStore.crs.epsg, // CH1903+ / LV95 / EPSG:2056
       dataProjection: EPSG_4326_WGS84, // WGS84
     });
 

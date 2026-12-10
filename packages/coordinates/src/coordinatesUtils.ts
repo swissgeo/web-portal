@@ -1,9 +1,10 @@
 import { formatThousand, isNumber, round } from "@swissgeo/numbers";
 import proj4 from "proj4";
 
-import type CoordinateSystem from "@/proj/CoordinateSystem";
+import type Crs from "@/crs/Crs";
+import type TileMatrixSet from "@/tilematrixset/TileMatrixSet";
 
-import { allCoordinateSystems, WGS84 } from "@/proj";
+import { allCrs, WGS84 } from "@/crs";
 
 export type SingleCoordinate = [number, number];
 export type Single3DCoordinate = [number, number, number];
@@ -67,32 +68,31 @@ function toRoundedString(
  * to the wgs84 [-180, 180])
  *
  * @param coordinates The coordinates (or array of coordinates) to wrap
- * @param projection Projection of the coordinates
+ * @param tileMatrixSet Tile matrix set of the coordinates
  * @returns Coordinates wrapped on the X axis
  */
 function wrapXCoordinates<T extends SingleCoordinate | SingleCoordinate[]>(
   coordinates: T,
-  projection: CoordinateSystem,
+  tileMatrixSet: TileMatrixSet,
 ): T {
+  const bounds = tileMatrixSet.crs.bounds;
   if (
-    projection.usesMercatorPyramid &&
-    projection.bounds &&
+    tileMatrixSet.usesMercatorPyramid &&
+    bounds &&
     Array.isArray(coordinates)
   ) {
     if (coordinates.length === 2 && coordinates.every(isNumber)) {
       const [x, y] = coordinates as SingleCoordinate;
-      if (x >= projection.bounds.lowerX && x <= projection.bounds.upperX) {
+      if (x >= bounds.lowerX && x <= bounds.upperX) {
         return coordinates;
       }
-      const boundsWidth = projection.bounds.upperX - projection.bounds.lowerX;
-      const worldsAway = Math.floor(
-        (x - projection.bounds.lowerX) / boundsWidth,
-      );
+      const boundsWidth = bounds.upperX - bounds.lowerX;
+      const worldsAway = Math.floor((x - bounds.lowerX) / boundsWidth);
       const offset = worldsAway * boundsWidth;
       return [x - offset, y] as T;
     } else if (coordinates.every(Array.isArray)) {
       return (coordinates as SingleCoordinate[]).map((coordinate) =>
-        wrapXCoordinates(coordinate, projection),
+        wrapXCoordinates(coordinate, tileMatrixSet),
       ) as T;
     }
   }
@@ -145,8 +145,8 @@ function removeZValues(
 }
 
 function reprojectAndRound<T extends SingleCoordinate | SingleCoordinate[]>(
-  from: CoordinateSystem,
-  into: CoordinateSystem,
+  from: Crs,
+  into: Crs,
   coordinates: T,
 ): T {
   if (!from || !into) {
@@ -168,7 +168,7 @@ function reprojectAndRound<T extends SingleCoordinate | SingleCoordinate[]>(
   ) as T;
 }
 
-function parseCRS(crs?: string): CoordinateSystem | undefined {
+function parseCrs(crs?: string): Crs | undefined {
   const epsgNumber = crs?.split(":").pop();
   if (!epsgNumber) {
     return;
@@ -177,27 +177,25 @@ function parseCRS(crs?: string): CoordinateSystem | undefined {
   if (epsgNumber === "WGS84") {
     return WGS84;
   }
-  return allCoordinateSystems.find(
-    (system) => system.epsg === `EPSG:${epsgNumber}`,
-  );
+  return allCrs.find((system) => system.epsg === `EPSG:${epsgNumber}`);
 }
 
-export interface SwissGeoCoordinatesUtils {
+export interface CoordinatesUtils {
   toRoundedString: typeof toRoundedString;
   wrapXCoordinates: typeof wrapXCoordinates;
   unwrapGeometryCoordinates: typeof unwrapGeometryCoordinates;
   removeZValues: typeof removeZValues;
   reprojectAndRound: typeof reprojectAndRound;
-  parseCRS: typeof parseCRS;
+  parseCrs: typeof parseCrs;
 }
 
-const coordinatesUtils: SwissGeoCoordinatesUtils = {
+const coordinatesUtils: CoordinatesUtils = {
   toRoundedString,
   wrapXCoordinates,
   unwrapGeometryCoordinates,
   removeZValues,
   reprojectAndRound,
-  parseCRS,
+  parseCrs,
 };
 export { coordinatesUtils };
 export default coordinatesUtils;

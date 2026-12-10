@@ -14,34 +14,34 @@ import coordinateFormat, {
 describe("coordinate format constants", () => {
   it("LV95Format has correct properties", () => {
     expect(LV95Format.id).toBe("LV95");
-    expect(LV95Format.requiredInputProjection).toBe(LV95);
+    expect(LV95Format.requiredInputCrs).toBe(LV95);
     expect(LV95Format.decimalPoints).toBe(2);
   });
 
   it("LV03Format has correct properties", () => {
     expect(LV03Format.id).toBe("LV03");
-    expect(LV03Format.requiredInputProjection).toBe(LV03);
+    expect(LV03Format.requiredInputCrs).toBe(LV03);
   });
 
   it("WGS84Format has correct properties", () => {
     expect(WGS84Format.id).toBe("WGS84");
-    expect(WGS84Format.requiredInputProjection).toBe(WGS84);
+    expect(WGS84Format.requiredInputCrs).toBe(WGS84);
     expect(WGS84Format.decimalPoints).toBe(5);
   });
 
   it("MercatorFormat has correct properties", () => {
     expect(MercatorFormat.id).toBe("Mercator");
-    expect(MercatorFormat.requiredInputProjection).toBe(WEBMERCATOR);
+    expect(MercatorFormat.requiredInputCrs).toBe(WEBMERCATOR);
   });
 
   it("UTMFormat has correct properties", () => {
     expect(UTMFormat.id).toBe("UTM");
-    expect(UTMFormat.requiredInputProjection).toBe(WGS84);
+    expect(UTMFormat.requiredInputCrs).toBe(WGS84);
   });
 
   it("MGRSFormat has correct properties", () => {
     expect(MGRSFormat.id).toBe("MGRS");
-    expect(MGRSFormat.requiredInputProjection).toBe(WGS84);
+    expect(MGRSFormat.requiredInputCrs).toBe(WGS84);
   });
 
   it("allFormats contains all 6 formats", () => {
@@ -56,14 +56,14 @@ describe("coordinate format constants", () => {
 });
 
 describe("coordinateFormat default function", () => {
-  it("calls formatCallback without reprojection when projection matches", () => {
+  it("calls formatCallback without reprojection when CRS matches", () => {
     const coords: [number, number] = [2683000, 1248000];
     const result = coordinateFormat(LV95Format, coords, LV95);
     expect(typeof result).toBe("string");
     expect(result.length).toBeGreaterThan(0);
   });
 
-  it("reprojects when projection does not match format requirement", () => {
+  it("reprojects when CRS does not match format requirement", () => {
     const coords: [number, number] = [8.5, 47.3];
     const result = coordinateFormat(LV95Format, coords, WGS84);
     expect(typeof result).toBe("string");

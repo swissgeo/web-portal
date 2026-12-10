@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vitest";
 
 import { coordinateFromString } from "@/coordinateFromString";
-import { LV03, LV95, WEBMERCATOR, WGS84 } from "@/proj";
+import { LV03, LV95, WEBMERCATOR, WGS84 } from "@/crs";
 
 // Bern, Zytglogge, expressed in the different systems
 const BERN_LV95 = [2600696, 1199664];
@@ -19,7 +19,7 @@ function expectCoordinate(
 ) {
   const result = coordinateFromString(input);
   expect(result, `nothing extracted out of "${input}"`).toBeDefined();
-  expect(result!.coordinateSystem.epsg).toBe(epsg);
+  expect(result!.crs.epsg).toBe(epsg);
   expect(result!.coordinate[0]).toBeCloseTo(expected[0], precision);
   expect(result!.coordinate[1]).toBeCloseTo(expected[1], precision);
 }
@@ -155,7 +155,7 @@ describe("coordinateFromString", () => {
 
     it("does not read a plain pair as UTM", () => {
       const result = coordinateFromString("381878 5200561");
-      expect(result?.coordinateSystem.epsg).toBe(WEBMERCATOR.epsg);
+      expect(result?.crs.epsg).toBe(WEBMERCATOR.epsg);
     });
   });
 

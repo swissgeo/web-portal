@@ -5,16 +5,16 @@ import { describe, expect, it } from "vitest";
 import type { SingleCoordinate } from "@/coordinatesUtils";
 
 import coordinatesUtils from "@/coordinatesUtils";
+import { LV95, WGS84 } from "@/crs";
 import {
   projExtent,
   normalizeExtent,
   flattenExtent,
-  getExtentIntersectionWithCurrentProjection,
+  getExtentIntersectionWithCurrentCrs,
   getExtentCenter,
   createPixelExtentAround,
   createCutoutGeometry,
 } from "@/extentUtils";
-import { LV95, WGS84 } from "@/proj";
 
 function expectExtentIs(
   toBeTested: FlatExtent,
@@ -118,8 +118,8 @@ describe("Test extent utils", () => {
     });
   });
 
-  describe("reproject and cut extent within projection bounds", () => {
-    it("reproject extent of a single coordinate inside the bounds of the projection", () => {
+  describe("reproject and cut extent within CRS bounds", () => {
+    it("reproject extent of a single coordinate inside the bounds of the CRS", () => {
       const singleCoordinate: SingleCoordinate = [8.2, 47.5];
       const singleCoordinateInLV95 = coordinatesUtils.reprojectAndRound(
         WGS84,
@@ -127,11 +127,7 @@ describe("Test extent utils", () => {
         singleCoordinate,
       );
       const extent = [singleCoordinate, singleCoordinate].flat() as FlatExtent;
-      const result = getExtentIntersectionWithCurrentProjection(
-        extent,
-        WGS84,
-        LV95,
-      );
+      const result = getExtentIntersectionWithCurrentCrs(extent, WGS84, LV95);
       expect(result).to.be.an("Array").lengthOf(4);
       expectExtentIs(result, [
         ...singleCoordinateInLV95,
@@ -144,18 +140,18 @@ describe("Test extent utils", () => {
         singleCoordinateOutOfLV95Bounds,
         singleCoordinateOutOfLV95Bounds,
       ].flat() as FlatExtent;
-      expect(
-        getExtentIntersectionWithCurrentProjection(extent, WGS84, LV95),
-      ).toBe(undefined);
+      expect(getExtentIntersectionWithCurrentCrs(extent, WGS84, LV95)).toBe(
+        undefined,
+      );
     });
-    it("returns undefined if the extent given is completely outside of the projection bounds", () => {
+    it("returns undefined if the extent given is completely outside of the CRS bounds", () => {
       const extent: FlatExtent = [-25.0, -20.0, -5.0, -45.0];
-      expect(
-        getExtentIntersectionWithCurrentProjection(extent, WGS84, LV95),
-      ).toBe(undefined);
+      expect(getExtentIntersectionWithCurrentCrs(extent, WGS84, LV95)).toBe(
+        undefined,
+      );
     });
     it("reproject and cut an extent that is greater than LV95 extent on all sides", () => {
-      const result = getExtentIntersectionWithCurrentProjection(
+      const result = getExtentIntersectionWithCurrentCrs(
         [-2.4, 35, 21.3, 51.7],
         WGS84,
         LV95,
@@ -167,7 +163,7 @@ describe("Test extent utils", () => {
       ]);
     });
     it("reproject and cut an extent that is partially bigger than LV95 bounds", () => {
-      const result = getExtentIntersectionWithCurrentProjection(
+      const result = getExtentIntersectionWithCurrentCrs(
         // extent of file linked to PB-1221
         [-122.08, -33.85, 151.21, 51.5],
         WGS84,
@@ -191,7 +187,7 @@ describe("Test extent utils", () => {
         0,
         ...singleCoordinateInsideLV95,
       ];
-      const result = getExtentIntersectionWithCurrentProjection(
+      const result = getExtentIntersectionWithCurrentCrs(
         overlappingExtent,
         WGS84,
         LV95,
@@ -202,13 +198,9 @@ describe("Test extent utils", () => {
         ...singleCoordinateInLV95,
       ]);
     });
-    it("does not reproject when extent and current projection share the same EPSG", () => {
+    it("does not reproject when extent and current CRS share the same EPSG", () => {
       const extent: FlatExtent = [8.0, 47.0, 9.0, 48.0];
-      const result = getExtentIntersectionWithCurrentProjection(
-        extent,
-        WGS84,
-        WGS84,
-      );
+      const result = getExtentIntersectionWithCurrentCrs(extent, WGS84, WGS84);
       expect(result).to.be.an("Array").lengthOf(4);
       expect(result[0]).to.be.approximately(8.0, 0.1);
       expect(result[1]).to.be.approximately(47.0, 0.1);
@@ -221,11 +213,7 @@ describe("Test extent utils", () => {
         [7.5, 47.0],
         [8.5, 48.0],
       ];
-      const result = getExtentIntersectionWithCurrentProjection(
-        extent,
-        WGS84,
-        LV95,
-      );
+      const result = getExtentIntersectionWithCurrentCrs(extent, WGS84, LV95);
       expect(result).to.be.an("Array").lengthOf(4);
       expect(result[0]).to.be.within(2400000, 2900000);
       expect(result[1]).to.be.within(1000000, 1400000);
@@ -233,18 +221,18 @@ describe("Test extent utils", () => {
 
     it("returns undefined for an extent with invalid length", () => {
       const extent = [1, 2, 3] as unknown as FlatExtent;
-      expect(
-        getExtentIntersectionWithCurrentProjection(extent, WGS84, LV95),
-      ).toBe(undefined);
+      expect(getExtentIntersectionWithCurrentCrs(extent, WGS84, LV95)).toBe(
+        undefined,
+      );
     });
 
-    it("returns undefined when currentProjection has no bounds", () => {
+    it("returns undefined when currentCrs has no bounds", () => {
       const noBoundsProj = {
         ...LV95,
         bounds: undefined,
       } as unknown as typeof LV95;
       expect(
-        getExtentIntersectionWithCurrentProjection(
+        getExtentIntersectionWithCurrentCrs(
           [8.0, 47.0, 9.0, 48.0],
           WGS84,
           noBoundsProj,
@@ -279,7 +267,7 @@ describe("Test extent utils", () => {
       const result = createPixelExtentAround({
         size: 100,
         coordinate: [8.2, 47.5],
-        projection: WGS84,
+        crs: WGS84,
         resolution: 500,
       });
       expect(result).to.be.an("Array").lengthOf(4);
@@ -293,7 +281,7 @@ describe("Test extent utils", () => {
       const result = createPixelExtentAround({
         size: 100,
         coordinate: [2660000, 1200000],
-        projection: LV95,
+        crs: LV95,
         resolution: 500,
       });
       expect(result).to.be.an("Array").lengthOf(4);
@@ -307,7 +295,7 @@ describe("Test extent utils", () => {
       const result = createPixelExtentAround({
         size: 100,
         coordinate: [8.2, 47.5],
-        projection: WGS84,
+        crs: WGS84,
         resolution: 500,
         rounded: true,
       });
@@ -322,7 +310,7 @@ describe("Test extent utils", () => {
         createPixelExtentAround({
           size: 0,
           coordinate: [8.2, 47.5],
-          projection: WGS84,
+          crs: WGS84,
           resolution: 500,
         }),
       ).toBe(undefined);
@@ -333,7 +321,7 @@ describe("Test extent utils", () => {
         createPixelExtentAround({
           size: 100,
           coordinate: [8.2, 47.5],
-          projection: WGS84,
+          crs: WGS84,
           resolution: 0,
         }),
       ).toBe(undefined);
@@ -344,18 +332,18 @@ describe("Test extent utils", () => {
         createPixelExtentAround({
           size: 100,
           coordinate: undefined as unknown as SingleCoordinate,
-          projection: WGS84,
+          crs: WGS84,
           resolution: 500,
         }),
       ).toBe(undefined);
     });
 
-    it("returns undefined when projection is undefined", () => {
+    it("returns undefined when CRS is undefined", () => {
       expect(
         createPixelExtentAround({
           size: 100,
           coordinate: [8.2, 47.5],
-          projection: undefined as unknown as typeof WGS84,
+          crs: undefined as unknown as typeof WGS84,
           resolution: 500,
         }),
       ).toBe(undefined);

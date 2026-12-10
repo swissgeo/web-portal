@@ -34,7 +34,7 @@ const olMapRef = inject<Ref<Map | undefined>>("olMap");
 
 const { focusedFeature, focusMode, focusedFeatureMetrics } = useDrawing();
 
-const mapProjectionEpsg = computed(() => positionStore.projection.epsg);
+const mapProjectionEpsg = computed(() => positionStore.crs.epsg);
 const olGeoJSON = computed(
   () =>
     new GeoJSON({
@@ -132,10 +132,7 @@ const positionStore = usePositionStore();
 const { t } = useI18n();
 const windowRef = useTemplateRef<HTMLElement>("windowRef");
 const { elevationProfile, elevationPending, elevationError } =
-  useElevationProfile(
-    selectedLineString,
-    () => positionStore.projection.epsgNumber,
-  );
+  useElevationProfile(selectedLineString, () => positionStore.crs.epsgNumber);
 
 function clampToViewport(nextX: number, nextY: number) {
   if (typeof window === "undefined") {

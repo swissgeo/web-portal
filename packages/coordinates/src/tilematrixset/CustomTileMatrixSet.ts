@@ -1,12 +1,13 @@
 import type { SingleCoordinate } from "@/coordinatesUtils";
-import type { CoordinateSystemProps } from "@/proj/CoordinateSystem";
-import type CoordinateSystemBounds from "@/proj/CoordinateSystemBounds";
+import type Crs from "@/crs/Crs";
+import type CrsBounds from "@/crs/CrsBounds";
+import type { TileMatrixSetProps } from "@/tilematrixset/TileMatrixSet";
 
-import CoordinateSystem from "@/proj/CoordinateSystem";
+import TileMatrixSet from "@/tilematrixset/TileMatrixSet";
 
-export interface CustomCoordinateSystemProps extends CoordinateSystemProps {
-  /** With a custom coordinate system, bounds are mandatory. */
-  bounds: CoordinateSystemBounds;
+export interface CustomTileMatrixSetProps extends TileMatrixSetProps {
+  /** With a custom tile matrix set, the CRS must have bounds. */
+  crs: Crs & { bounds: CrsBounds };
 }
 
 /**
@@ -16,15 +17,15 @@ export interface CustomCoordinateSystemProps extends CoordinateSystemProps {
  * This can be used to describe national coordinate systems that are built to represent a subset of
  * the World, with a custom zoom pyramid to match their map resolutions.
  *
- * You can see examples by following {@link SwissCoordinateSystem} and its children.
+ * You can see examples by following {@link SwissTileMatrixSet} and its children.
  *
  * @abstract
  * @see https://wiki.openstreetmap.org/wiki/Zoom_levels
  */
-export default abstract class CustomCoordinateSystem extends CoordinateSystem {
-  declare public readonly bounds: CoordinateSystemBounds;
+export default abstract class CustomTileMatrixSet extends TileMatrixSet {
+  declare public readonly crs: Crs & { bounds: CrsBounds };
 
-  protected constructor(args: CustomCoordinateSystemProps) {
+  protected constructor(args: CustomTileMatrixSetProps) {
     super(args);
   }
 
@@ -34,7 +35,7 @@ export default abstract class CustomCoordinateSystem extends CoordinateSystem {
    * behavior you want, you have to override this function.
    */
   getTileOrigin(): SingleCoordinate {
-    return this.bounds.topLeft;
+    return this.crs.bounds.topLeft;
   }
 
   /**

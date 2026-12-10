@@ -10,7 +10,7 @@ vi.mock("../../composables/olCOGLayer.composable", () => ({
 
 vi.mock("@/stores/position", () => ({
   default: vi.fn(() => ({
-    projection: { epsg: "EPSG:2056" },
+    crs: { epsg: "EPSG:2056" },
   })),
 }));
 

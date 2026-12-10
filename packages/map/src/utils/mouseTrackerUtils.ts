@@ -1,4 +1,4 @@
-import type { SingleCoordinate, CoordinateSystem } from "@swissgeo/coordinates";
+import type { SingleCoordinate, Crs } from "@swissgeo/coordinates";
 
 import { LV03 } from "@swissgeo/coordinates";
 import { round } from "@swissgeo/numbers";
@@ -10,13 +10,13 @@ import { LV03Format, LV95Format } from "@/utils/coordinates/coordinateFormat";
 
 interface HumanReadableCoordinateParams {
   coordinates: SingleCoordinate;
-  projection: CoordinateSystem;
+  crs: Crs;
   displayedFormat: CoordinateFormat;
 }
 
 export default function getHumanReadableCoordinate({
   coordinates,
-  projection,
+  crs,
   displayedFormat,
 }: HumanReadableCoordinateParams): string {
   let coordsToFormat: SingleCoordinate = coordinates;
@@ -25,14 +25,14 @@ export default function getHumanReadableCoordinate({
     coordsToFormat = coordinates;
   } else if (displayedFormat.id === LV03Format.id) {
     coordsToFormat =
-      projection.epsg === LV03.epsg
+      crs.epsg === LV03.epsg
         ? coordinates
-        : (proj4(projection.epsg, LV03.epsg, coordinates) as SingleCoordinate);
+        : (proj4(crs.epsg, LV03.epsg, coordinates) as SingleCoordinate);
   } else {
-    if (projection.epsg !== displayedFormat.requiredInputProjection.epsg) {
+    if (crs.epsg !== displayedFormat.requiredInputCrs.epsg) {
       coordsToFormat = proj4(
-        projection.epsg,
-        displayedFormat.requiredInputProjection.epsg,
+        crs.epsg,
+        displayedFormat.requiredInputCrs.epsg,
         coordinates,
       ) as SingleCoordinate;
     }

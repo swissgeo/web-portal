@@ -1,12 +1,8 @@
-import type { CoordinateSystem } from "@swissgeo/coordinates";
+import type { Crs } from "@swissgeo/coordinates";
 import type { NormalizedExtent } from "@swissgeo/shared";
 import type { Feature, FeatureCollection, Geometry } from "geojson";
 
-import {
-  allCoordinateSystems,
-  extentUtils,
-  WGS84,
-} from "@swissgeo/coordinates";
+import { allCrs, extentUtils, WGS84 } from "@swissgeo/coordinates";
 import log from "@swissgeo/log";
 import {
   bbox,
@@ -25,10 +21,10 @@ import { reproject } from "reproject";
  *
  * In our backend, we still have geoJSON layers which are in LV95 and that have a
  *
- * `crs` property to tell the frontend the base projection.
+ * `crs` property to tell the frontend the base CRS.
  */
 
-export interface FeatureCollectionWithCRS extends FeatureCollection {
+export interface FeatureCollectionWithCrs extends FeatureCollection {
   crs?: {
     type: "name";
 
@@ -39,81 +35,78 @@ export interface FeatureCollectionWithCRS extends FeatureCollection {
 }
 
 /**
- * Re-projecting the GeoJSON data (FeatureCollection) if not in the wanted projection
+ * Re-projecting the GeoJSON data (FeatureCollection) if not in the wanted CRS
  *
- * The default projection for GeoJSON is WGS84 as stated in the reference
+ * The default CRS for GeoJSON is WGS84 as stated in the reference
  * https://tools.ietf.org/html/rfc7946#section-4
  *
- * This function will look first in the GeoJSON own CRS property, to determine which projection
- * system is used to describe the coordinate. If no CRS is defined, it will default to the given
- * fromProjection, and if nothing is found in both places it will default to WGS84.
+ * This function will look first in the GeoJSON own CRS property, to determine which CRS is
+ * used to describe the coordinate. If no CRS is defined, it will default to the given
+ * fromCrs, and if nothing is found in both places it will default to WGS84.
  *
  * @param geoJsonData GeoJSON data (FeatureCollection) to be reprojected
- * @param toProjection Wanted projection for these data
- * @param fromProjection Source projection, in which the data is being described (or `undefined` if
+ * @param toCrs Wanted CRS for these data
+ * @param fromCrs Source CRS, in which the data is being described (or `undefined` if
  *   none were set in the GeoJSON data, meaning it is described with WGS84)
  */
 export function reprojectGeoJsonData(
-  geoJsonData: FeatureCollectionWithCRS,
-  toProjection: CoordinateSystem,
-  fromProjection?: CoordinateSystem,
+  geoJsonData: FeatureCollectionWithCrs,
+  toCrs: Crs,
+  fromCrs?: Crs,
 ): FeatureCollection | undefined {
   if (!geoJsonData) {
     return undefined;
   }
-  const matchingProjection: CoordinateSystem =
-    // if the GeoJSON describes a CRS (projection) we grab it so that we can reproject on the fly if needed
+  const matchingCrs: Crs =
+    // if the GeoJSON describes a CRS we grab it so that we can reproject on the fly if needed
 
-    allCoordinateSystems.find(
-      (coordinateSystem: CoordinateSystem) =>
-        coordinateSystem.epsg === geoJsonData.crs?.properties?.name,
-    ) ??
-    // if no projection is given by the GeoJSON we use the one given as param
+    allCrs.find((crs: Crs) => crs.epsg === geoJsonData.crs?.properties?.name) ??
+    // if no CRS is given by the GeoJSON we use the one given as param
     // GeoJSONs don't give CRS anymore, since some later revision (see https://datatracker.ietf.org/doc/html/rfc7946#appendix-B.1)
-    fromProjection ??
+    fromCrs ??
     // if nothing is found in the GeoJSON or the param value, we default to WGS84
-    // according to the IETF reference, if nothing is said about the projection used, it should be WGS84
+    // according to the IETF reference, if nothing is said about the CRS used, it should be WGS84
     WGS84;
-  if (matchingProjection.epsg !== toProjection.epsg) {
+  if (matchingCrs.epsg !== toCrs.epsg) {
     log.debug("Reprojecting JSON data", geoJsonData);
-    return reproject(geoJsonData, matchingProjection.epsg, toProjection.epsg);
+    return reproject(geoJsonData, matchingCrs.epsg, toCrs.epsg);
   }
-  // it's already in the correct projection, we don't re-project
+  // it's already in the correct CRS, we don't re-project
   return geoJsonData;
 }
 
 /**
- * Re-projecting the GeoJSON if not in the wanted projection
+ * Re-projecting the GeoJSON if not in the wanted CRS
  *
- * The default projection for GeoJSON is WGS84 as stated in the reference
+ * The default CRS for GeoJSON is WGS84 as stated in the reference
  * https://tools.ietf.org/html/rfc7946#section-4
  *
- * This function will look first in the GeoJSON own CRS property, to determine which projection
- * system is used to describe the coordinate. If no CRS is defined, it will default to the given
- * fromProjection, and if nothing is found in both places it will default to WGS84.
+ * This function will look first in the GeoJSON own CRS property, to determine which CRS is
+ * used to describe the coordinate. If no CRS is defined, it will default to the given
+ * fromCrs, and if nothing is found in both places it will default to WGS84.
  *
  * @param geometry Geometry to be reprojected
- * @param toProjection Wanted projection for these data
- * @param fromProjection Source projection, in which the data is being described (or `undefined` if
+ * @param toCrs Wanted CRS for these data
+ * @param fromCrs Source CRS, in which the data is being described (or `undefined` if
  *   none were set in the GeoJSON data, meaning it is described with WGS84)
  */
 export function reprojectGeoJsonGeometry(
   geometry: Geometry,
-  toProjection: CoordinateSystem,
-  fromProjection?: CoordinateSystem,
+  toCrs: Crs,
+  fromCrs?: Crs,
 ): Geometry {
-  const matchingProjection: CoordinateSystem =
+  const matchingCrs: Crs =
     // GeoJSONs don't give CRS anymore, since some later revision (see https://datatracker.ietf.org/doc/html/rfc7946#appendix-B.1)
-    fromProjection ??
+    fromCrs ??
     // if nothing is found in the GeoJSON or the param value, we default to WGS84
-    // according to the IETF reference, if nothing is said about the projection used, it should be WGS84
+    // according to the IETF reference, if nothing is said about the CRS used, it should be WGS84
     WGS84;
 
-  if (matchingProjection.epsg !== toProjection.epsg) {
+  if (matchingCrs.epsg !== toCrs.epsg) {
     log.debug("Reprojecting JSON geometry", geometry);
-    return reproject(geometry, matchingProjection.epsg, toProjection.epsg);
+    return reproject(geometry, matchingCrs.epsg, toCrs.epsg);
   }
-  // it's already in the correct projection, we don't re-project
+  // it's already in the correct CRS, we don't re-project
   return geometry;
 }
 
@@ -123,17 +116,17 @@ export function reprojectGeoJsonGeometry(
  * geometry type we are dealing with.
  *
  * @param geometry
- * @param fromProjection In which coordinate-system is this GeoJSON data described as. If nothing is
- *   specified, the default projection of GeoJSON data must be WGS84. Default is `undefined`
+ * @param fromCrs In which CRS is this GeoJSON data described as. If nothing is specified, the
+ *   default CRS of GeoJSON data must be WGS84. Default is `undefined`
  */
 export function transformIntoTurfEquivalent(
   geometry: Geometry,
-  fromProjection?: CoordinateSystem,
+  fromCrs?: Crs,
 ): Feature | undefined {
   const geometryWGS84 = reprojectGeoJsonGeometry(
     geometry.type === "GeometryCollection" ? geometry.geometries[0] : geometry,
     WGS84,
-    fromProjection,
+    fromCrs,
   );
 
   switch (geometryWGS84.type) {
