@@ -119,6 +119,7 @@ describe("Feature Selection from layers and extent", () => {
       expect(result).toHaveLength(vectorFeatures.features.length);
       expect(result[0]).toEqual({
         featureId: String(vectorFeatures.features[0]!.id),
+        label: String(vectorFeatures.features[0]!.id),
         geometry: vectorFeatures.features[0]!.geometry,
         content: {
           kind: "json",
@@ -991,7 +992,7 @@ describe("Feature Selection from layers and extent", () => {
           wmsGetFeatureInfo: {
             baseUrl: WMS_BASE_URL,
             method: "GET",
-            formats: ["application/vnd.ogc.gml", "image/png"],
+            formats: ["image/png"],
           },
         }),
         EXTENT,
@@ -1026,6 +1027,104 @@ describe("Feature Selection from layers and extent", () => {
 
       expect(fetchedUrl().searchParams.get("INFO_FORMAT")).toBe(
         "application/json; subtype=geojson",
+      );
+    });
+
+    // The order of the geodienste.ch GetCapabilities
+    const GEODIENSTE_FORMATS = [
+      "text/html",
+      "application/vnd.ogc.gml",
+      "text/plain",
+    ];
+    const readGml = vi.fn(() => ({
+      features: [
+        {
+          type: "Feature" as const,
+          properties: { Rechtsstatus: "inKraft" },
+          geometry: { type: "Point" as const, coordinates: [1, 2] },
+        },
+      ],
+    }));
+
+    it("asks for GML before HTML when the caller gives a GML reader", async () => {
+      fetchSpy.mockImplementation(() =>
+        Promise.resolve(mockResponse("<gml/>")),
+      );
+
+      const result = await getFeaturesForOneLayer(
+        makeWmsRequest({
+          wmsGetFeatureInfo: {
+            baseUrl: WMS_BASE_URL,
+            method: "GET",
+            formats: GEODIENSTE_FORMATS,
+          },
+        }),
+        EXTENT,
+        EPSG,
+        LANG,
+        10,
+        undefined,
+        readGml,
+      );
+
+      expect(fetchedUrl().searchParams.get("INFO_FORMAT")).toBe(
+        "application/vnd.ogc.gml",
+      );
+      expect(readGml).toHaveBeenCalledWith("<gml/>");
+      // Without an id of its own there is no label: the panel shows "Objekt N"
+      expect(result).toEqual([
+        {
+          featureId: expect.any(String),
+          label: undefined,
+          geometry: { type: "Point", coordinates: [1, 2] },
+          content: { kind: "json", properties: { Rechtsstatus: "inKraft" } },
+        },
+      ]);
+    });
+
+    it("asks for HTML when there is no GML reader", async () => {
+      fetchSpy.mockImplementation(() => Promise.resolve(mockResponse("")));
+
+      await getFeaturesForOneLayer(
+        makeWmsRequest({
+          wmsGetFeatureInfo: {
+            baseUrl: WMS_BASE_URL,
+            method: "GET",
+            formats: GEODIENSTE_FORMATS,
+          },
+        }),
+        EXTENT,
+        EPSG,
+        LANG,
+        10,
+      );
+
+      expect(fetchedUrl().searchParams.get("INFO_FORMAT")).toBe("text/html");
+    });
+
+    it("asks for JSON before GML", async () => {
+      fetchSpy.mockImplementation(() =>
+        Promise.resolve(mockResponse({ features: [] })),
+      );
+
+      await getFeaturesForOneLayer(
+        makeWmsRequest({
+          wmsGetFeatureInfo: {
+            baseUrl: WMS_BASE_URL,
+            method: "GET",
+            formats: ["application/vnd.ogc.gml", "application/json"],
+          },
+        }),
+        EXTENT,
+        EPSG,
+        LANG,
+        10,
+        undefined,
+        readGml,
+      );
+
+      expect(fetchedUrl().searchParams.get("INFO_FORMAT")).toBe(
+        "application/json",
       );
     });
 
@@ -1127,12 +1226,14 @@ describe("Feature Selection from layers and extent", () => {
       expect(result).toHaveLength(3);
       expect(result[0]).toEqual({
         featureId: "wms-1",
+        label: "wms-1",
         geometry: { type: "Point", coordinates: [1, 2] },
         content: { kind: "json", properties: { name: "a name" } },
       });
       // missing geometries remain null
       expect(result[1]).toEqual({
         featureId: "wms-2",
+        label: "wms-2",
         geometry: null,
         content: { kind: "json", properties: { identifier: "wms-2" } },
       });
@@ -1143,6 +1244,8 @@ describe("Feature Selection from layers and extent", () => {
       });
       expect(result[2]!.featureId).toEqual(expect.any(String));
       expect(result[2]!.featureId).not.toBe("");
+      // without an id of its own there is no label: the panel shows "Objekt N"
+      expect(result[2]!.label).toBeUndefined();
     });
 
     it("throws on a non-200 response", async () => {
@@ -1273,6 +1376,7 @@ describe("Feature Selection from layers and extent", () => {
       expect(Object.keys(store.selectedFeaturesByUuid)).toEqual(["uuid-wms-a"]);
       expect(store.selectedFeaturesByUuid["uuid-wms-a"]![0]).toEqual({
         featureId: "wms-a-1",
+        label: "wms-a-1",
         geometry: { type: "Point", coordinates: [1, 2] },
         content: { kind: "json", properties: { name: "from wms a" } },
       });

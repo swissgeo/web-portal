@@ -8,6 +8,8 @@ import { LAYER_ERROR_FEATURE_ID } from "@swissgeo/feature";
 
 import FeatureInfoContent from "@/components/featuresinfo/FeatureInfoContent.vue";
 
+const { t } = useI18n();
+
 const { featuresData } = defineProps<{
   featuresData: FeatureData[];
 }>();
@@ -20,8 +22,9 @@ const isLayerError = computed(
 const accordionItems: Ref<AccordionItem[]> = computed(() =>
   featuresData.map((featureData, index) => {
     return {
-      // Some providers send an empty label
-      label: featureData.label || featureData.featureId,
+      // A feature without a name of its own is named by its number
+      label:
+        featureData.label || t("featureInfo.object", { number: index + 1 }),
       featureData,
     };
   }),

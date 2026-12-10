@@ -693,6 +693,7 @@
     "noInformation": "No information available.",
     "notAvailable": "Information could not be loaded.",
     "notSupported": "Information for this object is not supported yet.",
+    "object": "Object {number}",
     "popupTitle": "Feature information",
     "close": "Close feature information",
     "expand": "Enlarge feature information",

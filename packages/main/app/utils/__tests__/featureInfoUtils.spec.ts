@@ -1,7 +1,9 @@
 import type { LayerSource } from "@swissgeo/feature";
 
-import { getUrlTemplate } from "~/utils/featureInfoUtils";
+import { getUrlTemplate, readGml } from "~/utils/featureInfoUtils";
 import { describe, expect, it } from "vitest";
+
+import geodiensteGml from "./fixtures/getFeatureInfo_geodienste_npl";
 
 const UUID = "layer-1";
 const LAYER_ID = "ch.test.layer";
@@ -96,5 +98,31 @@ describe("getUrlTemplate", () => {
         }),
       ),
     ).toBeUndefined();
+  });
+});
+
+describe("readGml", () => {
+  it("reads the object and its polygon from a geodienste.ch GML answer", () => {
+    const { features } = readGml(geodiensteGml);
+
+    expect(features).toHaveLength(1);
+    const properties = features![0]!.properties!;
+    expect(properties).toMatchObject({
+      Rechtsstatus: "inKraft",
+      Bezeichnung_Hauptnutzung: "Wald",
+      Kanton: "SH",
+    });
+    // An empty attribute is no empty row, and the bounding box is no attribute
+    expect(properties.Publiziert_bis).toBeUndefined();
+    expect(properties).not.toHaveProperty("boundedBy");
+    // The answer is in the request CRS (LV95), like the JSON answers
+    const geometry = features![0]!.geometry as {
+      type: string;
+      coordinates: number[][][];
+    };
+    expect(geometry.type).toBe("Polygon");
+    const [east, north] = geometry.coordinates[0]![0]!;
+    expect(east).toBeGreaterThan(2_480_000);
+    expect(north).toBeGreaterThan(1_070_000);
   });
 });

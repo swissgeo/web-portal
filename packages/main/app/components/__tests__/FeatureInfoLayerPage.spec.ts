@@ -1,6 +1,7 @@
 import type { AccordionItem } from "@nuxt/ui";
 import type { FeatureData } from "@swissgeo/feature";
 
+import { mockNuxtImport } from "@nuxt/test-utils/runtime";
 import { LAYER_ERROR_FEATURE_ID } from "@swissgeo/feature";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
@@ -9,6 +10,11 @@ import { defineComponent, h } from "vue";
 import FeatureInfoLayerPage from "../featuresinfo/FeatureInfoLayerPage.vue";
 
 type ItemWithPayload = AccordionItem & { featureData?: FeatureData };
+
+mockNuxtImport("useI18n", () => () => ({
+  t: (key: string, params?: Record<string, unknown>) =>
+    `${key} ${String(params?.number ?? "")}`.trim(),
+}));
 
 /**
  * We stub UAccordion to avoid needing a Nuxt app for the real accordion, and
@@ -129,16 +135,25 @@ describe("FeatureInfoLayerPage.vue", () => {
     );
   });
 
-  it("labels items with the featureId", () => {
-    mountPage([makeFeatureData("id-1"), makeFeatureData("id-2")]);
+  it("labels items with the feature label", () => {
+    mountPage([
+      { ...makeFeatureData("id-1"), label: "Bern" },
+      { ...makeFeatureData("id-2"), label: "Thun" },
+    ]);
 
-    expect(itemsSeen.map((item) => item.label)).toEqual(["id-1", "id-2"]);
+    expect(itemsSeen.map((item) => item.label)).toEqual(["Bern", "Thun"]);
   });
 
-  it("falls back to the featureId when the label is empty", () => {
-    mountPage([{ ...makeFeatureData("id-1"), label: "" }]);
+  it("names a feature without a label by its number, never by its id", () => {
+    mountPage([
+      makeFeatureData("d9343919-00ba-4d69-94f8-fc06d7528cc8"),
+      { ...makeFeatureData("id-2"), label: "" },
+    ]);
 
-    expect(itemsSeen[0]!.label).toBe("id-1");
+    expect(itemsSeen.map((item) => item.label)).toEqual([
+      "featureInfo.object 1",
+      "featureInfo.object 2",
+    ]);
   });
 
   it("opens a single feature at once", () => {

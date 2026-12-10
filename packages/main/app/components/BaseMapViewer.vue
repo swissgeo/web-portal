@@ -332,6 +332,7 @@ async function handleMapClickEvent(mapClickEvent: MapClickEvent) {
     layersSources,
     FEATURE_LIMIT,
     signal,
+    readGml,
   );
   if (signal.aborted) {
     return;
