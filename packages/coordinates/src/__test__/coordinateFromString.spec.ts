@@ -65,6 +65,14 @@ describe("coordinateFromString", () => {
     it("swaps the axis when the northing comes first", () => {
       expectCoordinate("199664 600696", BERN_LV03, LV03.epsg, 0);
     });
+
+    it.each([
+      ["450000 50000", [450000, 50000]],
+      ["850000 320000", [850000, 320000]],
+      ["50000 450000", [450000, 50000]],
+    ])("extracts %s, near the edge of the extent", (input, expected) => {
+      expectCoordinate(input, expected, LV03.epsg, 0);
+    });
   });
 
   describe("WebMercator", () => {

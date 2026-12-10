@@ -48,18 +48,13 @@ export interface CoordinateSystemProps {
   technicalName?: string;
   /**
    * A string describing how proj4 should handle projection/reprojection of this coordinate
-   * system, in regard to WGS84. These matrices can be found on the EPSG website for each
-   * projection in the Export section, inside the PROJ.4 export type (can be directly accessed by
-   * adding .proj4 to the URL of one projection's page on the EPSG website, i.e.
-   * https://epsg.io/3857.proj4 for WebMercator)
+   * system, in regard to WGS84.
    */
   proj4transformationMatrix: string;
   /**
-   * Bounds of this projection system, expressed as in its own coordinate system. These boundaries
-   * can also be found on the EPSG website, in the section "Projected bounds" of a projection's
-   * page. It is possible to specify a custom center to these bounds, so that the application
-   * starts at this custom center instead of the natural center (when no coordinates are specified
-   * at startup).
+   * Bounds of this projection system, expressed as in its own coordinate system. It is possible to
+   * specify a custom center to these bounds, so that the application starts at this custom center
+   * instead of the natural center (when no coordinates are specified at startup).
    */
   bounds?: CoordinateSystemBounds;
   /**
@@ -107,18 +102,13 @@ export default abstract class CoordinateSystem {
   public readonly technicalName?: string;
   /**
    * A string describing how proj4 should handle projection/reprojection of this coordinate
-   * system, in regard to WGS84. These matrices can be found on the EPSG website for each
-   * projection in the Export section, inside the PROJ.4 export type (can be directly accessed by
-   * adding .proj4 to the URL of one projection's page on the EPSG website, i.e.
-   * https://epsg.io/3857.proj4 for WebMercator)
+   * system, in regard to WGS84.
    */
   public readonly proj4transformationMatrix: string;
   /**
-   * Bounds of this projection system, expressed as in its own coordinate system. These boundaries
-   * can also be found on the EPSG website, in the section "Projected bounds" of a projection's
-   * page. It is possible to specify a custom center to these bounds, so that the application
-   * starts at this custom center instead of the natural center (when no coordinates are specified
-   * at startup).
+   * Bounds of this projection system, expressed as in its own coordinate system. It is possible to
+   * specify a custom center to these bounds, so that the application starts at this custom center
+   * instead of the natural center (when no coordinates are specified at startup).
    */
   public readonly bounds?: CoordinateSystemBounds;
   /**
