@@ -34,6 +34,12 @@ interface IdentifyResponse {
 /** Converts a WMS GML answer to GeoJSON. The caller gives it, this package does not import ol. */
 export type GmlReader = (gml: string) => WmsGetFeatureInfoResponse;
 
+export interface SelectFeaturesOptions {
+  limit?: number;
+  abortSignal?: AbortSignal;
+  readGml?: GmlReader;
+}
+
 interface WmsGetFeatureInfoResponse {
   features?: Array<{
     type: "Feature";
@@ -48,10 +54,9 @@ export async function selectFeatures(
   epsgNumber: number,
   lang: string,
   layers: LayerSource[],
-  limit: number = FEATURE_LIMIT,
-  abortSignal?: AbortSignal,
-  readGml?: GmlReader,
+  options: SelectFeaturesOptions = {},
 ): Promise<void> {
+  const { abortSignal } = options;
   // The WMS capability dict is read once per click.
   const requests = sourcesToLayerRequests(
     layers,
@@ -59,15 +64,7 @@ export async function selectFeatures(
   );
   const results = await Promise.allSettled(
     requests.map((layerRequest) =>
-      getFeaturesForOneLayer(
-        layerRequest,
-        extent,
-        epsgNumber,
-        lang,
-        limit,
-        abortSignal,
-        readGml,
-      ),
+      getFeaturesForOneLayer(layerRequest, extent, epsgNumber, lang, options),
     ),
   );
 
@@ -112,10 +109,9 @@ export async function getFeaturesForOneLayer(
   extent: FlatExtent,
   epsgNumber: number,
   lang: string,
-  limit: number,
-  abortSignal?: AbortSignal,
-  readGml?: GmlReader,
+  options: SelectFeaturesOptions = {},
 ): Promise<FeatureData[]> {
+  const { limit = FEATURE_LIMIT, abortSignal } = options;
   // features are already part of the request, we don't do anything more than format everything.
   if (layerRequest.preResolvedFeatures) {
     return layerRequest.preResolvedFeatures.slice(0, limit).map((feature) => ({
@@ -165,26 +161,27 @@ export async function getFeaturesForOneLayer(
     return await getFeaturesFromWmsServer(
       layerRequest as WMSLayerRequest,
       epsgNumber,
-      limit,
       lang,
       extent,
-      abortSignal,
-      readGml,
+      { ...options, limit },
     );
   }
 }
 
+const JSON_FORMAT = "application/json";
 const GML_FORMAT = "application/vnd.ogc.gml";
+const HTML_FORMAT = "text/html";
+const PLAIN_TEXT_FORMAT = "text/plain";
 
 // JSON and GML carry the geometry for the map highlight, HTML and plain text do not.
 // MapServer (e.g. geodienste.ch) offers no JSON, only GML.
+// TODO GPS-1586: remove this fixed order once the server gives the format order.
 function pickFormat(
   formats: string[],
   canReadGml: boolean,
 ): string | undefined {
   const json = formats.find(
-    (format) =>
-      format === "application/json" || format.startsWith("application/json;"),
+    (format) => format === JSON_FORMAT || format.startsWith(`${JSON_FORMAT};`),
   );
   if (json) {
     return json;
@@ -194,7 +191,7 @@ function pickFormat(
   }
   // We have wms layers with nothing more than html popups
   return formats.find(
-    (format) => format === "text/html" || format === "text/plain",
+    (format) => format === HTML_FORMAT || format === PLAIN_TEXT_FORMAT,
   );
 }
 
@@ -359,11 +356,9 @@ export async function createIdentifyResponse(
 async function getFeaturesFromWmsServer(
   layerRequest: WMSLayerRequest,
   epsgNumber: number,
-  limit: number,
   lang: string,
   extent: FlatExtent,
-  abortSignal: AbortSignal,
-  readGml?: GmlReader,
+  { limit, abortSignal, readGml }: SelectFeaturesOptions & { limit: number },
 ) {
   const wmsRequest = layerRequest as WMSLayerRequest;
   if (!wmsRequest.wmsGetFeatureInfo || !wmsRequest.availableCrs) {
@@ -409,7 +404,7 @@ async function getFeaturesFromWmsServer(
       `[GetFeatureInfo Request]: getting a ${featureInfoResult.status} code when running identify for ${describeLayerOrigin(wmsRequest.origin)}`,
     );
   }
-  if (format.startsWith("application/json") || format === GML_FORMAT) {
+  if (format.startsWith(JSON_FORMAT) || format === GML_FORMAT) {
     const body = await readFeatureCollection(
       featureInfoResult,
       format,

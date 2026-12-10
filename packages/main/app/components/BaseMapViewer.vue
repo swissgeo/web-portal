@@ -330,9 +330,7 @@ async function handleMapClickEvent(mapClickEvent: MapClickEvent) {
     positionStore.projection.epsgNumber,
     locale.value.toLowerCase(),
     layersSources,
-    FEATURE_LIMIT,
-    signal,
-    readGml,
+    { limit: FEATURE_LIMIT, abortSignal: signal, readGml },
   );
   if (signal.aborted) {
     return;
