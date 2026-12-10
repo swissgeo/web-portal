@@ -134,6 +134,14 @@ function toggleExpanded() {
 
 const scroller = useTemplateRef<HTMLElement>("scroller");
 provide(panelScrollerKey, scroller);
+const footer = useTemplateRef<HTMLElement>("footer");
+
+// The footer is outside the drawer box, so using it must not close the drawer
+function keepOpenInFooter(event: Event) {
+  if (footer.value?.contains(event.target as Node)) {
+    event.preventDefault();
+  }
+}
 
 // iOS moves the whole page when the keyboard would cover the focused field
 // (https://bugs.webkit.org/show_bug.cgi?id=176205). A fully open panel keeps
@@ -193,7 +201,7 @@ function restoreFullAfterClose() {
   );
 }
 
-const { drawer } = useDrawerFooterFrame(scroller, contentSnapHeight, {
+const { drawer } = useDrawerFooterFrame(scroller, footer, contentSnapHeight, {
   isEnabled: () => (!!slots.footer || fitsContent) && !isDesktop.value,
   isVisible: () => isVisible,
   itemCount: () => itemCount,
@@ -239,6 +247,7 @@ useDrawerTouchGuard(scroller, {
     :modal="false"
     :overlay="false"
     portal="#main"
+    :content="{ onInteractOutside: keepOpenInFooter }"
     :ui="{
       // The drawer teleports to #main, so a v-show on a parent does not hide it.
       content: `bottom-16 z-20 ${drawerHeight} ${isVisible ? '' : 'hidden'}`,
@@ -249,7 +258,6 @@ useDrawerTouchGuard(scroller, {
       header: hasHeader ? 'px-4 py-3' : 'sr-only',
       title: 'text-sm font-semibold text-highlighted',
       body: 'flex min-h-0 flex-1 flex-col',
-      footer: 'p-0',
     }"
     @update:open="
       (open) => {
@@ -272,9 +280,6 @@ useDrawerTouchGuard(scroller, {
         data-testid="panel-scroller"
         :class="scrollerClass"
       ></div>
-    </template>
-    <template v-if="slots.footer" #footer>
-      <slot name="footer" />
     </template>
   </UDrawer>
 
@@ -304,6 +309,19 @@ useDrawerTouchGuard(scroller, {
       :class="scrollerClass"
     ></div>
   </div>
+
+  <!-- Pinned above the bottom navigation outside the drawer box, so it stays
+       in place while the drawer moves -->
+  <Teleport v-if="slots.footer && drawer" to="#main">
+    <div
+      v-show="isOpen && isVisible"
+      ref="footer"
+      data-testid="panel-footer"
+      class="fixed inset-x-0 bottom-(--ui-footer-height) z-20 bg-default"
+    >
+      <slot name="footer" />
+    </div>
+  </Teleport>
 
   <!-- The content is rendered once and moved into the container on screen,
        so it keeps its state when the drawer and the sidebar switch. -->
