@@ -198,7 +198,7 @@ export function createPixelExtentAround(
   return extent;
 }
 
-export interface SwissGeoExtentUtils {
+export interface ExtentUtils {
   projExtent: typeof projExtent;
   normalizeExtent: typeof normalizeExtent;
   flattenExtent: typeof flattenExtent;
@@ -207,7 +207,7 @@ export interface SwissGeoExtentUtils {
   getExtentCenter: typeof getExtentCenter;
 }
 
-const extentUtils: SwissGeoExtentUtils = {
+const extentUtils: ExtentUtils = {
   projExtent,
   normalizeExtent,
   flattenExtent,

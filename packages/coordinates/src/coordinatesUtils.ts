@@ -182,7 +182,7 @@ function parseCRS(crs?: string): TileMatrixSet | undefined {
   );
 }
 
-export interface SwissGeoCoordinatesUtils {
+export interface CoordinatesUtils {
   toRoundedString: typeof toRoundedString;
   wrapXCoordinates: typeof wrapXCoordinates;
   unwrapGeometryCoordinates: typeof unwrapGeometryCoordinates;
@@ -191,7 +191,7 @@ export interface SwissGeoCoordinatesUtils {
   parseCRS: typeof parseCRS;
 }
 
-const coordinatesUtils: SwissGeoCoordinatesUtils = {
+const coordinatesUtils: CoordinatesUtils = {
   toRoundedString,
   wrapXCoordinates,
   unwrapGeometryCoordinates,

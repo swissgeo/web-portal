@@ -40,7 +40,7 @@ export function getCoordinateSystemByEpsg(
   );
 }
 
-interface SwissGeoCoordinateConstants {
+interface Constants {
   STANDARD_ZOOM_LEVEL_1_25000_MAP: number;
   SWISS_ZOOM_LEVEL_1_25000_MAP: number;
   LV95_RESOLUTIONS: number[];
@@ -49,7 +49,7 @@ interface SwissGeoCoordinateConstants {
   SWISSTOPO_MAX_ZOOM_LEVEL: number;
 }
 
-const constants: SwissGeoCoordinateConstants = {
+const constants: Constants = {
   STANDARD_ZOOM_LEVEL_1_25000_MAP,
   SWISS_ZOOM_LEVEL_1_25000_MAP,
   LV95_RESOLUTIONS,
@@ -58,7 +58,7 @@ const constants: SwissGeoCoordinateConstants = {
   SWISSTOPO_MAX_ZOOM_LEVEL,
 };
 
-export interface SwissGeoCoordinateCRS {
+export interface CrsCollection {
   LV95: LV95TileMatrixSet;
   LV03: LV03TileMatrixSet;
   WGS84: WGS84TileMatrixSet;
@@ -66,7 +66,7 @@ export interface SwissGeoCoordinateCRS {
   allCoordinateSystems: TileMatrixSet[];
 }
 
-const crs: SwissGeoCoordinateCRS = {
+const crs: CrsCollection = {
   LV95,
   LV03,
   WGS84,
