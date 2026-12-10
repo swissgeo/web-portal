@@ -693,6 +693,7 @@
     "noInformation": "Naginas infurmaziuns disponiblas.",
     "notAvailable": "Las infurmaziuns n'han betg pudì vegnir chargiadas.",
     "notSupported": "Infurmaziuns per quest object na vegnan anc betg sustegnidas.",
+    "object": "Object {number}",
     "popupTitle": "Infurmaziuns davart l'object",
     "close": "Serrar las infurmaziuns davart l'object",
     "expand": "Engrondir las infurmaziuns davart l'object",

@@ -13,6 +13,7 @@ const {
   hasOwnScroller = false,
   hasCloseButton = false,
   fitsContent = false,
+  hasLargeTitle = false,
   itemCount,
   isFooterExpanded = false,
   collapseLabel,
@@ -31,6 +32,9 @@ const {
   hasCloseButton?: boolean;
   // Opens only as high as its content, as with a footer
   fitsContent?: boolean;
+  // Title size of the feature info drawer in Figma. The other drawers keep the
+  // small title, so their first rows stay above the footer when half open.
+  hasLargeTitle?: boolean;
   // A change measures the content height again, opening an item does not
   itemCount?: number;
   // The footer takes the whole panel, so the drawer keeps its measured height
@@ -256,7 +260,7 @@ useDrawerTouchGuard(scroller, {
       // The theme spaces the handle for a padded container, which this is not
       handle: 'my-2 touch-none',
       header: hasHeader ? 'px-4 py-3' : 'sr-only',
-      title: 'text-sm font-semibold text-highlighted',
+      title: `${hasLargeTitle ? 'text-base' : 'text-sm'} font-semibold text-highlighted`,
       body: 'flex min-h-0 flex-1 flex-col',
     }"
     @update:open="

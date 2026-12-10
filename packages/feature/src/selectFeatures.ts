@@ -31,6 +31,15 @@ interface IdentifyResponse {
   }>;
 }
 
+/** Converts a WMS GML answer to GeoJSON. The caller gives it, this package does not import ol. */
+export type GmlReader = (gml: string) => WmsGetFeatureInfoResponse;
+
+export interface SelectFeaturesOptions {
+  limit?: number;
+  abortSignal?: AbortSignal;
+  readGml?: GmlReader;
+}
+
 interface WmsGetFeatureInfoResponse {
   features?: Array<{
     type: "Feature";
@@ -45,9 +54,9 @@ export async function selectFeatures(
   epsgNumber: number,
   lang: string,
   layers: LayerSource[],
-  limit: number = FEATURE_LIMIT,
-  abortSignal?: AbortSignal,
+  options: SelectFeaturesOptions = {},
 ): Promise<void> {
+  const { abortSignal } = options;
   // The WMS capability dict is read once per click.
   const requests = sourcesToLayerRequests(
     layers,
@@ -55,14 +64,7 @@ export async function selectFeatures(
   );
   const results = await Promise.allSettled(
     requests.map((layerRequest) =>
-      getFeaturesForOneLayer(
-        layerRequest,
-        extent,
-        epsgNumber,
-        lang,
-        limit,
-        abortSignal,
-      ),
+      getFeaturesForOneLayer(layerRequest, extent, epsgNumber, lang, options),
     ),
   );
 
@@ -107,13 +109,14 @@ export async function getFeaturesForOneLayer(
   extent: FlatExtent,
   epsgNumber: number,
   lang: string,
-  limit: number,
-  abortSignal?: AbortSignal,
+  options: SelectFeaturesOptions = {},
 ): Promise<FeatureData[]> {
+  const { limit = FEATURE_LIMIT, abortSignal } = options;
   // features are already part of the request, we don't do anything more than format everything.
   if (layerRequest.preResolvedFeatures) {
     return layerRequest.preResolvedFeatures.slice(0, limit).map((feature) => ({
       featureId: String(feature.id ?? crypto.randomUUID()),
+      label: feature.id ? String(feature.id) : undefined,
       geometry: feature.geometry as Exclude<Geometry, GeometryCollection>,
       content: { kind: "json", properties: feature.properties ?? {} },
     }));
@@ -158,23 +161,49 @@ export async function getFeaturesForOneLayer(
     return await getFeaturesFromWmsServer(
       layerRequest as WMSLayerRequest,
       epsgNumber,
-      limit,
       lang,
       extent,
-      abortSignal,
+      { ...options, limit },
     );
   }
 }
 
-function pickFormat(formats: string[]): string | undefined {
-  return formats.filter(
-    (format) =>
-      format === "application/json" ||
-      format.startsWith("application/json;") ||
-      // We have wms layers with nothing more than html popups
-      format === "text/html" ||
-      format === "text/plain",
-  )[0];
+const JSON_FORMAT = "application/json";
+const GML_FORMAT = "application/vnd.ogc.gml";
+const HTML_FORMAT = "text/html";
+const PLAIN_TEXT_FORMAT = "text/plain";
+
+// JSON and GML carry the geometry for the map highlight, HTML and plain text do not.
+// MapServer (e.g. geodienste.ch) offers no JSON, only GML.
+// TODO GPS-1586: remove this fixed order once the server gives the format order.
+function pickFormat(
+  formats: string[],
+  canReadGml: boolean,
+): string | undefined {
+  const json = formats.find(
+    (format) => format === JSON_FORMAT || format.startsWith(`${JSON_FORMAT};`),
+  );
+  if (json) {
+    return json;
+  }
+  if (canReadGml && formats.includes(GML_FORMAT)) {
+    return GML_FORMAT;
+  }
+  // We have wms layers with nothing more than html popups
+  return formats.find(
+    (format) => format === HTML_FORMAT || format === PLAIN_TEXT_FORMAT,
+  );
+}
+
+async function readFeatureCollection(
+  response: Response,
+  format: string,
+  readGml?: GmlReader,
+): Promise<WmsGetFeatureInfoResponse> {
+  if (format === GML_FORMAT && readGml) {
+    return readGml(await response.text());
+  }
+  return response.json();
 }
 
 //version pattern
@@ -262,8 +291,8 @@ export function getPopupFromIdentifyFeature(
         featureId: String(feature.id),
         geometry: feature.geometry,
         label:
-          feature.properties?.label ??
-          feature.properties?.name ??
+          feature.properties?.label ||
+          feature.properties?.name ||
           String(feature.id),
         content: await getPopupContent(
           urlTemplate!
@@ -327,10 +356,9 @@ export async function createIdentifyResponse(
 async function getFeaturesFromWmsServer(
   layerRequest: WMSLayerRequest,
   epsgNumber: number,
-  limit: number,
   lang: string,
   extent: FlatExtent,
-  abortSignal: AbortSignal,
+  { limit, abortSignal, readGml }: SelectFeaturesOptions & { limit: number },
 ) {
   const wmsRequest = layerRequest as WMSLayerRequest;
   if (!wmsRequest.wmsGetFeatureInfo || !wmsRequest.availableCrs) {
@@ -345,10 +373,10 @@ async function getFeaturesFromWmsServer(
     );
     return [];
   }
-  const format = pickFormat(wmsRequest.wmsGetFeatureInfo.formats);
+  const format = pickFormat(wmsRequest.wmsGetFeatureInfo.formats, !!readGml);
   if (!format) {
     log.debug(
-      `[GetFeaturesForOneLayer] Unsupported format. No format in [${wmsRequest.wmsGetFeatureInfo.formats.join(",")}] supported. We are expecting application/json`,
+      `[GetFeaturesForOneLayer] Unsupported format. No format in [${wmsRequest.wmsGetFeatureInfo.formats.join(",")}] supported. We are expecting JSON, GML, HTML or plain text`,
     );
     return [];
   }
@@ -376,8 +404,12 @@ async function getFeaturesFromWmsServer(
       `[GetFeatureInfo Request]: getting a ${featureInfoResult.status} code when running identify for ${describeLayerOrigin(wmsRequest.origin)}`,
     );
   }
-  if (format.startsWith("application/json")) {
-    const body = (await featureInfoResult.json()) as WmsGetFeatureInfoResponse;
+  if (format.startsWith(JSON_FORMAT) || format === GML_FORMAT) {
+    const body = await readFeatureCollection(
+      featureInfoResult,
+      format,
+      readGml,
+    );
     // Only the GeoJSON FeatureCollection shape is supported. An unrecognized
     // shape is a warn + drop, an empty FeatureCollection is a normal silent [].
     if (!Array.isArray(body.features)) {
@@ -388,15 +420,16 @@ async function getFeaturesFromWmsServer(
     }
     const wmsFeatures: FeatureData[] = body.features.map((feature) => {
       const properties = feature.properties ?? {};
+      const ownId =
+        feature.id ??
+        properties.id ??
+        properties.identifier ??
+        properties.name ??
+        properties.label;
       return {
-        featureId: String(
-          feature.id ??
-            properties.id ??
-            properties.identifier ??
-            properties.name ??
-            properties.label ??
-            crypto.randomUUID(),
-        ),
+        featureId: String(ownId ?? crypto.randomUUID()),
+        // Without an id of its own, the panel names the feature by its number
+        label: ownId ? String(ownId) : undefined,
         geometry: feature.geometry ?? null,
         content: {
           kind: "json" as const,
