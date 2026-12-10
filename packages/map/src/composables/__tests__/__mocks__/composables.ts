@@ -40,7 +40,6 @@ export const mockPositionStore = {
       ],
       center: [2660000, 1190000] as [number, number],
     },
-    proj4Definition: "+proj=somerc ...",
   } as unknown as Crs,
   tileMatrixSet: {
     usesMercatorPyramid: true,

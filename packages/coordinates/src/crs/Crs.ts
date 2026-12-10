@@ -15,10 +15,6 @@ export interface CrsProps {
    */
   technicalName?: string;
   /**
-   * proj4 definition of this CRS, used to transform coordinates from and to other CRS.
-   */
-  proj4Definition: string;
-  /**
    * Bounds of this CRS, expressed in its own coordinates. It is possible to specify a custom center
    * to these bounds, so that the application starts at this custom center instead of the natural
    * center (when no coordinates are specified at startup).
@@ -45,10 +41,6 @@ export default abstract class Crs {
    */
   public readonly technicalName?: string;
   /**
-   * proj4 definition of this CRS, used to transform coordinates from and to other CRS.
-   */
-  public readonly proj4Definition: string;
-  /**
    * Bounds of this CRS, expressed in its own coordinates. It is possible to specify a custom center
    * to these bounds, so that the application starts at this custom center instead of the natural
    * center (when no coordinates are specified at startup).
@@ -56,11 +48,10 @@ export default abstract class Crs {
   public readonly bounds?: CrsBounds;
 
   constructor(args: CrsProps) {
-    const { epsgNumber, label, proj4Definition, bounds, technicalName } = args;
+    const { epsgNumber, label, bounds, technicalName } = args;
     this.epsgNumber = epsgNumber;
     this.epsg = `EPSG:${epsgNumber}`;
     this.label = label;
-    this.proj4Definition = proj4Definition;
     this.bounds = bounds;
     this.technicalName = technicalName;
   }

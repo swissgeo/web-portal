@@ -1,7 +1,7 @@
 import { round } from "@swissgeo/numbers";
 
-import Crs from "@/crs/Crs";
 import CrsBounds from "@/crs/CrsBounds";
+import CustomCrs from "@/crs/CustomCrs";
 import { ECH_0056_BOUNDS } from "@/crs/LV95Crs";
 
 /**
@@ -15,7 +15,7 @@ const ECH_0056_BOUNDS_LV03 = new CrsBounds({
   upperY: ECH_0056_BOUNDS.upperY - 1000000,
 });
 
-export default class LV03Crs extends Crs {
+export default class LV03Crs extends CustomCrs {
   declare public readonly bounds: CrsBounds;
 
   constructor() {

@@ -2,29 +2,16 @@ import type proj4 from "proj4";
 
 import { describe, expect, it, vi } from "vitest";
 
-import { LV03, LV95, WEBMERCATOR } from "@/crs";
-import Crs from "@/crs/Crs";
+import { LV03, LV95 } from "@/crs";
+import CustomCrs from "@/crs/CustomCrs";
 import { registerProj4 } from "@/registerProj4";
 
-class TestCrs extends Crs {
+class TestCrs extends CustomCrs {
   constructor() {
     super({
       proj4Definition: "+proj=test",
       label: "test",
       epsgNumber: 9999,
-    });
-  }
-  roundCoordinateValue(): number {
-    return 0;
-  }
-}
-
-class NoMatrixCrs extends Crs {
-  constructor() {
-    super({
-      proj4Definition: "",
-      label: "no-matrix",
-      epsgNumber: 9998,
     });
   }
   roundCoordinateValue(): number {
@@ -39,13 +26,10 @@ function createMockProj4() {
 }
 
 describe("registerProj4", () => {
-  it("registers default CRS (WEBMERCATOR, LV95, LV03)", () => {
+  it("registers default CRS (LV95, LV03)", () => {
     const mockProj4 = createMockProj4();
     registerProj4(mockProj4);
-    expect(mockProj4.defs).toHaveBeenCalledWith(
-      WEBMERCATOR.epsg,
-      WEBMERCATOR.proj4Definition,
-    );
+    expect(mockProj4.defs).toHaveBeenCalledTimes(2);
     expect(mockProj4.defs).toHaveBeenCalledWith(
       LV95.epsg,
       LV95.proj4Definition,
@@ -56,30 +40,15 @@ describe("registerProj4", () => {
     );
   });
 
-  it("registers only CRS with a proj4 definition", () => {
+  it("registers the given CRS", () => {
     const mockProj4 = createMockProj4();
     const test = new TestCrs();
-    const noMatrix = new NoMatrixCrs();
-    registerProj4(mockProj4, [test, noMatrix]);
-    expect(mockProj4.defs).toHaveBeenCalledTimes(1);
+    registerProj4(mockProj4, [LV95, test]);
+    expect(mockProj4.defs).toHaveBeenCalledTimes(2);
     expect(mockProj4.defs).toHaveBeenCalledWith(
       test.epsg,
       test.proj4Definition,
     );
-  });
-
-  it("registers custom CRS alongside defaults", () => {
-    const mockProj4 = createMockProj4();
-    const test = new TestCrs();
-    registerProj4(mockProj4, [WEBMERCATOR, test]);
-    expect(mockProj4.defs).toHaveBeenCalledTimes(2);
-  });
-
-  it("skips CRS without a proj4 definition", () => {
-    const mockProj4 = createMockProj4();
-    const noMatrix = new NoMatrixCrs();
-    registerProj4(mockProj4, [noMatrix]);
-    expect(mockProj4.defs).not.toHaveBeenCalled();
   });
 
   it("rethrows errors thrown by proj4.defs()", () => {

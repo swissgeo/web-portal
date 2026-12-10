@@ -1,21 +1,20 @@
 import { round } from "@swissgeo/numbers";
 import proj4 from "proj4";
 
-import Crs from "@/crs/Crs";
+import BuiltinCrs from "@/crs/BuiltinCrs";
 import CrsBounds from "@/crs/CrsBounds";
 import { ECH_0056_BOUNDS, LV95_PROJ4_DEFINITION } from "@/crs/LV95Crs";
 
-export default class WGS84Crs extends Crs {
+/**
+ * WGS 84
+ *
+ * @see https://epsg.org/crs_4326/WGS-84.html
+ */
+export default class WGS84Crs extends BuiltinCrs {
   constructor() {
     super({
       epsgNumber: 4326,
       label: "WGS 84 (lat/lon)",
-      /**
-       * longlat: geographic coordinates on the WGS84 datum, as defined by EPSG:4326
-       *
-       * @see https://epsg.org/crs_4326/WGS-84.html
-       */
-      proj4Definition: "+proj=longlat +datum=WGS84 +no_defs +type=proj",
       bounds: new CrsBounds({
         lowerX: -180.0,
         upperX: 180.0,

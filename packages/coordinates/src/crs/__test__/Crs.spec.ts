@@ -7,7 +7,6 @@ import CrsBounds from "@/crs/CrsBounds";
 class BoundlessCrs extends Crs {
   constructor() {
     super({
-      proj4Definition: "test",
       label: "test",
       epsgNumber: 1234,
     });

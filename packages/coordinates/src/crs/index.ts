@@ -1,5 +1,7 @@
+import BuiltinCrs from "@/crs/BuiltinCrs";
 import Crs from "@/crs/Crs";
 import CrsBounds from "@/crs/CrsBounds";
+import CustomCrs from "@/crs/CustomCrs";
 import LV03Crs from "@/crs/LV03Crs";
 import LV95Crs from "@/crs/LV95Crs";
 import WebMercatorCrs from "@/crs/WebMercatorCrs";
@@ -34,5 +36,5 @@ const crs: CrsCollection = {
   WEBMERCATOR,
   allCrs,
 };
-export { crs, Crs, CrsBounds };
+export { crs, BuiltinCrs, Crs, CrsBounds, CustomCrs };
 export default crs;
