@@ -8,7 +8,7 @@ const { t } = useI18n();
 const draggableContainer = useTemplateRef("container");
 const dragHandle = useTemplateRef<HTMLDivElement>("dragHandle");
 
-const { style } = useDraggable(draggableContainer, {
+const { style, y } = useDraggable(draggableContainer, {
   // Start right of the map sidebar
   initialValue: { x: 400, y: 200 },
   handle: dragHandle,
@@ -18,6 +18,12 @@ const { style } = useDraggable(draggableContainer, {
     }
   },
 });
+// The panel grows down to a gap above the footer, then its content scrolls.
+// The minimum keeps the header visible when the panel is dragged low.
+const maxHeight = computed(
+  () =>
+    `max(12rem, calc(100dvh - ${y.value}px - var(--ui-footer-height) - 1rem))`,
+);
 const emit = defineEmits<{
   close: [];
 }>();
@@ -33,6 +39,7 @@ const emit = defineEmits<{
       color="neutral"
       variant="outline"
       class="w-110"
+      :style="{ maxHeight }"
       :close="{
         color: 'neutral',
         variant: 'ghost',
@@ -41,11 +48,12 @@ const emit = defineEmits<{
       }"
       :ui="{
         root: 'px-4 pt-4 pb-8',
-        wrapper: 'gap-4',
+        wrapper: 'min-h-0 gap-4 self-stretch',
         // The theme gives the close button no padding, which makes it hard to hit
         close: 'p-1.5',
         title: 'text-base font-semibold text-highlighted',
-        description: 'mt-0 max-h-[40vh] overflow-y-auto opacity-100',
+        description:
+          'mt-0 min-h-0 overflow-x-hidden overflow-y-auto wrap-anywhere opacity-100',
       }"
       @update:open="emit('close')"
     >

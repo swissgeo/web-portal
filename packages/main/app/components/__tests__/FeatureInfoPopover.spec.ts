@@ -3,7 +3,7 @@ import type * as vueuse from "@vueuse/core";
 import { mockNuxtImport } from "@nuxt/test-utils/runtime";
 import { mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { defineComponent, h, ref } from "vue";
+import { defineComponent, h, nextTick, ref } from "vue";
 
 import FeatureInfoPopover from "../featuresinfo/FeatureInfoPopover.vue";
 
@@ -52,8 +52,11 @@ const UAlertStub = defineComponent({
   },
 });
 
-function mountPopover() {
-  useDraggableSpy.mockReturnValue({ style: ref<Record<string, string>>({}) });
+function mountPopover(y = ref(200)) {
+  useDraggableSpy.mockReturnValue({
+    style: ref<Record<string, string>>({}),
+    y,
+  });
   return mount(FeatureInfoPopover, {
     global: {
       stubs: {
@@ -93,6 +96,21 @@ describe("FeatureInfoPopover.vue", () => {
     await closeButton.trigger("click");
 
     expect(wrapper.emitted("close")).toHaveLength(1);
+  });
+
+  it("grows down to a gap above the footer, also after a drag", async () => {
+    const y = ref(200);
+    const wrapper = mountPopover(y);
+    const alert = wrapper.findComponent({ name: "UAlert" });
+
+    expect(alert.attributes("style")).toContain(
+      "max(12rem, calc(100dvh - 200px - var(--ui-footer-height) - 1rem))",
+    );
+    y.value = 350;
+    await nextTick();
+    expect(alert.attributes("style")).toContain(
+      "max(12rem, calc(100dvh - 350px - var(--ui-footer-height) - 1rem))",
+    );
   });
 
   describe("drag wiring", () => {
