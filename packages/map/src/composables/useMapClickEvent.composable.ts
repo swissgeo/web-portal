@@ -1,5 +1,5 @@
 import type { FlatExtent } from "@swissgeo/shared";
-import type { Feature as OlFeature, Map as OlMap } from "ol";
+import type { MapBrowserEvent, Feature as OlFeature, Map as OlMap } from "ol";
 import type { Circle as OlCircle, Geometry } from "ol/geom";
 import type VectorSource from "ol/source/Vector";
 import type { Ref } from "vue";
@@ -149,6 +149,22 @@ export function useMapClickEvent(onClick: (evt: MapClickEvent) => void): void {
     });
   };
 
+  // The pointer shows that a click selects the feature under the mouse.
+  // Only vector features exist in the browser, WMS layers know their features
+  // only after the click. A selected feature counts too: a click selects it again.
+  const showPointerOverFeature = (olEvent: MapBrowserEvent) => {
+    const map = olMap?.value;
+    if (!map || olEvent.dragging) {
+      return;
+    }
+    const isOverFeature = map.hasFeatureAtPixel(olEvent.pixel, {
+      layerFilter: (layer) => isFeatureQueryableSource(layer.getSource()),
+      // Same reach as the click box of the feature info
+      hitTolerance: FEATURE_INFO_CLICK_BOX_SIZE_PX / 2,
+    });
+    map.getViewport().style.cursor = isOverFeature ? "pointer" : "";
+  };
+
   watch(
     () => olMap?.value,
     (map) => {
@@ -158,7 +174,12 @@ export function useMapClickEvent(onClick: (evt: MapClickEvent) => void): void {
         return;
       }
       map.on("singleclick", handler);
-      cleanup = () => map.un("singleclick", handler);
+      map.on("pointermove", showPointerOverFeature);
+      cleanup = () => {
+        map.un("singleclick", handler);
+        map.un("pointermove", showPointerOverFeature);
+        map.getViewport().style.cursor = "";
+      };
     },
     { immediate: true },
   );

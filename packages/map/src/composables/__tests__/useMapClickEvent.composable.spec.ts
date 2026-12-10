@@ -188,6 +188,62 @@ describe("useMapClickEvent", () => {
     });
   });
 
+  describe("pointer cursor", () => {
+    function setupCursor(isOverFeature: boolean) {
+      const viewport = document.createElement("div");
+      const hasFeatureAtPixel = vi.fn(
+        (_pixel: unknown, _options: unknown) => isOverFeature,
+      );
+      const { fakeMap } = createFakeOlMap({
+        map: {
+          getViewport: vi.fn(() => viewport),
+          hasFeatureAtPixel,
+        },
+      });
+      mount(
+        defineComponent({
+          setup() {
+            useMapClickEvent(vi.fn());
+            return {};
+          },
+          template: "<div />",
+        }),
+        { global: { provide: { olMap: ref(fakeMap as unknown as OlMap) } } },
+      );
+      const movePointer = (dragging = false) =>
+        (
+          fakeMap.on.mock.calls.find(([evt]) => evt === "pointermove")![1] as (
+            _olEvent: unknown,
+          ) => void
+        )({ pixel: CLICK_PIXEL, dragging });
+      return { hasFeatureAtPixel, viewport, movePointer };
+    }
+
+    it("shows a pointer over a feature", () => {
+      const { hasFeatureAtPixel, viewport, movePointer } = setupCursor(true);
+
+      movePointer();
+
+      expect(viewport.style.cursor).toBe("pointer");
+      // Only vector layers have features in the browser
+      const { layerFilter } = hasFeatureAtPixel.mock.calls[0]![1] as {
+        layerFilter: (_layer: unknown) => boolean;
+      };
+      expect(layerFilter(makeVectorLayer())).toBe(true);
+      expect(layerFilter({ getSource: () => ({}) })).toBe(false);
+    });
+
+    it("shows the default cursor beside a feature and while dragging", () => {
+      const { viewport, movePointer } = setupCursor(false);
+      movePointer();
+      expect(viewport.style.cursor).toBe("");
+
+      const over = setupCursor(true);
+      over.movePointer(true);
+      expect(over.viewport.style.cursor).toBe("");
+    });
+  });
+
   describe("click payload", () => {
     it("builds a 10px extent box around the click coordinate using the view resolution", () => {
       const { onClick, fireClick } = setup({ resolution: 2 });
