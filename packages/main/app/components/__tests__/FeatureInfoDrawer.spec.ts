@@ -28,6 +28,7 @@ function mountDrawer(panelSnapPoint = ref<number | string | null>(1)) {
       stubs: {
         ResponsivePanel: {
           name: "ResponsivePanel",
+          props: { hasLargeTitle: Boolean },
           emits: ["close"],
           template: "<section><slot /></section>",
         },
@@ -53,6 +54,14 @@ describe("FeatureInfoDrawer", () => {
 
     expect(sidebar.closeSidebar).toHaveBeenCalled();
     expect(panelSnapPoint.value).toBeNull();
+  });
+
+  it("shows the large title from Figma", () => {
+    const wrapper = mountDrawer();
+
+    expect(
+      wrapper.findComponent({ name: "ResponsivePanel" }).props("hasLargeTitle"),
+    ).toBe(true);
   });
 
   it("closes itself when a map panel opens", async () => {

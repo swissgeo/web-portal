@@ -35,6 +35,7 @@ panelSnapPoint.value = null;
     :expandLabel="t('featureInfo.expand')"
     :collapseLabel="t('featureInfo.collapse')"
     hasCloseButton
+    hasLargeTitle
     @close="emit('close')"
   >
     <FeatureInfo class="px-4 pb-4" />
