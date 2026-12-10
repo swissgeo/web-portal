@@ -39,8 +39,10 @@ const accordionItems: Ref<AccordionItem[]> = computed(() =>
     type="multiple"
     :ui="{
       root: 'flex flex-col gap-0.5 ps-7.5 pt-0.5',
-      item: 'rounded-md border-b-0 hover:bg-warning/10 data-[state=open]:bg-elevated data-[state=open]:hover:bg-warning/10',
-      trigger: 'py-1 ps-1 pe-2',
+      // A closed feature looks like a closed layer (FeatureInfo.vue)
+      item: 'rounded-md border-b-0 data-[state=open]:bg-elevated',
+      trigger:
+        'rounded-md py-1 ps-1 pe-2 text-accent hover:bg-accent-50 data-[state=open]:text-accent-active dark:hover:bg-accent-800',
       body: 'px-2 pb-2 text-xs',
       trailingIcon: 'hidden',
     }"

@@ -36,12 +36,14 @@ const emit = defineEmits<{
       :close="{
         color: 'neutral',
         variant: 'ghost',
-        size: 'xs',
+        size: 'md',
         square: true,
       }"
       :ui="{
         root: 'px-4 pt-4 pb-8',
         wrapper: 'gap-4',
+        // The theme gives the close button no padding, which makes it hard to hit
+        close: 'p-1.5',
         title: 'text-base font-semibold text-highlighted',
         description: 'mt-0 max-h-[40vh] overflow-y-auto opacity-100',
       }"
