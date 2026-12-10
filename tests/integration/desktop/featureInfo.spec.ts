@@ -48,7 +48,9 @@ test.describe("desktop feature info", () => {
     });
   });
 
-  test("shows a pointer over the selected object", async ({ page }) => {
+  test("shows a pointer over the selected object, and draws it stronger while its row is hovered", async ({
+    page,
+  }) => {
     // The object lies in the middle of the click box, so it is drawn where the map was clicked
     await page.route(`${IDENTIFY_BASE_URL}/identify?**`, (route) => {
       const [minX, minY, maxX, maxY] = new URL(
@@ -87,6 +89,26 @@ test.describe("desktop feature info", () => {
     await expect(viewport).toHaveCSS("cursor", "pointer");
     await page.mouse.move(object.x - 100, object.y);
     await expect(viewport).toHaveCSS("cursor", "auto");
+
+    const aroundObject = {
+      x: object.x - 15,
+      y: object.y - 15,
+      width: 30,
+      height: 30,
+    };
+    const normalLook = await page.screenshot({ clip: aroundObject });
+    await popover.getByText("Bern").hover();
+    await expect
+      .poll(async () =>
+        (await page.screenshot({ clip: aroundObject })).equals(normalLook),
+      )
+      .toBe(false);
+    await page.mouse.move(object.x - 100, object.y);
+    await expect
+      .poll(async () =>
+        (await page.screenshot({ clip: aroundObject })).equals(normalLook),
+      )
+      .toBe(true);
   });
 
   test("does not render information that contains JavaScript", async ({

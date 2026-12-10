@@ -4,13 +4,15 @@
 import type { AccordionItem } from "@nuxt/ui";
 import type { FeatureData } from "@swissgeo/feature";
 
-import { LAYER_ERROR_FEATURE_ID } from "@swissgeo/feature";
+import { LAYER_ERROR_FEATURE_ID, useFeaturesStore } from "@swissgeo/feature";
 
 import FeatureInfoContent from "@/components/featuresinfo/FeatureInfoContent.vue";
 
 const { t } = useI18n();
+const featureStore = useFeaturesStore();
 
-const { featuresData } = defineProps<{
+const { layerUuid, featuresData } = defineProps<{
+  layerUuid: string;
   featuresData: FeatureData[];
 }>();
 
@@ -29,6 +31,18 @@ const accordionItems: Ref<AccordionItem[]> = computed(() =>
     };
   }),
 );
+
+// Touch has no hover: a tap would leave the feature drawn strong
+function markHovered(event: PointerEvent, featureId: string) {
+  if (event.pointerType !== "mouse") {
+    return;
+  }
+  featureStore.setHoveredFeature({ layerUuid, featureId });
+}
+
+function clearHovered() {
+  featureStore.setHoveredFeature(undefined);
+}
 </script>
 
 <template>
@@ -47,6 +61,8 @@ const accordionItems: Ref<AccordionItem[]> = computed(() =>
       item: 'rounded-md border-b-0 data-[state=open]:bg-elevated',
       trigger:
         'rounded-md py-1 ps-1 pe-2 text-accent hover:bg-accent-50 data-[state=open]:text-accent-active dark:hover:bg-accent-800',
+      // The whole row width reacts to the mouse
+      label: 'flex-1',
       body: 'px-2 pb-2 text-xs',
       trailingIcon: 'hidden',
     }"
@@ -58,8 +74,22 @@ const accordionItems: Ref<AccordionItem[]> = computed(() =>
         class="size-4 shrink-0"
       />
     </template>
+    <template #default="{ item }">
+      <span
+        class="block"
+        @pointerenter="markHovered($event, item.featureData.featureId)"
+        @pointerleave="clearHovered"
+      >
+        {{ item.label }}
+      </span>
+    </template>
     <template #body="{ item }">
-      <FeatureInfoContent :feature-data="item.featureData"></FeatureInfoContent>
+      <div
+        @pointerenter="markHovered($event, item.featureData.featureId)"
+        @pointerleave="clearHovered"
+      >
+        <FeatureInfoContent :feature-data="item.featureData" />
+      </div>
     </template>
   </UAccordion>
 </template>

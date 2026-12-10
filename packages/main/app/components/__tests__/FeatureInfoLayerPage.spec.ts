@@ -2,9 +2,10 @@ import type { AccordionItem } from "@nuxt/ui";
 import type { FeatureData } from "@swissgeo/feature";
 
 import { mockNuxtImport } from "@nuxt/test-utils/runtime";
-import { LAYER_ERROR_FEATURE_ID } from "@swissgeo/feature";
+import { LAYER_ERROR_FEATURE_ID, useFeaturesStore } from "@swissgeo/feature";
 import { mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
+import { createPinia, setActivePinia } from "pinia";
+import { beforeEach, describe, expect, it } from "vitest";
 import { defineComponent, h } from "vue";
 
 import FeatureInfoLayerPage from "../featuresinfo/FeatureInfoLayerPage.vue";
@@ -59,6 +60,7 @@ const UAccordionStub = defineComponent({
                     item.value ?? String(index),
                   ),
                 }),
+                slots.default?.({ item, index }),
                 slots.body?.({ item, index }),
               ],
             ),
@@ -99,7 +101,7 @@ function makeFeatureData(featureId: string): FeatureData {
 
 function mountPage(featuresData: FeatureData[]) {
   return mount(FeatureInfoLayerPage, {
-    props: { featuresData },
+    props: { layerUuid: "layer-1", featuresData },
     global: {
       stubs: {
         UAccordion: UAccordionStub,
@@ -111,6 +113,39 @@ function mountPage(featuresData: FeatureData[]) {
 }
 
 describe("FeatureInfoLayerPage.vue", () => {
+  beforeEach(() => setActivePinia(createPinia()));
+
+  it("marks the feature under the mouse as hovered, in its title and in its content", async () => {
+    const featureStore = useFeaturesStore();
+    const wrapper = mountPage([makeFeatureData("a"), makeFeatureData("b")]);
+    const title = wrapper.findAll("span")[1]!;
+    const content = wrapper.findAll(".content-stub")[1]!.element.parentElement!;
+
+    await title.trigger("pointerenter", { pointerType: "mouse" });
+    expect(featureStore.hoveredFeature).toEqual({
+      layerUuid: "layer-1",
+      featureId: "b",
+    });
+    await title.trigger("pointerleave");
+    expect(featureStore.hoveredFeature).toBeUndefined();
+
+    content.dispatchEvent(
+      new PointerEvent("pointerenter", { pointerType: "mouse" }),
+    );
+    expect(featureStore.hoveredFeature?.featureId).toBe("b");
+  });
+
+  it("marks nothing on a tap", async () => {
+    const featureStore = useFeaturesStore();
+    const wrapper = mountPage([makeFeatureData("a")]);
+
+    await wrapper
+      .find("span")
+      .trigger("pointerenter", { pointerType: "touch" });
+
+    expect(featureStore.hoveredFeature).toBeUndefined();
+  });
+
   it("creates one accordion item per feature, carrying its payload", () => {
     const features = [makeFeatureData("a"), makeFeatureData("b")];
     mountPage(features);
