@@ -4,6 +4,7 @@ import {
   cleanupExternalRequestMocks,
   dismissToasts,
   HYDRATION_TIMEOUT,
+  IDENTIFY_BASE_URL,
   mockCatalogList,
   mockExternalRequests,
   mockFeatureInfo,
@@ -45,6 +46,47 @@ test.describe("desktop feature info", () => {
     await expect(popover.getByText("Feature content")).toBeVisible({
       timeout: 15_000,
     });
+  });
+
+  test("shows a pointer over the selected object", async ({ page }) => {
+    // The object lies in the middle of the click box, so it is drawn where the map was clicked
+    await page.route(`${IDENTIFY_BASE_URL}/identify?**`, (route) => {
+      const [minX, minY, maxX, maxY] = new URL(
+        route.request().url(),
+      ).searchParams
+        .get("geometry")!
+        .split(",")
+        .map(Number) as [number, number, number, number];
+      return route.fulfill({
+        status: 200,
+        json: {
+          results: [
+            {
+              id: 1,
+              geometry: {
+                type: "Point",
+                coordinates: [(minX + maxX) / 2, (minY + maxY) / 2],
+              },
+              properties: { label: "Bern" },
+            },
+          ],
+        },
+      });
+    });
+    const map = page.getByTestId("ol-map");
+    const box = (await map.boundingBox())!;
+    const object = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    await map.click();
+    const popover = page.getByTestId("feature-info-popover");
+    await expect(popover.getByText("Feature content")).toBeVisible({
+      timeout: 15_000,
+    });
+
+    const viewport = map.locator(".ol-viewport");
+    await page.mouse.move(object.x, object.y);
+    await expect(viewport).toHaveCSS("cursor", "pointer");
+    await page.mouse.move(object.x - 100, object.y);
+    await expect(viewport).toHaveCSS("cursor", "auto");
   });
 
   test("does not render information that contains JavaScript", async ({
