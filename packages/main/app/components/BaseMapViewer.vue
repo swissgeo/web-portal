@@ -236,17 +236,16 @@ function updateFeatureInfoDisabledPosition(pixel: MapClickEvent["pixel"]) {
 const isFeatureInfoInDrawer = computed(
   () => displayMode === "web" && !isDesktop.value,
 );
-const isFeatureInfoLoading = ref(false);
+// The drawer opens only for a result. A tap without objects shows only the toast.
 const isFeatureInfoDrawerOpen = computed(
   () =>
     isFeatureInfoInDrawer.value &&
     isEnabled("enableFeatureInfo") &&
-    (isFeatureInfoLoading.value || featureStore.hasSelectedFeatures),
+    featureStore.hasSelectedFeatures,
 );
 
 function closeFeatureInfo() {
   abortController?.abort();
-  isFeatureInfoLoading.value = false;
   featureStore.$reset();
 }
 
@@ -326,7 +325,6 @@ async function handleMapClickEvent(mapClickEvent: MapClickEvent) {
   if (signal.aborted) {
     return;
   }
-  isFeatureInfoLoading.value = layersSources.length > 0;
   await selectFeatures(
     mapClickEvent.extent,
     positionStore.projection.epsgNumber,
@@ -338,7 +336,6 @@ async function handleMapClickEvent(mapClickEvent: MapClickEvent) {
   if (signal.aborted) {
     return;
   }
-  isFeatureInfoLoading.value = false;
   if (isFeatureInfoInDrawer.value && layersSources.length > 0) {
     showDrawerResult(mapClickEvent);
   }
@@ -377,7 +374,6 @@ async function handleMapClickEvent(mapClickEvent: MapClickEvent) {
     </MapModule>
     <FeaturesinfoFeatureInfoDrawer
       v-if="isFeatureInfoDrawerOpen"
-      :isLoading="isFeatureInfoLoading"
       @close="closeFeatureInfo"
     />
     <FeaturesinfoFeatureInfoPopover

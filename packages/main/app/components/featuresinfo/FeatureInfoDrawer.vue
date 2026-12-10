@@ -5,8 +5,6 @@ import { panelSnapPointKey } from "~/types/injectionKeys";
 
 import FeatureInfo from "./FeatureInfo.vue";
 
-const { isLoading } = defineProps<{ isLoading: boolean }>();
-
 const emit = defineEmits<{
   close: [];
 }>();
@@ -39,16 +37,6 @@ panelSnapPoint.value = null;
     hasCloseButton
     @close="emit('close')"
   >
-    <div
-      v-if="isLoading"
-      class="flex justify-center py-6"
-      data-testid="feature-info-loading"
-    >
-      <UIcon
-        name="i-lucide-loader-circle"
-        class="size-6 animate-spin text-muted"
-      />
-    </div>
-    <FeatureInfo v-else class="px-4 pb-4" />
+    <FeatureInfo class="px-4 pb-4" />
   </ResponsivePanel>
 </template>

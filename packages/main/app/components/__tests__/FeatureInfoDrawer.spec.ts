@@ -21,12 +21,8 @@ vi.mock("@swissgeo/skeleton", () => ({
 
 mockNuxtImport("useI18n", () => () => ({ t: (key: string) => key }));
 
-function mountDrawer(
-  isLoading = false,
-  panelSnapPoint = ref<number | string | null>(1),
-) {
+function mountDrawer(panelSnapPoint = ref<number | string | null>(1)) {
   return mount(FeatureInfoDrawer, {
-    props: { isLoading },
     global: {
       provide: { [panelSnapPointKey]: panelSnapPoint },
       stubs: {
@@ -53,7 +49,7 @@ describe("FeatureInfoDrawer", () => {
 
   it("closes the map panel and opens at its own height", () => {
     const panelSnapPoint = ref<number | string | null>(1);
-    mountDrawer(false, panelSnapPoint);
+    mountDrawer(panelSnapPoint);
 
     expect(sidebar.closeSidebar).toHaveBeenCalled();
     expect(panelSnapPoint.value).toBeNull();
@@ -67,14 +63,5 @@ describe("FeatureInfoDrawer", () => {
     await nextTick();
 
     expect(wrapper.emitted("close")).toHaveLength(1);
-  });
-
-  it("shows a spinner instead of the results while a tap loads", () => {
-    const wrapper = mountDrawer(true);
-
-    expect(wrapper.find("[data-testid='feature-info-loading']").exists()).toBe(
-      true,
-    );
-    expect(wrapper.find("[data-testid='feature-info']").exists()).toBe(false);
   });
 });

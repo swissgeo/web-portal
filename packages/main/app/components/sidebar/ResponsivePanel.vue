@@ -247,7 +247,8 @@ useDrawerTouchGuard(scroller, {
       // The theme spaces the handle for a padded container, which this is not
       handle: 'my-2 touch-none',
       header: hasHeader ? 'px-4 py-3' : 'sr-only',
-      title: 'text-sm font-semibold text-highlighted',
+      // Size of the drawer title in Figma
+      title: 'text-base font-semibold text-highlighted',
       body: 'flex min-h-0 flex-1 flex-col',
       footer: 'p-0',
     }"
