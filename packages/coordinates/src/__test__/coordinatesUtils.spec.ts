@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Single3DCoordinate, SingleCoordinate } from "@/coordinatesUtils";
-import type { CoordinateSystem } from "@/proj";
+import type { TileMatrixSet } from "@/proj";
 
 import coordinatesUtils from "@/coordinatesUtils";
 import { LV95, WEBMERCATOR, WGS84 } from "@/proj";
@@ -41,7 +41,7 @@ describe("Unit test for coordinatesUtils", () => {
 
   describe("wrapXCoordinates()", () => {
     it("can wrap a single coordinate", () => {
-      function testLowerWrap(projection: CoordinateSystem): void {
+      function testLowerWrap(projection: TileMatrixSet): void {
         const bounds = projection.bounds;
         expect(bounds).to.be.an("Object");
         expect(
@@ -54,7 +54,7 @@ describe("Unit test for coordinatesUtils", () => {
       testLowerWrap(WGS84);
       testLowerWrap(WEBMERCATOR);
 
-      function testUpperWrap(projection: CoordinateSystem) {
+      function testUpperWrap(projection: TileMatrixSet) {
         const bounds = projection.bounds;
         expect(bounds).to.be.an("Object");
         expect(
@@ -77,7 +77,7 @@ describe("Unit test for coordinatesUtils", () => {
       ).to.deep.equal(justOffBoundCoordinate);
     });
     it("can wrap every coordinates of an array of coordinates", () => {
-      function testMultipleWrap(projection: CoordinateSystem) {
+      function testMultipleWrap(projection: TileMatrixSet) {
         const bounds = projection.bounds;
         expect(bounds).to.be.an("Object");
         const lowOutOfBoundCoordinate: SingleCoordinate = [
@@ -217,7 +217,7 @@ describe("Unit test for coordinatesUtils", () => {
       expect(coordinatesUtils.parseCRS("EPSG:123456789")).toBe(undefined);
     });
 
-    it("returns a CoordinateSystem if a valid CRS is given", () => {
+    it("returns a TileMatrixSet if a valid CRS is given", () => {
       expect(coordinatesUtils.parseCRS("EPSG:4326")).toEqual(WGS84);
       expect(coordinatesUtils.parseCRS("EPSG:3857")).toEqual(WEBMERCATOR);
       expect(coordinatesUtils.parseCRS("EPSG:2056")).toEqual(LV95);

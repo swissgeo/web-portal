@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import type { CoordinateSystem } from "@swissgeo/coordinates";
+import type { TileMatrixSet } from "@swissgeo/coordinates";
 
 import { LV95 } from "@swissgeo/coordinates";
 
 const props = defineProps<{
   coordinate: [number, number] | null;
-  projection?: CoordinateSystem;
+  projection?: TileMatrixSet;
 }>();
 
 const { rows, isLoading } = useContextMenuPosition(

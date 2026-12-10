@@ -1,4 +1,4 @@
-import type { CoordinateSystem } from "@swissgeo/coordinates";
+import type { TileMatrixSet } from "@swissgeo/coordinates";
 import type { Ref } from "vue";
 
 import { flushPromises } from "@vue/test-utils";
@@ -51,13 +51,14 @@ describe("useOlMapPosition", () => {
 
   // mocking a projection to be given to useOlMapPosition
   // @ts-expect-error TS2322  Projection would need more props
-  const projection: Ref<Pick<CoordinateSystem, "bounds" | "getDefaultZoom">> =
-    ref({
+  const projection: Ref<Pick<TileMatrixSet, "bounds" | "getDefaultZoom">> = ref(
+    {
       bounds: {
         center: [13, 37],
       },
       getDefaultZoom: () => 3,
-    });
+    },
+  );
 
   it("Returns defaults when openlayers isn't available", () => {
     useMapStore.mockReturnValueOnce({

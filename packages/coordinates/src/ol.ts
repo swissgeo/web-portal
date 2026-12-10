@@ -6,7 +6,7 @@ import TileGrid from "ol/tilegrid/TileGrid";
 import WMTSTileGrid from "ol/tilegrid/WMTS";
 
 import { LV95 } from "@/proj";
-import { LV95_RESOLUTIONS } from "@/proj/SwissCoordinateSystem";
+import { LV95_RESOLUTIONS } from "@/proj/SwissTileMatrixSet";
 
 function indexOfMaxResolution(layerMaxResolution: number): number {
   const resolutionSteps = LV95.getResolutionSteps();

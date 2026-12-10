@@ -1,31 +1,31 @@
-import CoordinateSystem, {
-  STANDARD_ZOOM_LEVEL_1_25000_MAP,
-  SWISS_ZOOM_LEVEL_1_25000_MAP,
-} from "@/proj/CoordinateSystem";
 import CoordinateSystemBounds from "@/proj/CoordinateSystemBounds";
-import CustomCoordinateSystem from "@/proj/CustomCoordinateSystem";
-import LV03CoordinateSystem from "@/proj/LV03CoordinateSystem";
-import LV95CoordinateSystem from "@/proj/LV95CoordinateSystem";
-import StandardCoordinateSystem from "@/proj/StandardCoordinateSystem";
-import SwissCoordinateSystem, {
+import CustomTileMatrixSet from "@/proj/CustomTileMatrixSet";
+import LV03TileMatrixSet from "@/proj/LV03TileMatrixSet";
+import LV95TileMatrixSet from "@/proj/LV95TileMatrixSet";
+import StandardTileMatrixSet from "@/proj/StandardTileMatrixSet";
+import SwissTileMatrixSet, {
   LV95_RESOLUTIONS,
   SWISSTOPO_TILEGRID_RESOLUTIONS,
   SWISSTOPO_MIN_ZOOM_LEVEL,
   SWISSTOPO_MAX_ZOOM_LEVEL,
-} from "@/proj/SwissCoordinateSystem";
-import WebMercatorCoordinateSystem from "@/proj/WebMercatorCoordinateSystem";
-import WGS84CoordinateSystem from "@/proj/WGS84CoordinateSystem";
+} from "@/proj/SwissTileMatrixSet";
+import TileMatrixSet, {
+  STANDARD_ZOOM_LEVEL_1_25000_MAP,
+  SWISS_ZOOM_LEVEL_1_25000_MAP,
+} from "@/proj/TileMatrixSet";
+import WebMercatorTileMatrixSet from "@/proj/WebMercatorTileMatrixSet";
+import WGS84TileMatrixSet from "@/proj/WGS84TileMatrixSet";
 
-export const LV95: LV95CoordinateSystem = new LV95CoordinateSystem();
-export const LV03: LV03CoordinateSystem = new LV03CoordinateSystem();
-export const WGS84: WGS84CoordinateSystem = new WGS84CoordinateSystem();
-export const WEBMERCATOR: WebMercatorCoordinateSystem =
-  new WebMercatorCoordinateSystem();
+export const LV95: LV95TileMatrixSet = new LV95TileMatrixSet();
+export const LV03: LV03TileMatrixSet = new LV03TileMatrixSet();
+export const WGS84: WGS84TileMatrixSet = new WGS84TileMatrixSet();
+export const WEBMERCATOR: WebMercatorTileMatrixSet =
+  new WebMercatorTileMatrixSet();
 
 export type * from "@/proj/types";
 
 /** Representation of many (available in this app) projection systems */
-export const allCoordinateSystems: CoordinateSystem[] = [
+export const allCoordinateSystems: TileMatrixSet[] = [
   LV95,
   LV03,
   WGS84,
@@ -34,7 +34,7 @@ export const allCoordinateSystems: CoordinateSystem[] = [
 
 export function getCoordinateSystemByEpsg(
   epsg: string,
-): CoordinateSystem | undefined {
+): TileMatrixSet | undefined {
   return allCoordinateSystems.find(
     (coordinateSystem) => coordinateSystem.epsg === epsg,
   );
@@ -59,11 +59,11 @@ const constants: SwissGeoCoordinateConstants = {
 };
 
 export interface SwissGeoCoordinateCRS {
-  LV95: LV95CoordinateSystem;
-  LV03: LV03CoordinateSystem;
-  WGS84: WGS84CoordinateSystem;
-  WEBMERCATOR: WebMercatorCoordinateSystem;
-  allCoordinateSystems: CoordinateSystem[];
+  LV95: LV95TileMatrixSet;
+  LV03: LV03TileMatrixSet;
+  WGS84: WGS84TileMatrixSet;
+  WEBMERCATOR: WebMercatorTileMatrixSet;
+  allCoordinateSystems: TileMatrixSet[];
 }
 
 const crs: SwissGeoCoordinateCRS = {
@@ -76,10 +76,10 @@ const crs: SwissGeoCoordinateCRS = {
 export {
   crs,
   constants,
-  CoordinateSystem,
+  TileMatrixSet,
   CoordinateSystemBounds,
-  CustomCoordinateSystem,
-  StandardCoordinateSystem,
-  SwissCoordinateSystem,
+  CustomTileMatrixSet,
+  StandardTileMatrixSet,
+  SwissTileMatrixSet,
 };
 export default crs;

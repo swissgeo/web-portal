@@ -1,4 +1,4 @@
-import type { CoordinateSystem } from "@swissgeo/coordinates";
+import type { TileMatrixSet } from "@swissgeo/coordinates";
 import type { NormalizedExtent } from "@swissgeo/shared";
 import type { Feature, FeatureCollection, Geometry } from "geojson";
 
@@ -55,17 +55,17 @@ export interface FeatureCollectionWithCRS extends FeatureCollection {
  */
 export function reprojectGeoJsonData(
   geoJsonData: FeatureCollectionWithCRS,
-  toProjection: CoordinateSystem,
-  fromProjection?: CoordinateSystem,
+  toProjection: TileMatrixSet,
+  fromProjection?: TileMatrixSet,
 ): FeatureCollection | undefined {
   if (!geoJsonData) {
     return undefined;
   }
-  const matchingProjection: CoordinateSystem =
+  const matchingProjection: TileMatrixSet =
     // if the GeoJSON describes a CRS (projection) we grab it so that we can reproject on the fly if needed
 
     allCoordinateSystems.find(
-      (coordinateSystem: CoordinateSystem) =>
+      (coordinateSystem: TileMatrixSet) =>
         coordinateSystem.epsg === geoJsonData.crs?.properties?.name,
     ) ??
     // if no projection is given by the GeoJSON we use the one given as param
@@ -99,10 +99,10 @@ export function reprojectGeoJsonData(
  */
 export function reprojectGeoJsonGeometry(
   geometry: Geometry,
-  toProjection: CoordinateSystem,
-  fromProjection?: CoordinateSystem,
+  toProjection: TileMatrixSet,
+  fromProjection?: TileMatrixSet,
 ): Geometry {
-  const matchingProjection: CoordinateSystem =
+  const matchingProjection: TileMatrixSet =
     // GeoJSONs don't give CRS anymore, since some later revision (see https://datatracker.ietf.org/doc/html/rfc7946#appendix-B.1)
     fromProjection ??
     // if nothing is found in the GeoJSON or the param value, we default to WGS84
@@ -128,7 +128,7 @@ export function reprojectGeoJsonGeometry(
  */
 export function transformIntoTurfEquivalent(
   geometry: Geometry,
-  fromProjection?: CoordinateSystem,
+  fromProjection?: TileMatrixSet,
 ): Feature | undefined {
   const geometryWGS84 = reprojectGeoJsonGeometry(
     geometry.type === "GeometryCollection" ? geometry.geometries[0] : geometry,

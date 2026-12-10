@@ -1,4 +1,4 @@
-import type { CoordinateSystem } from "@swissgeo/coordinates";
+import type { TileMatrixSet } from "@swissgeo/coordinates";
 
 import { vi } from "vitest";
 import { computed, shallowRef } from "vue";
@@ -46,7 +46,7 @@ export const mockPositionStore = {
     getResolutionSteps: () => [] as number[],
     getTileOrigin: () => [2420000, 1350000] as [number, number],
     proj4transformationMatrix: "+proj=somerc ...",
-  } as unknown as CoordinateSystem,
+  } as unknown as TileMatrixSet,
   center: [2660000, 1190000] as [number, number],
   zoom: 10,
   rotation: 0,

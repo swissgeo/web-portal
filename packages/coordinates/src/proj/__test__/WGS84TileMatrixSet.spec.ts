@@ -4,9 +4,9 @@ import { WGS84 } from "@/proj";
 import {
   PIXEL_LENGTH_IN_M_AT_ZOOM_ZERO_WITH_256PX_TILES,
   STANDARD_ZOOM_LEVEL_1_25000_MAP,
-} from "@/proj/CoordinateSystem";
+} from "@/proj/TileMatrixSet";
 
-describe("WGS84CoordinateSystem", () => {
+describe("WGS84TileMatrixSet", () => {
   describe("constructor", () => {
     it("has correct EPSG", () => {
       expect(WGS84.epsg).to.eq("EPSG:4326");

@@ -2,7 +2,7 @@
 // text, lives in @swissgeo/coordinates as coordinateFromString.
 
 import type {
-  CoordinateSystem,
+  TileMatrixSet,
   SingleCoordinate,
   UTM,
 } from "@swissgeo/coordinates";
@@ -32,7 +32,7 @@ export interface CoordinateFormat {
   /** Text shown to the user for this format */
   label: string;
   /** Projection coordinates must be in so that it can be formated */
-  requiredInputProjection: CoordinateSystem;
+  requiredInputProjection: TileMatrixSet;
   decimalPoints: number;
   /** Function that formats coordinates into a human-readable string */
   formatCallback: CoordinateFormatCallback;
@@ -134,7 +134,7 @@ export function getFormatById(id: string): CoordinateFormat | undefined {
 export default function coordinateFormat(
   format: CoordinateFormat,
   coordinates: SingleCoordinate,
-  projection: CoordinateSystem,
+  projection: TileMatrixSet,
   withExtra: boolean = false,
 ): string {
   let reprojectedCoordinates = [...coordinates];

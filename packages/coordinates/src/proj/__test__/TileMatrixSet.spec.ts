@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import { LV95, WEBMERCATOR, WGS84 } from "@/proj";
 import CoordinateSystemBounds from "@/proj/CoordinateSystemBounds";
-import StandardCoordinateSystem from "@/proj/StandardCoordinateSystem";
+import StandardTileMatrixSet from "@/proj/StandardTileMatrixSet";
 
-class BoundlessCoordinateSystem extends StandardCoordinateSystem {
+class BoundlessCoordinateSystem extends StandardTileMatrixSet {
   constructor() {
     super({
       usesMercatorPyramid: false,
@@ -26,7 +26,7 @@ class BoundlessCoordinateSystem extends StandardCoordinateSystem {
   }
 }
 
-describe("CoordinateSystem", () => {
+describe("TileMatrixSet", () => {
   const coordinateSystemWithouBounds = new BoundlessCoordinateSystem();
   describe("getBoundsAs", () => {
     it("returns undefined if the bounds are not defined", () => {

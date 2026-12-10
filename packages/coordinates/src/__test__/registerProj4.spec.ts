@@ -3,10 +3,10 @@ import type proj4 from "proj4";
 import { describe, expect, it, vi } from "vitest";
 
 import { LV03, LV95, WEBMERCATOR } from "@/proj";
-import StandardCoordinateSystem from "@/proj/StandardCoordinateSystem";
+import StandardTileMatrixSet from "@/proj/StandardTileMatrixSet";
 import { registerProj4 } from "@/registerProj4";
 
-class TestCoordinateSystem extends StandardCoordinateSystem {
+class TestCoordinateSystem extends StandardTileMatrixSet {
   constructor() {
     super({
       usesMercatorPyramid: false,
@@ -26,7 +26,7 @@ class TestCoordinateSystem extends StandardCoordinateSystem {
   }
 }
 
-class NoMatrixCoordinateSystem extends StandardCoordinateSystem {
+class NoMatrixCoordinateSystem extends StandardTileMatrixSet {
   constructor() {
     super({
       usesMercatorPyramid: false,

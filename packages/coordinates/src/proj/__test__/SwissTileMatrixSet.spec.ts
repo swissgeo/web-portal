@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
 
 import { LV03, LV95 } from "@/proj";
-import { SWISS_ZOOM_LEVEL_1_25000_MAP } from "@/proj/CoordinateSystem";
 import {
   LV95_RESOLUTIONS,
   SWISSTOPO_TILEGRID_ZOOM_TO_STANDARD_ZOOM_MATRIX,
   SWISSTOPO_MAX_ZOOM_LEVEL,
   SWISSTOPO_MIN_ZOOM_LEVEL,
-} from "@/proj/SwissCoordinateSystem";
+} from "@/proj/SwissTileMatrixSet";
+import { SWISS_ZOOM_LEVEL_1_25000_MAP } from "@/proj/TileMatrixSet";
 
-describe("Unit test functions from SwissCoordinateSystem", () => {
+describe("Unit test functions from SwissTileMatrixSet", () => {
   describe("transformCustomZoomLevelToStandard", () => {
     it("transforms rounded value correctly", () => {
       // most zoom levels on mf-geoadmin3 were forced as integer, so we have to make sure we translate them correctly

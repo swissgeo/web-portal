@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import { WEBMERCATOR } from "@/proj";
-import { STANDARD_ZOOM_LEVEL_1_25000_MAP } from "@/proj/CoordinateSystem";
+import { STANDARD_ZOOM_LEVEL_1_25000_MAP } from "@/proj/TileMatrixSet";
 
-describe("WebMercatorCoordinateSystem", () => {
+describe("WebMercatorTileMatrixSet", () => {
   describe("constructor", () => {
     it("has correct EPSG", () => {
       expect(WEBMERCATOR.epsg).to.eq("EPSG:3857");

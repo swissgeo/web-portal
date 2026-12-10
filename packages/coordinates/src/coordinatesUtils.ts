@@ -1,7 +1,7 @@
 import { formatThousand, isNumber, round } from "@swissgeo/numbers";
 import proj4 from "proj4";
 
-import type CoordinateSystem from "@/proj/CoordinateSystem";
+import type TileMatrixSet from "@/proj/TileMatrixSet";
 
 import { allCoordinateSystems, WGS84 } from "@/proj";
 
@@ -72,7 +72,7 @@ function toRoundedString(
  */
 function wrapXCoordinates<T extends SingleCoordinate | SingleCoordinate[]>(
   coordinates: T,
-  projection: CoordinateSystem,
+  projection: TileMatrixSet,
 ): T {
   if (
     projection.usesMercatorPyramid &&
@@ -145,8 +145,8 @@ function removeZValues(
 }
 
 function reprojectAndRound<T extends SingleCoordinate | SingleCoordinate[]>(
-  from: CoordinateSystem,
-  into: CoordinateSystem,
+  from: TileMatrixSet,
+  into: TileMatrixSet,
   coordinates: T,
 ): T {
   if (!from || !into) {
@@ -168,7 +168,7 @@ function reprojectAndRound<T extends SingleCoordinate | SingleCoordinate[]>(
   ) as T;
 }
 
-function parseCRS(crs?: string): CoordinateSystem | undefined {
+function parseCRS(crs?: string): TileMatrixSet | undefined {
   const epsgNumber = crs?.split(":").pop();
   if (!epsgNumber) {
     return;

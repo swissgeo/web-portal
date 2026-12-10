@@ -2,7 +2,7 @@ import type proj4 from "proj4";
 
 import log from "@swissgeo/log";
 
-import type CoordinateSystem from "@/proj/CoordinateSystem";
+import type TileMatrixSet from "@/proj/TileMatrixSet";
 
 import { LV03, LV95, WEBMERCATOR } from "@/proj";
 
@@ -19,7 +19,7 @@ import { LV03, LV95, WEBMERCATOR } from "@/proj";
  */
 const registerProj4 = (
   proj4Instance: typeof proj4,
-  projections: CoordinateSystem[] = [WEBMERCATOR, LV95, LV03],
+  projections: TileMatrixSet[] = [WEBMERCATOR, LV95, LV03],
 ): void => {
   // adding projection defining a transformation matrix to proj4 (each coordinate system documents
   // the sources of its matrix)

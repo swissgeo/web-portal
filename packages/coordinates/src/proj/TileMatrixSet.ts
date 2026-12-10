@@ -30,7 +30,7 @@ export const SWISS_ZOOM_LEVEL_1_25000_MAP: number = 8;
 export const PIXEL_LENGTH_IN_M_AT_ZOOM_ZERO_WITH_256PX_TILES: number =
   (2 * Math.PI * earthRadius) / 256;
 
-export interface CoordinateSystemProps {
+export interface TileMatrixSetProps {
   /**
    * EPSG:xxxx representation of this coordinate system, but only the numerical part (without the
    * "EPSG:")
@@ -82,7 +82,7 @@ export interface CoordinateSystemProps {
  *
  * @abstract
  */
-export default abstract class CoordinateSystem {
+export default abstract class TileMatrixSet {
   /**
    * EPSG:xxxx representation of this coordinate system, but only the numerical part (without the
    * "EPSG:")
@@ -125,7 +125,7 @@ export default abstract class CoordinateSystem {
    */
   public readonly usesMercatorPyramid: boolean;
 
-  constructor(args: CoordinateSystemProps) {
+  constructor(args: TileMatrixSetProps) {
     const {
       epsgNumber,
       label,
@@ -154,13 +154,13 @@ export default abstract class CoordinateSystem {
    *
    * If the coordinate system is invalid, or if bounds are not defined, it will return null
    *
-   * @param {CoordinateSystem} coordinateSystem The target coordinate system we want bounds
+   * @param {TileMatrixSet} coordinateSystem The target coordinate system we want bounds
    *   expressed in
    * @returns {CoordinateSystemBounds | undefined} Bounds, expressed in the coordinate system, or
    *   undefined if bounds are undefined or the coordinate system is invalid
    */
   getBoundsAs(
-    coordinateSystem: CoordinateSystem,
+    coordinateSystem: TileMatrixSet,
   ): CoordinateSystemBounds | undefined {
     if (this.bounds) {
       if (coordinateSystem.epsg === this.epsg) {

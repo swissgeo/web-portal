@@ -8,7 +8,7 @@ import {
   getLV95ViewConfig,
 } from "@/ol";
 import { LV95 } from "@/proj";
-import { LV95_RESOLUTIONS } from "@/proj/SwissCoordinateSystem";
+import { LV95_RESOLUTIONS } from "@/proj/SwissTileMatrixSet";
 
 describe("ol", () => {
   describe("getLV95WMSTileGrid", () => {

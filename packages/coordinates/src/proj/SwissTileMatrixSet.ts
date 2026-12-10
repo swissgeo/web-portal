@@ -2,11 +2,11 @@ import { closest, round } from "@swissgeo/numbers";
 
 import type { ResolutionStep } from "@/proj/types";
 
+import CustomTileMatrixSet from "@/proj/CustomTileMatrixSet";
 import {
   STANDARD_ZOOM_LEVEL_1_25000_MAP,
   SWISS_ZOOM_LEVEL_1_25000_MAP,
-} from "@/proj/CoordinateSystem";
-import CustomCoordinateSystem from "@/proj/CustomCoordinateSystem";
+} from "@/proj/TileMatrixSet";
 
 /**
  * Resolutions for each LV95 zoom level, from 0 to 13
@@ -23,7 +23,7 @@ export const LV95_RESOLUTIONS: number[] = [
  * {@link https://docs.geo.admin.ch/visualize-data/wmts.html}) expressed in meters/pixel
  *
  * Be mindful that zoom levels described on our doc are expressed for LV95 and need conversion to
- * World Wide zoom level (see {@link SwissCoordinateSystem})
+ * World Wide zoom level (see {@link SwissTileMatrixSet})
  *
  * It is essentially, at low resolution, the same as {@link LV95_RESOLUTIONS}, but with added steps
  * at higher zoom level (further from the ground)
@@ -110,7 +110,7 @@ export const SWISSTOPO_MAX_ZOOM_LEVEL: number =
 
 /**
  * This specialization will be used to represent LV95 and LV03, that use a custom zoom/resolution
- * pyramid to match all our printable products (in contrast to {@link StandardCoordinateSystem} which
+ * pyramid to match all our printable products (in contrast to {@link StandardTileMatrixSet} which
  * bases its zoom/resolution on the radius of the Earth at the equator and latitude positioning of
  * the map).
  *
@@ -118,7 +118,7 @@ export const SWISSTOPO_MAX_ZOOM_LEVEL: number =
  * @see https://docs.geo.admin.ch/visualize-data/wmts.html
  * @see https://wiki.openstreetmap.org/wiki/Zoom_levels
  */
-export default class SwissCoordinateSystem extends CustomCoordinateSystem {
+export default class SwissTileMatrixSet extends CustomTileMatrixSet {
   getResolutionSteps(): ResolutionStep[] {
     return SWISSTOPO_TILEGRID_RESOLUTIONS.map((resolution) => {
       const zoom: number | undefined =

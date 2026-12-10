@@ -1,10 +1,10 @@
 import type { SingleCoordinate } from "@/coordinatesUtils";
-import type { CoordinateSystemProps } from "@/proj/CoordinateSystem";
 import type CoordinateSystemBounds from "@/proj/CoordinateSystemBounds";
+import type { TileMatrixSetProps } from "@/proj/TileMatrixSet";
 
-import CoordinateSystem from "@/proj/CoordinateSystem";
+import TileMatrixSet from "@/proj/TileMatrixSet";
 
-export interface CustomCoordinateSystemProps extends CoordinateSystemProps {
+export interface CustomTileMatrixSetProps extends TileMatrixSetProps {
   /** With a custom coordinate system, bounds are mandatory. */
   bounds: CoordinateSystemBounds;
 }
@@ -16,15 +16,15 @@ export interface CustomCoordinateSystemProps extends CoordinateSystemProps {
  * This can be used to describe national coordinate systems that are built to represent a subset of
  * the World, with a custom zoom pyramid to match their map resolutions.
  *
- * You can see examples by following {@link SwissCoordinateSystem} and its children.
+ * You can see examples by following {@link SwissTileMatrixSet} and its children.
  *
  * @abstract
  * @see https://wiki.openstreetmap.org/wiki/Zoom_levels
  */
-export default abstract class CustomCoordinateSystem extends CoordinateSystem {
+export default abstract class CustomTileMatrixSet extends TileMatrixSet {
   declare public readonly bounds: CoordinateSystemBounds;
 
-  protected constructor(args: CustomCoordinateSystemProps) {
+  protected constructor(args: CustomTileMatrixSetProps) {
     super(args);
   }
 

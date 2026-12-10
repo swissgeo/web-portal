@@ -377,14 +377,14 @@ describe("position store", () => {
     });
   });
 
-  describe("non-SwissCoordinateSystem projections", () => {
-    it("should increase zoom level by 1 for non-SwissCoordinateSystem projections", () => {
+  describe("non-SwissTileMatrixSet projections", () => {
+    it("should increase zoom level by 1 for non-SwissTileMatrixSet projections", () => {
       store.$patch({ projectionEpsg: WGS84.epsg, zoom: 8 });
       store.increaseZoom(mockDispatcher);
       expect(animateMock).toHaveBeenCalledWith({ zoom: 9, duration: 200 });
     });
 
-    it("should decrease zoom level by 1 for non-SwissCoordinateSystem projections", () => {
+    it("should decrease zoom level by 1 for non-SwissTileMatrixSet projections", () => {
       store.$patch({ projectionEpsg: WGS84.epsg, zoom: 5 });
       store.decreaseZoom(mockDispatcher);
       expect(animateMock).toHaveBeenCalledWith({ zoom: 4, duration: 200 });

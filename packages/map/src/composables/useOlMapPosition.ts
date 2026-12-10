@@ -1,4 +1,4 @@
-import type { CoordinateSystem, SingleCoordinate } from "@swissgeo/coordinates";
+import type { TileMatrixSet, SingleCoordinate } from "@swissgeo/coordinates";
 import type { View } from "ol";
 import type { EventsKey } from "ol/events";
 import type { default as olMap } from "ol/Map";
@@ -17,7 +17,7 @@ import { useMapStore } from "@/stores/map";
  */
 export function useOlMapPosition(
   autoRotation: Ref<boolean>,
-  projection: Ref<Pick<CoordinateSystem, "bounds" | "getDefaultZoom">>,
+  projection: Ref<Pick<TileMatrixSet, "bounds" | "getDefaultZoom">>,
 ) {
   const mapStore = useMapStore();
 

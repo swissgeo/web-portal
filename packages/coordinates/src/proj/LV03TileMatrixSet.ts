@@ -1,9 +1,9 @@
 import CoordinateSystemBounds from "@/proj/CoordinateSystemBounds";
-import { ECH_0056_BOUNDS } from "@/proj/LV95CoordinateSystem";
-import SwissCoordinateSystem from "@/proj/SwissCoordinateSystem";
+import { ECH_0056_BOUNDS } from "@/proj/LV95TileMatrixSet";
+import SwissTileMatrixSet from "@/proj/SwissTileMatrixSet";
 
 /**
- * Extent of the eCH-0056 standard (see LV95CoordinateSystem), shifted from LV95 to LV03 by the
+ * Extent of the eCH-0056 standard (see LV95TileMatrixSet), shifted from LV95 to LV03 by the
  * difference of their false easting / northing
  */
 const ECH_0056_BOUNDS_LV03 = new CoordinateSystemBounds({
@@ -13,7 +13,7 @@ const ECH_0056_BOUNDS_LV03 = new CoordinateSystemBounds({
   upperY: ECH_0056_BOUNDS.upperY - 1000000,
 });
 
-export default class LV03CoordinateSystem extends SwissCoordinateSystem {
+export default class LV03TileMatrixSet extends SwissTileMatrixSet {
   constructor() {
     super({
       epsgNumber: 21781,

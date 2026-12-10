@@ -1,11 +1,11 @@
-import type { CoordinateSystem, SingleCoordinate } from "@swissgeo/coordinates";
+import type { TileMatrixSet, SingleCoordinate } from "@swissgeo/coordinates";
 import type { ActionDispatcher } from "@swissgeo/shared/action-dispatcher";
 import type { EventsKey } from "ol/events";
 import type { default as olMap } from "ol/Map";
 
 import {
   LV95,
-  SwissCoordinateSystem,
+  SwissTileMatrixSet,
   WGS84,
   constants,
   getCoordinateSystemByEpsg,
@@ -28,7 +28,7 @@ import { normalizeAngle } from "@/utils/normalizeAngle";
 
 import { useOlMapPosition } from "../composables/useOlMapPosition";
 
-export const DEFAULT_PROJECTION: CoordinateSystem = LV95;
+export const DEFAULT_PROJECTION: TileMatrixSet = LV95;
 export const DEFAULT_FORMAT = LV95Format;
 
 const MIN_ZOOM = constants.SWISSTOPO_MIN_ZOOM_LEVEL;
@@ -123,10 +123,10 @@ const usePositionStore = defineStore("position", () => {
 
     // ignoring next because it seems to be a type guard rather than actual
     // code. Since this is handling a case for other projection systems and we
-    // currently only support SwissCoordinateSystem, we can safely ignore this.
+    // currently only support SwissTileMatrixSet, we can safely ignore this.
     // istanbul ignore next
     const rounded =
-      projection.value instanceof SwissCoordinateSystem
+      projection.value instanceof SwissTileMatrixSet
         ? projection.value.roundZoomLevel(zoom.value, true)
         : projection.value.roundZoomLevel(zoom.value);
 
@@ -140,10 +140,10 @@ const usePositionStore = defineStore("position", () => {
 
     // ignoring next because it seems to be a type guard rather than actual
     // code. Since this is handling a case for other projection systems and we
-    // currently only support SwissCoordinateSystem, we can safely ignore this.
+    // currently only support SwissTileMatrixSet, we can safely ignore this.
     // istanbul ignore next
     const rounded =
-      projection.value instanceof SwissCoordinateSystem
+      projection.value instanceof SwissTileMatrixSet
         ? projection.value.roundZoomLevel(zoom.value, true)
         : projection.value.roundZoomLevel(zoom.value);
 

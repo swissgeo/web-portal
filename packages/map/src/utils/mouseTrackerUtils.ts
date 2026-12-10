@@ -1,4 +1,4 @@
-import type { SingleCoordinate, CoordinateSystem } from "@swissgeo/coordinates";
+import type { SingleCoordinate, TileMatrixSet } from "@swissgeo/coordinates";
 
 import { LV03 } from "@swissgeo/coordinates";
 import { round } from "@swissgeo/numbers";
@@ -10,7 +10,7 @@ import { LV03Format, LV95Format } from "@/utils/coordinates/coordinateFormat";
 
 interface HumanReadableCoordinateParams {
   coordinates: SingleCoordinate;
-  projection: CoordinateSystem;
+  projection: TileMatrixSet;
   displayedFormat: CoordinateFormat;
 }
 

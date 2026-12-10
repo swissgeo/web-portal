@@ -3,15 +3,15 @@ import proj4 from "proj4";
 
 import type { SingleCoordinate } from "@/coordinatesUtils";
 
-import { PIXEL_LENGTH_IN_M_AT_ZOOM_ZERO_WITH_256PX_TILES } from "@/proj/CoordinateSystem";
 import CoordinateSystemBounds from "@/proj/CoordinateSystemBounds";
 import {
   ECH_0056_BOUNDS,
   LV95_PROJ4_DEFINITION,
-} from "@/proj/LV95CoordinateSystem";
-import StandardCoordinateSystem from "@/proj/StandardCoordinateSystem";
+} from "@/proj/LV95TileMatrixSet";
+import StandardTileMatrixSet from "@/proj/StandardTileMatrixSet";
+import { PIXEL_LENGTH_IN_M_AT_ZOOM_ZERO_WITH_256PX_TILES } from "@/proj/TileMatrixSet";
 
-export default class WGS84CoordinateSystem extends StandardCoordinateSystem {
+export default class WGS84TileMatrixSet extends StandardTileMatrixSet {
   constructor() {
     super({
       epsgNumber: 4326,

@@ -61,7 +61,7 @@ import { coordinatesUtils } from "@swissgeo/coordinates";
 const formatted = coordinatesUtils.toRoundedString([2600000, 1200000], 2);
 // => "2'600'000.00, 1'200'000.00"
 
-// Parse CRS string to CoordinateSystem object
+// Parse CRS string to TileMatrixSet object
 const crs = coordinatesUtils.parseCRS("EPSG:2056");
 // => LV95
 ```
