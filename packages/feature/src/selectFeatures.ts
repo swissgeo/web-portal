@@ -120,7 +120,7 @@ export async function getFeaturesForOneLayer(
   if (layerRequest.preResolvedFeatures) {
     return layerRequest.preResolvedFeatures.slice(0, limit).map((feature) => ({
       featureId: String(feature.id ?? crypto.randomUUID()),
-      label: feature.id === undefined ? undefined : String(feature.id),
+      label: feature.id ? String(feature.id) : undefined,
       geometry: feature.geometry as Exclude<Geometry, GeometryCollection>,
       content: { kind: "json", properties: feature.properties ?? {} },
     }));
@@ -182,17 +182,31 @@ function pickFormat(
   formats: string[],
   canReadGml: boolean,
 ): string | undefined {
-  return (
-    formats.find(
-      (format) =>
-        format === "application/json" || format.startsWith("application/json;"),
-    ) ??
-    (canReadGml
-      ? formats.find((format) => format === GML_FORMAT)
-      : undefined) ??
-    // We have wms layers with nothing more than html popups
-    formats.find((format) => format === "text/html" || format === "text/plain")
+  const json = formats.find(
+    (format) =>
+      format === "application/json" || format.startsWith("application/json;"),
   );
+  if (json) {
+    return json;
+  }
+  if (canReadGml && formats.includes(GML_FORMAT)) {
+    return GML_FORMAT;
+  }
+  // We have wms layers with nothing more than html popups
+  return formats.find(
+    (format) => format === "text/html" || format === "text/plain",
+  );
+}
+
+async function readFeatureCollection(
+  response: Response,
+  format: string,
+  readGml?: GmlReader,
+): Promise<WmsGetFeatureInfoResponse> {
+  if (format === GML_FORMAT && readGml) {
+    return readGml(await response.text());
+  }
+  return response.json();
 }
 
 //version pattern
@@ -396,11 +410,11 @@ async function getFeaturesFromWmsServer(
     );
   }
   if (format.startsWith("application/json") || format === GML_FORMAT) {
-    const body = (
-      format === GML_FORMAT && readGml
-        ? readGml(await featureInfoResult.text())
-        : await featureInfoResult.json()
-    ) as WmsGetFeatureInfoResponse;
+    const body = await readFeatureCollection(
+      featureInfoResult,
+      format,
+      readGml,
+    );
     // Only the GeoJSON FeatureCollection shape is supported. An unrecognized
     // shape is a warn + drop, an empty FeatureCollection is a normal silent [].
     if (!Array.isArray(body.features)) {
@@ -416,13 +430,11 @@ async function getFeaturesFromWmsServer(
         properties.id ??
         properties.identifier ??
         properties.name ??
-        properties.label ??
-        // A provider can send null, which is no id either
-        undefined;
+        properties.label;
       return {
         featureId: String(ownId ?? crypto.randomUUID()),
         // Without an id of its own, the panel names the feature by its number
-        label: ownId === undefined ? undefined : String(ownId),
+        label: ownId ? String(ownId) : undefined,
         geometry: feature.geometry ?? null,
         content: {
           kind: "json" as const,
