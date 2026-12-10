@@ -15,7 +15,7 @@ interface GeolocationStoreState {
   denied: boolean;
   /** Flag telling if the geolocation position should always be at the center of the map */
   tracking: boolean;
-  /** Device position in the current application projection [x, y] */
+  /** Device position in the current application CRS [x, y] */
   position: SingleCoordinate | undefined;
   /** Accuracy of the geolocation position, in meters */
   accuracy: number;
@@ -190,7 +190,7 @@ function handleNewGeolocationPosition(
   const { coords } = position;
   const positionProjected: SingleCoordinate = proj4(
     WGS84.epsg,
-    positionStore.projection.epsg,
+    positionStore.crs.epsg,
     [coords.longitude, coords.latitude],
   );
   const accuracy = Math.round(position.coords.accuracy);
@@ -265,11 +265,9 @@ function setCenterIfInBounds(
   const positionStore = usePositionStore();
   const toaster = useToaster();
 
-  const lv95BoundsInCurrentProjection = LV95.getBoundsAs(
-    positionStore.projection,
-  );
+  const lv95BoundsInCurrentCrs = LV95.getBoundsAs(positionStore.crs);
 
-  if (lv95BoundsInCurrentProjection?.isInBounds(center)) {
+  if (lv95BoundsInCurrentCrs?.isInBounds(center)) {
     if (!isEqual(positionStore.center as number[], center as number[])) {
       positionStore.setCenter(center, dispatcher);
 

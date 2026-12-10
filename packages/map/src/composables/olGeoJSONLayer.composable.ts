@@ -32,7 +32,7 @@ export default function useOlGeoJSONLayer(
   const geoJsonData = computed(() => layer.value.geoJsonData);
   const mapLibreStyle = computed(() => layer.value.mapLibreStyle);
 
-  const projection = computed(() => positionStore.projection);
+  const crs = computed(() => positionStore.crs);
   const olLayer = shallowRef<VectorLayer>();
 
   watch(
@@ -141,7 +141,7 @@ export default function useOlGeoJSONLayer(
 
     const reprojectedGeoJsonData = geoJsonUtils.reprojectGeoJsonData(
       geoJsonData.value,
-      projection.value,
+      crs.value,
     );
 
     olLayer.value.setSource(

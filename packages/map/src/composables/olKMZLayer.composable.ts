@@ -191,10 +191,7 @@ export default function useOlKMZLayer(
       const { kmlContent, iconFiles } = extractKMLAndIcons(unzipped);
 
       const modifiedKML = replaceIconReferences(kmlContent, iconFiles);
-      const features = parseKMLFeatures(
-        modifiedKML,
-        positionStore.projection.epsg,
-      );
+      const features = parseKMLFeatures(modifiedKML, positionStore.crs.epsg);
 
       normalizeFeatureProperties(features);
 

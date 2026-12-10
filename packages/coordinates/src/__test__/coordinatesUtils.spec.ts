@@ -72,7 +72,7 @@ describe("Unit test for coordinatesUtils", () => {
       testUpperWrap(WGS84_TILE_MATRIX_SET);
       testUpperWrap(WEBMERCATOR_TILE_MATRIX_SET);
     });
-    it("do not wrap if projection is not global (world-wide)", () => {
+    it("do not wrap if CRS is not global (world-wide)", () => {
       const justOffBoundCoordinate: SingleCoordinate = [
         LV95.bounds.lowerX - 1,
         LV95.bounds.center[1],

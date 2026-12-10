@@ -15,8 +15,7 @@ export default class WGS84Crs extends Crs {
        *
        * @see https://epsg.org/crs_4326/WGS-84.html
        */
-      proj4transformationMatrix:
-        "+proj=longlat +datum=WGS84 +no_defs +type=proj",
+      proj4Definition: "+proj=longlat +datum=WGS84 +no_defs +type=proj",
       bounds: new CrsBounds({
         lowerX: -180.0,
         upperX: 180.0,

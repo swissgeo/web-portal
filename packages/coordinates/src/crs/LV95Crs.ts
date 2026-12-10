@@ -35,7 +35,7 @@ export default class LV95Crs extends Crs {
       epsgNumber: 2056,
       label: "CH1903+ / LV95",
       technicalName: "LV95",
-      proj4transformationMatrix: LV95_PROJ4_DEFINITION,
+      proj4Definition: LV95_PROJ4_DEFINITION,
       bounds: ECH_0056_BOUNDS,
     });
   }

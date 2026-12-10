@@ -46,7 +46,7 @@ vi.mock("@swissgeo/map", async () => {
   const { LV95, LV95_TILE_MATRIX_SET } = await import("@swissgeo/coordinates");
   return {
     usePositionStore: () => ({
-      projection: LV95,
+      crs: LV95,
       tileMatrixSet: LV95_TILE_MATRIX_SET,
       // The mock centre never changes — deliberately, to keep setCenterIfInBounds
       // always calling setCenter (isEqual check will always be false).

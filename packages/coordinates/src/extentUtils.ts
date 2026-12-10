@@ -12,35 +12,35 @@ import type { Crs } from "@/crs";
 import { WGS84 } from "@/crs";
 
 /**
- * @param fromProj Current projection used to describe the extent
- * @param toProj Target projection we want the extent be expressed in
+ * @param fromCrs CRS currently used to describe the extent
+ * @param toCrs Target CRS we want the extent be expressed in
  * @param extent An extent, described as `[minx, miny, maxx, maxy].` or `[[minx, miny], [maxx,
  *   maxy]]`
  * @returns The reprojected extent
  */
 export function projExtent<T extends FlatExtent | NormalizedExtent>(
-  fromProj: Crs,
-  toProj: Crs,
+  fromCrs: Crs,
+  toCrs: Crs,
   extent: T,
 ): T {
   if (extent.length === 4) {
-    const bottomLeft = proj4(fromProj.epsg, toProj.epsg, [
+    const bottomLeft = proj4(fromCrs.epsg, toCrs.epsg, [
       extent[0],
       extent[1],
     ]) as SingleCoordinate;
-    const topRight = proj4(fromProj.epsg, toProj.epsg, [
+    const topRight = proj4(fromCrs.epsg, toCrs.epsg, [
       extent[2],
       extent[3],
     ]) as SingleCoordinate;
     return [...bottomLeft, ...topRight].map((value) =>
-      toProj.roundCoordinateValue(value),
+      toCrs.roundCoordinateValue(value),
     ) as T;
   } else if (extent.length === 2) {
-    const bottomLeft = proj4(fromProj.epsg, toProj.epsg, extent[0]).map(
-      (value) => toProj.roundCoordinateValue(value),
+    const bottomLeft = proj4(fromCrs.epsg, toCrs.epsg, extent[0]).map((value) =>
+      toCrs.roundCoordinateValue(value),
     );
-    const topRight = proj4(fromProj.epsg, toProj.epsg, extent[1]).map((value) =>
-      toProj.roundCoordinateValue(value),
+    const topRight = proj4(fromCrs.epsg, toCrs.epsg, extent[1]).map((value) =>
+      toCrs.roundCoordinateValue(value),
     );
     return [bottomLeft, topRight] as T;
   }
@@ -84,44 +84,41 @@ export function flattenExtent(
 }
 
 /**
- * Get the intersection of the extent with the current projection, as a flatten extent expressed in
- * the current projection
+ * Get the intersection of the extent with the current CRS, as a flatten extent expressed in the
+ * current CRS
  *
  * @param extent Such as [minx, miny, maxx, maxy]. or [bottomLeft, topRight]
- * @param extentProjection
- * @param currentProjection
+ * @param extentCrs
+ * @param currentCrs
  */
-export function getExtentIntersectionWithCurrentProjection(
+export function getExtentIntersectionWithCurrentCrs(
   extent: FlatExtent | NormalizedExtent,
-  extentProjection: Crs,
-  currentProjection: Crs,
+  extentCrs: Crs,
+  currentCrs: Crs,
 ): FlatExtent | undefined {
   if (
     (extent?.length !== 4 && extent?.length !== 2) ||
-    !extentProjection ||
-    !currentProjection ||
-    !currentProjection.bounds
+    !extentCrs ||
+    !currentCrs ||
+    !currentCrs.bounds
   ) {
     return undefined;
   }
-  let currentProjectionAsExtentProjection: FlatExtent = currentProjection.bounds
+  let currentCrsAsExtentCrs: FlatExtent = currentCrs.bounds
     .flatten as FlatExtent;
-  if (extentProjection.epsg !== currentProjection.epsg) {
-    // We used to reproject the extent here, but there's problem arising if current projection is LV95 and
+  if (extentCrs.epsg !== currentCrs.epsg) {
+    // We used to reproject the extent here, but there's problem arising if current CRS is LV95 and
     // the extent is going a little bit out of Switzerland.
     // As LV95 is quite location-locked, the further we get, the bigger the mathematical errors start growing.
-    // So to counteract that, we transform the current projection bounds in the extent projection to do the comparison.
-    currentProjectionAsExtentProjection = projExtent(
-      currentProjection,
-      extentProjection,
-      currentProjectionAsExtentProjection,
+    // So to counteract that, we transform the current CRS bounds in the extent CRS to do the comparison.
+    currentCrsAsExtentCrs = projExtent(
+      currentCrs,
+      extentCrs,
+      currentCrsAsExtentCrs,
     );
   }
   let intersectionOfExtents = bbox(
-    bboxClip(
-      bboxPolygon(currentProjectionAsExtentProjection),
-      flattenExtent(extent),
-    ),
+    bboxClip(bboxPolygon(currentCrsAsExtentCrs), flattenExtent(extent)),
   );
 
   if (
@@ -131,11 +128,11 @@ export function getExtentIntersectionWithCurrentProjection(
   ) {
     return undefined;
   }
-  if (extentProjection.epsg !== currentProjection.epsg) {
-    // if we transformed the current projection extent above, we now need to output the correct proj
+  if (extentCrs.epsg !== currentCrs.epsg) {
+    // if we transformed the current CRS extent above, we now need to output the correct CRS
     intersectionOfExtents = projExtent(
-      extentProjection,
-      currentProjection,
+      extentCrs,
+      currentCrs,
       intersectionOfExtents,
     );
   }
@@ -158,8 +155,8 @@ interface ConfigCreatePixelExtentAround {
   size: number;
   /** Where the center of the "size" pixel(s) extent should be. */
   coordinate: SingleCoordinate;
-  /** Projection used to describe the coordinates */
-  projection: Crs;
+  /** CRS used to describe the coordinates */
+  crs: Crs;
   /** Current map resolution, necessary to calculate how much distance "size" pixel(s) means. */
   resolution: number;
   /** Tells if the extent's value should be rounded before being returned. Default is `false` */
@@ -169,13 +166,13 @@ interface ConfigCreatePixelExtentAround {
 export function createPixelExtentAround(
   config: ConfigCreatePixelExtentAround,
 ): FlatExtent | undefined {
-  const { size, coordinate, projection, resolution, rounded = false } = config;
-  if (!size || !coordinate || !projection || !resolution) {
+  const { size, coordinate, crs, resolution, rounded = false } = config;
+  if (!size || !coordinate || !crs || !resolution) {
     return undefined;
   }
   let coordinatesWgs84 = coordinate;
-  if (projection.epsg !== WGS84.epsg) {
-    coordinatesWgs84 = proj4(projection.epsg, WGS84.epsg, coordinate);
+  if (crs.epsg !== WGS84.epsg) {
+    coordinatesWgs84 = proj4(crs.epsg, WGS84.epsg, coordinate);
   }
   const bufferAround = buffer(
     point(coordinatesWgs84),
@@ -188,7 +185,7 @@ export function createPixelExtentAround(
   }
   const extent: FlatExtent = projExtent(
     WGS84,
-    projection,
+    crs,
     bbox(bufferAround) as FlatExtent,
   );
 
@@ -202,7 +199,7 @@ export interface ExtentUtils {
   projExtent: typeof projExtent;
   normalizeExtent: typeof normalizeExtent;
   flattenExtent: typeof flattenExtent;
-  getExtentIntersectionWithCurrentProjection: typeof getExtentIntersectionWithCurrentProjection;
+  getExtentIntersectionWithCurrentCrs: typeof getExtentIntersectionWithCurrentCrs;
   createPixelExtentAround: typeof createPixelExtentAround;
   getExtentCenter: typeof getExtentCenter;
 }
@@ -211,7 +208,7 @@ const extentUtils: ExtentUtils = {
   projExtent,
   normalizeExtent,
   flattenExtent,
-  getExtentIntersectionWithCurrentProjection,
+  getExtentIntersectionWithCurrentCrs,
   createPixelExtentAround,
   getExtentCenter,
 };

@@ -34,7 +34,7 @@ import { normalizeAngle } from "@/utils/normalizeAngle";
 
 import { useOlMapPosition } from "../composables/useOlMapPosition";
 
-export const DEFAULT_PROJECTION: Crs = LV95;
+export const DEFAULT_CRS: Crs = LV95;
 export const DEFAULT_TILE_MATRIX_SET: TileMatrixSet = LV95_TILE_MATRIX_SET;
 export const DEFAULT_FORMAT = LV95Format;
 
@@ -47,18 +47,15 @@ const usePositionStore = defineStore("position", () => {
   // Store event listener keys indexed by map's ol_uid
   const listenerRegistry = new Map<number, EventsKey[]>();
 
-  const projectionEpsg = ref(DEFAULT_PROJECTION.epsg);
+  const crsEpsg = ref(DEFAULT_CRS.epsg);
   const displayFormatId = ref(DEFAULT_FORMAT.id);
   const displayFormat = computed(
     () => getFormatById(displayFormatId.value) ?? DEFAULT_FORMAT,
   );
   const autoRotation = ref(false);
-  const projection = computed(
-    () => getCrsByEpsg(projectionEpsg.value) ?? DEFAULT_PROJECTION,
-  );
+  const crs = computed(() => getCrsByEpsg(crsEpsg.value) ?? DEFAULT_CRS);
   const tileMatrixSet = computed(
-    () =>
-      getTileMatrixSetByEpsg(projectionEpsg.value) ?? DEFAULT_TILE_MATRIX_SET,
+    () => getTileMatrixSetByEpsg(crsEpsg.value) ?? DEFAULT_TILE_MATRIX_SET,
   );
 
   // when importing a state, the view might not be initialized yet
@@ -78,7 +75,7 @@ const usePositionStore = defineStore("position", () => {
       return undefined;
     }
     const centerEpsg4326Unrounded = proj4(
-      projection.value.epsg,
+      crs.value.epsg,
       WGS84.epsg,
       center.value,
     );
@@ -136,7 +133,7 @@ const usePositionStore = defineStore("position", () => {
     }
 
     // ignoring next because it seems to be a type guard rather than actual
-    // code. Since this is handling a case for other projection systems and we
+    // code. Since this is handling a case for other tile matrix sets and we
     // currently only support SwissTileMatrixSet, we can safely ignore this.
     // istanbul ignore next
     const rounded =
@@ -153,7 +150,7 @@ const usePositionStore = defineStore("position", () => {
     }
 
     // ignoring next because it seems to be a type guard rather than actual
-    // code. Since this is handling a case for other projection systems and we
+    // code. Since this is handling a case for other tile matrix sets and we
     // currently only support SwissTileMatrixSet, we can safely ignore this.
     // istanbul ignore next
     const rounded =
@@ -222,13 +219,13 @@ const usePositionStore = defineStore("position", () => {
       return false;
     }
 
-    if (!projection.value.isInBounds(newCenter)) {
+    if (!crs.value.isInBounds(newCenter)) {
       log.warn({
         title: "Position store / setCenter",
         titleColor: LogPreDefinedColor.Red,
         messages: [
-          "Center received is out of projection bounds, ignoring",
-          projection.value,
+          "Center received is out of CRS bounds, ignoring",
+          crs.value,
           newCenter,
           dispatcher,
         ],
@@ -255,7 +252,7 @@ const usePositionStore = defineStore("position", () => {
   }
 
   function $reset(dispatcher: ActionDispatcher): void {
-    setCenter(DEFAULT_PROJECTION.bounds.center, dispatcher);
+    setCenter(DEFAULT_CRS.bounds.center, dispatcher);
     setZoom(DEFAULT_TILE_MATRIX_SET.getDefaultZoom(), dispatcher);
     setRotation(0, dispatcher);
     setDisplayedFormat(DEFAULT_FORMAT, dispatcher);
@@ -353,13 +350,13 @@ const usePositionStore = defineStore("position", () => {
 
   return {
     displayFormat,
-    projectionEpsg,
+    crsEpsg,
     displayFormatId,
     zoom,
     rotation,
     autoRotation,
     center,
-    projection,
+    crs,
     tileMatrixSet,
     centerEpsg4326,
     resolution,

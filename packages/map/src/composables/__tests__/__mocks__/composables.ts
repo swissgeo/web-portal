@@ -29,7 +29,7 @@ export function clearAddLayerToMapMocks() {
 }
 
 export const mockPositionStore = {
-  projection: {
+  crs: {
     epsg: "EPSG:2056",
     bounds: {
       flatten: [2420000, 1030000, 2900000, 1350000] as [
@@ -40,7 +40,7 @@ export const mockPositionStore = {
       ],
       center: [2660000, 1190000] as [number, number],
     },
-    proj4transformationMatrix: "+proj=somerc ...",
+    proj4Definition: "+proj=somerc ...",
   } as unknown as Crs,
   tileMatrixSet: {
     usesMercatorPyramid: true,

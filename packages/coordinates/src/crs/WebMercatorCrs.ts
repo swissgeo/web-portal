@@ -17,7 +17,7 @@ export default class WebMercatorCrs extends Crs {
        *
        * @see https://epsg.org/crs_3857/WGS-84-Pseudo-Mercator.html
        */
-      proj4transformationMatrix:
+      proj4Definition:
         "+proj=merc +a=6378137 +b=6378137 +lat_ts=0 +lon_0=0 +x_0=0 +y_0=0 +k=1 +units=m +nadgrids=@null +wktext +no_defs +type=proj",
       // bounds are coming from https://github.com/geoadmin/lib-gatilegrid/blob/58d6e574b69d32740a24edbc086d97897d4b41dc/gatilegrid/tilegrids.py#L122-L125
       bounds: new CrsBounds({

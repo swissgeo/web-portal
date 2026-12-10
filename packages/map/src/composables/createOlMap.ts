@@ -15,7 +15,7 @@ import proj4 from "proj4";
 import { onBeforeUnmount } from "vue";
 
 import usePositionStore, {
-  DEFAULT_PROJECTION,
+  DEFAULT_CRS,
   DEFAULT_TILE_MATRIX_SET,
 } from "@/stores/position";
 
@@ -40,7 +40,7 @@ const createDoubleClickEvent = (map: Map) => {
   interaction.handleEvent = function (
     event: MapBrowserEvent<PointerEvent>,
   ): boolean {
-    // if we double click the map, the map is supposed to zoom to a rounded projection
+    // if we double click the map, the map is supposed to zoom to a rounded tile matrix set
     // based level, e.g. integer values
     // To achieve that, this code first checks if the *current* zoom level is rounded.
     // If that's not the case, the map is set to the rounded value, before the default
@@ -76,9 +76,9 @@ function createView(): View {
   registerProj4(proj4);
   register(proj4);
 
-  // this is ready for other projection systems
-  const viewsForProjection: Record<string, View> = {};
-  viewsForProjection[LV95.epsg] = new View({
+  // this is ready for other CRS
+  const viewsForCrs: Record<string, View> = {};
+  viewsForCrs[LV95.epsg] = new View({
     zoom: positionStore.zoom ?? DEFAULT_TILE_MATRIX_SET.getDefaultZoom(),
     minResolution: VIEW_MIN_RESOLUTION,
     rotation: positionStore.rotation ?? 0,
@@ -89,10 +89,10 @@ function createView(): View {
     projection: LV95.epsg,
     extent: LV95.bounds.flatten,
     constrainOnlyCenter: true,
-    center: positionStore.center ?? DEFAULT_PROJECTION.bounds.center,
+    center: positionStore.center ?? DEFAULT_CRS.bounds.center,
   });
 
-  const viewForProjection = viewsForProjection[positionStore.projection.epsg];
+  const viewForCrs = viewsForCrs[positionStore.crs.epsg];
 
   log.debug({
     title: "createOlMap",
@@ -100,7 +100,7 @@ function createView(): View {
     messages: ["Creating View for OpenLayers map"],
   });
 
-  return viewForProjection;
+  return viewForCrs;
 }
 
 /**

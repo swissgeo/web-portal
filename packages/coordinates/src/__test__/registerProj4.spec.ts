@@ -9,7 +9,7 @@ import { registerProj4 } from "@/registerProj4";
 class TestCrs extends Crs {
   constructor() {
     super({
-      proj4transformationMatrix: "+proj=test",
+      proj4Definition: "+proj=test",
       label: "test",
       epsgNumber: 9999,
     });
@@ -22,7 +22,7 @@ class TestCrs extends Crs {
 class NoMatrixCrs extends Crs {
   constructor() {
     super({
-      proj4transformationMatrix: "",
+      proj4Definition: "",
       label: "no-matrix",
       epsgNumber: 9998,
     });
@@ -39,24 +39,24 @@ function createMockProj4() {
 }
 
 describe("registerProj4", () => {
-  it("registers default projections (WEBMERCATOR, LV95, LV03)", () => {
+  it("registers default CRS (WEBMERCATOR, LV95, LV03)", () => {
     const mockProj4 = createMockProj4();
     registerProj4(mockProj4);
     expect(mockProj4.defs).toHaveBeenCalledWith(
       WEBMERCATOR.epsg,
-      WEBMERCATOR.proj4transformationMatrix,
+      WEBMERCATOR.proj4Definition,
     );
     expect(mockProj4.defs).toHaveBeenCalledWith(
       LV95.epsg,
-      LV95.proj4transformationMatrix,
+      LV95.proj4Definition,
     );
     expect(mockProj4.defs).toHaveBeenCalledWith(
       LV03.epsg,
-      LV03.proj4transformationMatrix,
+      LV03.proj4Definition,
     );
   });
 
-  it("registers only projections with a transformation matrix", () => {
+  it("registers only CRS with a proj4 definition", () => {
     const mockProj4 = createMockProj4();
     const test = new TestCrs();
     const noMatrix = new NoMatrixCrs();
@@ -64,18 +64,18 @@ describe("registerProj4", () => {
     expect(mockProj4.defs).toHaveBeenCalledTimes(1);
     expect(mockProj4.defs).toHaveBeenCalledWith(
       test.epsg,
-      test.proj4transformationMatrix,
+      test.proj4Definition,
     );
   });
 
-  it("registers custom projections alongside defaults", () => {
+  it("registers custom CRS alongside defaults", () => {
     const mockProj4 = createMockProj4();
     const test = new TestCrs();
     registerProj4(mockProj4, [WEBMERCATOR, test]);
     expect(mockProj4.defs).toHaveBeenCalledTimes(2);
   });
 
-  it("skips projections without a transformation matrix", () => {
+  it("skips CRS without a proj4 definition", () => {
     const mockProj4 = createMockProj4();
     const noMatrix = new NoMatrixCrs();
     registerProj4(mockProj4, [noMatrix]);

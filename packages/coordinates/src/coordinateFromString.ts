@@ -10,7 +10,7 @@ import { toPoint, utmToLonLat } from "@/militaryGridProjection";
 /** A coordinate extracted from a user input, expressed in the system it was recognized as */
 export interface ExtractedCoordinate {
   coordinate: SingleCoordinate;
-  coordinateSystem: Crs;
+  crs: Crs;
 }
 
 /** What people use as thousand separator, e.g. in "2'600'000" */
@@ -126,15 +126,15 @@ function extractNumberPair(text: string): ExtractedCoordinate | undefined {
     const coordinate =
       candidates.find(isInSwitzerland) ??
       candidates.find((candidate) => WGS84.isInBounds(candidate));
-    return coordinate ? { coordinate, coordinateSystem: WGS84 } : undefined;
+    return coordinate ? { coordinate, crs: WGS84 } : undefined;
   }
 
-  for (const coordinateSystem of [LV95, LV03, WEBMERCATOR]) {
-    if (coordinateSystem.isInBounds(first, second)) {
-      return { coordinate: [first, second], coordinateSystem };
+  for (const crs of [LV95, LV03, WEBMERCATOR]) {
+    if (crs.isInBounds(first, second)) {
+      return { coordinate: [first, second], crs };
     }
-    if (coordinateSystem.isInBounds(second, first)) {
-      return { coordinate: [second, first], coordinateSystem };
+    if (crs.isInBounds(second, first)) {
+      return { coordinate: [second, first], crs };
     }
   }
 }
@@ -168,7 +168,7 @@ function extractDegrees(text: string): ExtractedCoordinate | undefined {
   if (!WGS84.isInBounds(coordinate)) {
     return;
   }
-  return { coordinate, coordinateSystem: WGS84 };
+  return { coordinate, crs: WGS84 };
 }
 
 function extractUTM(text: string): ExtractedCoordinate | undefined {
@@ -187,7 +187,7 @@ function extractUTM(text: string): ExtractedCoordinate | undefined {
         zoneNumber: parseInt(zoneNumber, 10),
         zoneLetter: zoneLetter.toUpperCase(),
       }),
-      coordinateSystem: WGS84,
+      crs: WGS84,
     };
   } catch {
     return;
@@ -201,7 +201,7 @@ function extractMGRS(text: string): ExtractedCoordinate | undefined {
   }
 
   try {
-    return { coordinate: toPoint(mgrs), coordinateSystem: WGS84 };
+    return { coordinate: toPoint(mgrs), crs: WGS84 };
   } catch {
     return;
   }

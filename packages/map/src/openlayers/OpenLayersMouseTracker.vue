@@ -13,7 +13,7 @@ import { LV95Format, allFormats } from "@/utils/coordinates/coordinateFormat";
 import getHumanReadableCoordinate from "@/utils/mouseTrackerUtils";
 
 const { olMap } = storeToRefs(useMapStore());
-const { projection } = storeToRefs(usePositionStore());
+const { crs } = storeToRefs(usePositionStore());
 
 const mousePosition = ref<string>();
 const coordinates = ref<SingleCoordinate>([0, 0]);
@@ -28,7 +28,7 @@ function setDisplayedFormatWithId(): void {
     mousePosition.value = getHumanReadableCoordinate({
       coordinates: coordinates.value,
       displayedFormat,
-      projection: projection.value,
+      crs: crs.value,
     });
   } else {
     log.error("Unknown coordinates display format", displayedFormatId.value);

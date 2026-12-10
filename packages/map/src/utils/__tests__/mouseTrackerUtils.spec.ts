@@ -10,7 +10,7 @@ describe("getHumanReadableCoordinate", () => {
   it("returns a string for LV95 format", () => {
     const result = getHumanReadableCoordinate({
       coordinates: lv95Coords,
-      projection: LV95,
+      crs: LV95,
       displayedFormat: LV95Format,
     });
     expect(typeof result).toBe("string");
@@ -21,28 +21,28 @@ describe("getHumanReadableCoordinate", () => {
     const coords: [number, number] = [8.5417, 47.3769];
     const result = getHumanReadableCoordinate({
       coordinates: coords,
-      projection: WGS84,
+      crs: WGS84,
       displayedFormat: WGS84Format,
     });
     expect(typeof result).toBe("string");
     expect(result.length).toBeGreaterThan(0);
   });
 
-  it("reprojects and rounds for LV03 format when projection is not LV03", () => {
+  it("reprojects and rounds for LV03 format when CRS is not LV03", () => {
     const result = getHumanReadableCoordinate({
       coordinates: lv95Coords,
-      projection: LV95,
+      crs: LV95,
       displayedFormat: LV03Format,
     });
     expect(typeof result).toBe("string");
     expect(result.length).toBeGreaterThan(0);
   });
 
-  it("uses coordinates directly for LV03 format when projection is already LV03", () => {
+  it("uses coordinates directly for LV03 format when CRS is already LV03", () => {
     const lv03Coords: [number, number] = [2682000, 1247000];
     const result = getHumanReadableCoordinate({
       coordinates: lv03Coords,
-      projection: LV03,
+      crs: LV03,
       displayedFormat: LV03Format,
     });
     expect(typeof result).toBe("string");

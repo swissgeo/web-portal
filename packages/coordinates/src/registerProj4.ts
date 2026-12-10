@@ -7,37 +7,29 @@ import type Crs from "@/crs/Crs";
 import { LV03, LV95, WEBMERCATOR } from "@/crs";
 
 /**
- * Proj4 comes with [EPSG:4326]{@link https://epsg.org/crs_4326/WGS-84.html} as default projection.
+ * Proj4 comes with [EPSG:4326]{@link https://epsg.org/crs_4326/WGS-84.html} as default CRS.
  *
- * By default, this adds the two Swiss projections
+ * By default, this adds the two Swiss CRS
  * ([LV95/EPSG:2056]{@link https://epsg.org/crs_2056/CH1903-LV95.html} and
  * [LV03/EPSG:21781]{@link https://epsg.org/crs_21781/CH1903-LV03.html}) and metric Web Mercator
  * ([EPSG:3857]{@link https://epsg.org/crs_3857/WGS-84-Pseudo-Mercator.html}) definitions to proj4
  *
- * Further projection can be added by settings the param projections (do not forget to include LV95,
+ * Further CRS can be added by setting the param crsList (do not forget to include LV95,
  * LV03 and/or WebMercator if you intended to use them too)
  */
 const registerProj4 = (
   proj4Instance: typeof proj4,
-  projections: Crs[] = [WEBMERCATOR, LV95, LV03],
+  crsList: Crs[] = [WEBMERCATOR, LV95, LV03],
 ): void => {
-  // adding projection defining a transformation matrix to proj4 (each CRS documents the sources of
-  // its matrix)
-  projections
-    .filter((projection) => projection.proj4transformationMatrix)
-    .forEach((projection) => {
+  // adding each CRS proj4 definition to proj4 (each CRS documents the sources of its definition)
+  crsList
+    .filter((crs) => crs.proj4Definition)
+    .forEach((crs) => {
       try {
-        proj4Instance.defs(
-          projection.epsg,
-          projection.proj4transformationMatrix,
-        );
+        proj4Instance.defs(crs.epsg, crs.proj4Definition);
       } catch (err) {
         const error = err ? (err as Error) : new Error("Unknown error");
-        log.error(
-          "Error while setting up projection in proj4",
-          projection.epsg,
-          error,
-        );
+        log.error("Error while setting up CRS in proj4", crs.epsg, error);
         throw error;
       }
     });

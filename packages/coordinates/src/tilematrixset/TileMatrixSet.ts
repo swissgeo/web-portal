@@ -6,7 +6,7 @@ import type Crs from "@/crs/Crs";
 import type { ResolutionStep } from "@/tilematrixset/types";
 
 /**
- * These are the zoom levels, for each projection, which give us a 1:25'000 ratio map.
+ * These are the zoom levels, for each tile matrix set, which give us a 1:25'000 ratio map.
  *
  * These variables are declared here, as the config.js import the LV95 tile matrix set, and it
  * could lead to initialization errors (even when initializing the constants before importing the
@@ -50,7 +50,7 @@ export interface TileMatrixSetProps {
  * Zoom levels and resolutions used to show a map in a given CRS.
  *
  * These tile matrix sets will be used to drive the mapping framework, helping it grasp which zoom
- * level or resolution to show, how to handle a projection change, etc...
+ * level or resolution to show, how to handle a CRS change, etc...
  *
  * @abstract
  */

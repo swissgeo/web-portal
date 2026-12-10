@@ -5,12 +5,12 @@ import { LV95 } from "@swissgeo/coordinates";
 
 const props = defineProps<{
   coordinate: [number, number] | null;
-  projection?: Crs;
+  crs?: Crs;
 }>();
 
 const { rows, isLoading } = useContextMenuPosition(
   computed(() => props.coordinate),
-  computed(() => props.projection ?? LV95),
+  computed(() => props.crs ?? LV95),
 );
 </script>
 

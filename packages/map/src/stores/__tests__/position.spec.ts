@@ -8,7 +8,7 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 
 import usePositionStore, {
   DEFAULT_FORMAT,
-  DEFAULT_PROJECTION,
+  DEFAULT_CRS,
   DEFAULT_TILE_MATRIX_SET,
 } from "@/stores/position";
 import { LV95Format, LV03Format } from "@/utils/coordinates/coordinateFormat";
@@ -89,8 +89,8 @@ describe("position store", () => {
       expect(store.zoom).toBe(DEFAULT_TILE_MATRIX_SET.getDefaultZoom());
       expect(store.rotation).toBe(0);
       expect(store.autoRotation).toBe(false);
-      expect(store.center).toEqual(DEFAULT_PROJECTION.bounds.center);
-      expect(store.projection.epsg).toBe(DEFAULT_PROJECTION.epsg);
+      expect(store.center).toEqual(DEFAULT_CRS.bounds.center);
+      expect(store.crs.epsg).toBe(DEFAULT_CRS.epsg);
     });
   });
 
@@ -305,14 +305,14 @@ describe("position store", () => {
     });
 
     it("should return the center in EPSG:4326 for LV03 (EPSG:21781)", () => {
-      store.$patch({ projectionEpsg: LV03.epsg, center: [600000, 200000] });
+      store.$patch({ crsEpsg: LV03.epsg, center: [600000, 200000] });
       const result = store.centerEpsg4326;
       expect(result[0]).toBeCloseTo(expected[0], 6);
       expect(result[1]).toBeCloseTo(expected[1], 6);
     });
 
     it("should return the center in EPSG:4326 for WGS84 (EPSG:4326)", () => {
-      store.$patch({ projectionEpsg: WGS84.epsg, center: expected });
+      store.$patch({ crsEpsg: WGS84.epsg, center: expected });
       const result = store.centerEpsg4326;
       expect(result[0]).toBeCloseTo(expected[0], 6);
       expect(result[1]).toBeCloseTo(expected[1], 6);
@@ -320,7 +320,7 @@ describe("position store", () => {
 
     it("should return the center in EPSG:4326 for WebMercator (EPSG:3857)", () => {
       store.$patch({
-        projectionEpsg: WEBMERCATOR.epsg,
+        crsEpsg: WEBMERCATOR.epsg,
         center: [828064.72, 5934093.22],
       });
       const result = store.centerEpsg4326;
@@ -350,7 +350,7 @@ describe("position store", () => {
       store.$reset(mockDispatcher);
 
       expect(animateMock).toHaveBeenCalledWith({
-        center: DEFAULT_PROJECTION.bounds.center,
+        center: DEFAULT_CRS.bounds.center,
         duration: 200,
       });
       expect(animateMock).toHaveBeenCalledWith({
@@ -378,15 +378,15 @@ describe("position store", () => {
     });
   });
 
-  describe("non-SwissTileMatrixSet projections", () => {
-    it("should increase zoom level by 1 for non-SwissTileMatrixSet projections", () => {
-      store.$patch({ projectionEpsg: WGS84.epsg, zoom: 8 });
+  describe("non-SwissTileMatrixSet tile matrix sets", () => {
+    it("should increase zoom level by 1 for non-SwissTileMatrixSet tile matrix sets", () => {
+      store.$patch({ crsEpsg: WGS84.epsg, zoom: 8 });
       store.increaseZoom(mockDispatcher);
       expect(animateMock).toHaveBeenCalledWith({ zoom: 9, duration: 200 });
     });
 
-    it("should decrease zoom level by 1 for non-SwissTileMatrixSet projections", () => {
-      store.$patch({ projectionEpsg: WGS84.epsg, zoom: 5 });
+    it("should decrease zoom level by 1 for non-SwissTileMatrixSet tile matrix sets", () => {
+      store.$patch({ crsEpsg: WGS84.epsg, zoom: 5 });
       store.decreaseZoom(mockDispatcher);
       expect(animateMock).toHaveBeenCalledWith({ zoom: 4, duration: 200 });
     });
@@ -529,8 +529,8 @@ describe("position store", () => {
       expect(isPlainValue(store.$state)).toBe(true);
     });
 
-    it("should not expose projection or displayFormat as state", () => {
-      expect(store.$state).not.toHaveProperty("projection");
+    it("should not expose crs or displayFormat as state", () => {
+      expect(store.$state).not.toHaveProperty("crs");
       expect(store.$state).not.toHaveProperty("displayFormat");
     });
   });

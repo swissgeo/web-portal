@@ -81,7 +81,7 @@ vi.mock("@/composables/useAddLayerToMap.composable", () => ({
 
 vi.mock("@/stores/position", () => ({
   default: vi.fn(() => ({
-    projection: {
+    crs: {
       epsg: "EPSG:2056",
       bounds: { flatten: [2420000, 1030000, 2900000, 1350000] },
     },

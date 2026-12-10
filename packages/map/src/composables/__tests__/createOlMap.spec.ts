@@ -8,7 +8,7 @@ import proj4 from "proj4";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "vue";
 
-import { DEFAULT_PROJECTION } from "@/stores/position";
+import { DEFAULT_CRS } from "@/stores/position";
 
 import createOlMap from "../createOlMap";
 
@@ -31,7 +31,7 @@ vi.mock("@/stores/position", async (importOriginal) => {
   return {
     ...original,
     default: () => ({
-      projection: {
+      crs: {
         epsg: LV95.epsg,
       },
       tileMatrixSet: {
@@ -92,9 +92,7 @@ describe("createOlMap", () => {
     await flushPromises();
 
     expect(result.map.getView()).toBeInstanceOf(View);
-    expect(result.map.getView().getCenter()).toEqual(
-      DEFAULT_PROJECTION.bounds.center,
-    );
+    expect(result.map.getView().getCenter()).toEqual(DEFAULT_CRS.bounds.center);
 
     app.unmount();
   });

@@ -31,7 +31,7 @@ export default class LV03Crs extends Crs {
        * @see [1] https://epsg.org/crs_21781/CH1903-LV03.html
        * @see [2] https://epsg.org/transformation_1766/CH1903-to-WGS-84-2.html
        */
-      proj4transformationMatrix:
+      proj4Definition:
         "+proj=somerc +lat_0=46.9524055555556 +lon_0=7.43958333333333 +k_0=1 +x_0=600000 +y_0=200000 +ellps=bessel +towgs84=674.374,15.056,405.346,0,0,0,0 +units=m +no_defs +type=crs",
       bounds: ECH_0056_BOUNDS_LV03,
     });

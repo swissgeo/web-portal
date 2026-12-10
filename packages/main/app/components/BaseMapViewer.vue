@@ -146,7 +146,7 @@ const highlightGeoJSONLayer: ComputedRef<HighLightLayer> = computed(() => {
       crs: {
         type: "name",
         properties: {
-          name: positionStore.projectionEpsg,
+          name: positionStore.crsEpsg,
         },
       },
     },
@@ -329,7 +329,7 @@ async function handleMapClickEvent(mapClickEvent: MapClickEvent) {
   isFeatureInfoLoading.value = layersSources.length > 0;
   await selectFeatures(
     mapClickEvent.extent,
-    positionStore.projection.epsgNumber,
+    positionStore.crs.epsgNumber,
     locale.value.toLowerCase(),
     layersSources,
     FEATURE_LIMIT,

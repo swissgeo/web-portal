@@ -37,7 +37,7 @@ describe("reprojectGeoJsonData", () => {
     ).toBeUndefined();
   });
 
-  it("returns data unchanged when already in target projection", () => {
+  it("returns data unchanged when already in target CRS", () => {
     const result = reprojectGeoJsonData(collection, WGS84);
     expect(result).toBe(collection);
   });
@@ -55,12 +55,12 @@ describe("reprojectGeoJsonData", () => {
     expect(result).not.toBe(lv95Collection);
   });
 
-  it("uses fromProjection when CRS is not in GeoJSON", () => {
+  it("uses fromCrs when CRS is not in GeoJSON", () => {
     const result = reprojectGeoJsonData(collection, LV95, LV95);
     expect(result).toBe(collection);
   });
 
-  it("defaults to WGS84 when no CRS and no fromProjection", () => {
+  it("defaults to WGS84 when no CRS and no fromCrs", () => {
     const result = reprojectGeoJsonData(collection, WGS84);
     expect(result).toBe(collection);
   });
@@ -74,13 +74,13 @@ describe("reprojectGeoJsonGeometry", () => {
     expect(result).toBe(point);
   });
 
-  it("reprojects when fromProjection differs from target", () => {
+  it("reprojects when fromCrs differs from target", () => {
     const result = reprojectGeoJsonGeometry(point, WGS84, LV95);
     expect(result).toBeDefined();
     expect(result).not.toBe(point);
   });
 
-  it("defaults to WGS84 when no fromProjection", () => {
+  it("defaults to WGS84 when no fromCrs", () => {
     const result = reprojectGeoJsonGeometry(point, WGS84);
     expect(result).toBe(point);
   });
