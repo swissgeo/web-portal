@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import type { SingleCoordinate } from "@/coordinatesUtils";
 
 import coordinatesUtils from "@/coordinatesUtils";
+import { LV95, WGS84 } from "@/crs";
 import {
   projExtent,
   normalizeExtent,
@@ -14,7 +15,6 @@ import {
   createPixelExtentAround,
   createCutoutGeometry,
 } from "@/extentUtils";
-import { LV95, WGS84 } from "@/proj";
 
 function expectExtentIs(
   toBeTested: FlatExtent,

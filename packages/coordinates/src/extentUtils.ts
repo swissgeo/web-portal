@@ -7,9 +7,9 @@ import Polygon, { fromExtent } from "ol/geom/Polygon";
 import proj4 from "proj4";
 
 import type { SingleCoordinate } from "@/coordinatesUtils";
-import type { TileMatrixSet } from "@/proj";
+import type { Crs } from "@/crs";
 
-import { WGS84 } from "@/proj";
+import { WGS84 } from "@/crs";
 
 /**
  * @param fromProj Current projection used to describe the extent
@@ -19,8 +19,8 @@ import { WGS84 } from "@/proj";
  * @returns The reprojected extent
  */
 export function projExtent<T extends FlatExtent | NormalizedExtent>(
-  fromProj: TileMatrixSet,
-  toProj: TileMatrixSet,
+  fromProj: Crs,
+  toProj: Crs,
   extent: T,
 ): T {
   if (extent.length === 4) {
@@ -93,8 +93,8 @@ export function flattenExtent(
  */
 export function getExtentIntersectionWithCurrentProjection(
   extent: FlatExtent | NormalizedExtent,
-  extentProjection: TileMatrixSet,
-  currentProjection: TileMatrixSet,
+  extentProjection: Crs,
+  currentProjection: Crs,
 ): FlatExtent | undefined {
   if (
     (extent?.length !== 4 && extent?.length !== 2) ||
@@ -159,7 +159,7 @@ interface ConfigCreatePixelExtentAround {
   /** Where the center of the "size" pixel(s) extent should be. */
   coordinate: SingleCoordinate;
   /** Projection used to describe the coordinates */
-  projection: TileMatrixSet;
+  projection: Crs;
   /** Current map resolution, necessary to calculate how much distance "size" pixel(s) means. */
   resolution: number;
   /** Tells if the extent's value should be rounded before being returned. Default is `false` */

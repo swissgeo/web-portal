@@ -114,13 +114,13 @@ export default function useOlWmsLayer(
       url: url.value,
       gutter: gutter.value,
       params: createUrlParams(initialTimestamp.value),
-      tileGrid: !positionStore.projection.usesMercatorPyramid
+      tileGrid: !positionStore.tileMatrixSet.usesMercatorPyramid
         ? new TileGrid({
-            resolutions: positionStore.projection
+            resolutions: positionStore.tileMatrixSet
               .getResolutionSteps()
               .map((step: ResolutionStep) => step.resolution),
             extent: positionStore.projection.bounds?.flatten,
-            origin: positionStore.projection.getTileOrigin(),
+            origin: positionStore.tileMatrixSet.getTileOrigin(),
             tileSize: WMS_TILE_SIZE,
           })
         : undefined,

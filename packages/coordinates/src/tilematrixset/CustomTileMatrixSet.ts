@@ -1,12 +1,13 @@
 import type { SingleCoordinate } from "@/coordinatesUtils";
-import type CoordinateSystemBounds from "@/proj/CoordinateSystemBounds";
-import type { TileMatrixSetProps } from "@/proj/TileMatrixSet";
+import type Crs from "@/crs/Crs";
+import type CrsBounds from "@/crs/CrsBounds";
+import type { TileMatrixSetProps } from "@/tilematrixset/TileMatrixSet";
 
-import TileMatrixSet from "@/proj/TileMatrixSet";
+import TileMatrixSet from "@/tilematrixset/TileMatrixSet";
 
 export interface CustomTileMatrixSetProps extends TileMatrixSetProps {
-  /** With a custom coordinate system, bounds are mandatory. */
-  bounds: CoordinateSystemBounds;
+  /** With a custom tile matrix set, the CRS must have bounds. */
+  crs: Crs & { bounds: CrsBounds };
 }
 
 /**
@@ -22,7 +23,7 @@ export interface CustomTileMatrixSetProps extends TileMatrixSetProps {
  * @see https://wiki.openstreetmap.org/wiki/Zoom_levels
  */
 export default abstract class CustomTileMatrixSet extends TileMatrixSet {
-  declare public readonly bounds: CoordinateSystemBounds;
+  declare public readonly crs: Crs & { bounds: CrsBounds };
 
   protected constructor(args: CustomTileMatrixSetProps) {
     super(args);
@@ -34,7 +35,7 @@ export default abstract class CustomTileMatrixSet extends TileMatrixSet {
    * behavior you want, you have to override this function.
    */
   getTileOrigin(): SingleCoordinate {
-    return this.bounds.topLeft;
+    return this.crs.bounds.topLeft;
   }
 
   /**

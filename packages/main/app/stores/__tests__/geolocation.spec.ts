@@ -1,7 +1,12 @@
 import type { SingleCoordinate } from "@swissgeo/coordinates";
 
 import { mockNuxtImport } from "@nuxt/test-utils/runtime";
-import { LV95, WGS84, registerProj4 } from "@swissgeo/coordinates";
+import {
+  LV95,
+  LV95_TILE_MATRIX_SET,
+  WGS84,
+  registerProj4,
+} from "@swissgeo/coordinates";
 import { useGeolocationStore } from "~/stores/geolocation";
 import { createPinia, setActivePinia } from "pinia";
 import proj4 from "proj4";
@@ -38,10 +43,11 @@ mockNuxtImport("useNuxtApp", () => () => ({
 }));
 
 vi.mock("@swissgeo/map", async () => {
-  const { LV95 } = await import("@swissgeo/coordinates");
+  const { LV95, LV95_TILE_MATRIX_SET } = await import("@swissgeo/coordinates");
   return {
     usePositionStore: () => ({
       projection: LV95,
+      tileMatrixSet: LV95_TILE_MATRIX_SET,
       // The mock centre never changes — deliberately, to keep setCenterIfInBounds
       // always calling setCenter (isEqual check will always be false).
       center: LV95.bounds.center,
@@ -224,7 +230,7 @@ describe("geolocation store", () => {
       const store = useGeolocationStore();
       store.setGeolocationActive(true, dispatcher);
       expect(mockSetZoom).toHaveBeenCalledWith(
-        LV95.get1_25000ZoomLevel(),
+        LV95_TILE_MATRIX_SET.get1_25000ZoomLevel(),
         dispatcher,
       );
     });

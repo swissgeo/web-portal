@@ -2,44 +2,30 @@ import type proj4 from "proj4";
 
 import { describe, expect, it, vi } from "vitest";
 
-import { LV03, LV95, WEBMERCATOR } from "@/proj";
-import StandardTileMatrixSet from "@/proj/StandardTileMatrixSet";
+import { LV03, LV95, WEBMERCATOR } from "@/crs";
+import Crs from "@/crs/Crs";
 import { registerProj4 } from "@/registerProj4";
 
-class TestCoordinateSystem extends StandardTileMatrixSet {
+class TestCrs extends Crs {
   constructor() {
     super({
-      usesMercatorPyramid: false,
       proj4transformationMatrix: "+proj=test",
       label: "test",
       epsgNumber: 9999,
     });
-  }
-  getResolutionForZoom(): number {
-    return 0;
-  }
-  getZoomForResolution(): number {
-    return 0;
   }
   roundCoordinateValue(): number {
     return 0;
   }
 }
 
-class NoMatrixCoordinateSystem extends StandardTileMatrixSet {
+class NoMatrixCrs extends Crs {
   constructor() {
     super({
-      usesMercatorPyramid: false,
       proj4transformationMatrix: "",
       label: "no-matrix",
       epsgNumber: 9998,
     });
-  }
-  getResolutionForZoom(): number {
-    return 0;
-  }
-  getZoomForResolution(): number {
-    return 0;
   }
   roundCoordinateValue(): number {
     return 0;
@@ -72,8 +58,8 @@ describe("registerProj4", () => {
 
   it("registers only projections with a transformation matrix", () => {
     const mockProj4 = createMockProj4();
-    const test = new TestCoordinateSystem();
-    const noMatrix = new NoMatrixCoordinateSystem();
+    const test = new TestCrs();
+    const noMatrix = new NoMatrixCrs();
     registerProj4(mockProj4, [test, noMatrix]);
     expect(mockProj4.defs).toHaveBeenCalledTimes(1);
     expect(mockProj4.defs).toHaveBeenCalledWith(
@@ -84,14 +70,14 @@ describe("registerProj4", () => {
 
   it("registers custom projections alongside defaults", () => {
     const mockProj4 = createMockProj4();
-    const test = new TestCoordinateSystem();
+    const test = new TestCrs();
     registerProj4(mockProj4, [WEBMERCATOR, test]);
     expect(mockProj4.defs).toHaveBeenCalledTimes(2);
   });
 
   it("skips projections without a transformation matrix", () => {
     const mockProj4 = createMockProj4();
-    const noMatrix = new NoMatrixCoordinateSystem();
+    const noMatrix = new NoMatrixCrs();
     registerProj4(mockProj4, [noMatrix]);
     expect(mockProj4.defs).not.toHaveBeenCalled();
   });

@@ -1,5 +1,7 @@
-import CoordinateSystemBounds from "@/proj/CoordinateSystemBounds";
-import SwissTileMatrixSet from "@/proj/SwissTileMatrixSet";
+import { round } from "@swissgeo/numbers";
+
+import Crs from "@/crs/Crs";
+import CrsBounds from "@/crs/CrsBounds";
 
 /**
  * Extent of the eCH-0056 standard. As of 2026-12-10, the current version (4.1.0) has wrong values,
@@ -7,7 +9,7 @@ import SwissTileMatrixSet from "@/proj/SwissTileMatrixSet";
  *
  * @see https://www.ech.ch/de/ech/ech-0056
  */
-export const ECH_0056_BOUNDS = new CoordinateSystemBounds({
+export const ECH_0056_BOUNDS = new CrsBounds({
   lowerX: 2420000,
   upperX: 2900000,
   lowerY: 1030000,
@@ -25,7 +27,9 @@ export const ECH_0056_BOUNDS = new CoordinateSystemBounds({
 export const LV95_PROJ4_DEFINITION =
   "+proj=somerc +lat_0=46.9524055555556 +lon_0=7.43958333333333 +k_0=1 +x_0=2600000 +y_0=1200000 +ellps=bessel +towgs84=674.374,15.056,405.346,0,0,0,0 +units=m +no_defs +type=crs";
 
-export default class LV95TileMatrixSet extends SwissTileMatrixSet {
+export default class LV95Crs extends Crs {
+  declare public readonly bounds: CrsBounds;
+
   constructor() {
     super({
       epsgNumber: 2056,
@@ -33,7 +37,10 @@ export default class LV95TileMatrixSet extends SwissTileMatrixSet {
       technicalName: "LV95",
       proj4transformationMatrix: LV95_PROJ4_DEFINITION,
       bounds: ECH_0056_BOUNDS,
-      usesMercatorPyramid: false,
     });
+  }
+
+  roundCoordinateValue(value: number): number {
+    return round(value, 2);
   }
 }

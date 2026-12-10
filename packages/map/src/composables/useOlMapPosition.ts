@@ -17,7 +17,7 @@ import { useMapStore } from "@/stores/map";
  */
 export function useOlMapPosition(
   autoRotation: Ref<boolean>,
-  projection: Ref<Pick<TileMatrixSet, "bounds" | "getDefaultZoom">>,
+  tileMatrixSet: Ref<Pick<TileMatrixSet, "crs" | "getDefaultZoom">>,
 ) {
   const mapStore = useMapStore();
 
@@ -25,10 +25,10 @@ export function useOlMapPosition(
   const listenerRegistry = new Map<number, EventsKey[]>();
 
   const center = shallowRef<SingleCoordinate | undefined>(
-    projection.value.bounds.center,
+    tileMatrixSet.value.crs.bounds.center,
   );
   const zoom = shallowRef<number | undefined>(
-    projection.value.getDefaultZoom(),
+    tileMatrixSet.value.getDefaultZoom(),
   );
   const rotation = shallowRef<number>(0);
 

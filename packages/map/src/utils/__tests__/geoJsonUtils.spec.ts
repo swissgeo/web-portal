@@ -3,7 +3,7 @@ import type { Geometry } from "geojson";
 import { LV95, WGS84 } from "@swissgeo/coordinates";
 import { describe, expect, it, vi } from "vitest";
 
-import type { FeatureCollectionWithCRS } from "../geoJsonUtils";
+import type { FeatureCollectionWithCrs } from "../geoJsonUtils";
 
 import {
   getExtentOfGeometries,
@@ -20,7 +20,7 @@ vi.mock("@swissgeo/log", () => ({
 }));
 
 describe("reprojectGeoJsonData", () => {
-  const collection: FeatureCollectionWithCRS = {
+  const collection: FeatureCollectionWithCrs = {
     type: "FeatureCollection",
     features: [
       {
@@ -33,7 +33,7 @@ describe("reprojectGeoJsonData", () => {
 
   it("returns undefined for falsy input", () => {
     expect(
-      reprojectGeoJsonData(null as unknown as FeatureCollectionWithCRS, WGS84),
+      reprojectGeoJsonData(null as unknown as FeatureCollectionWithCrs, WGS84),
     ).toBeUndefined();
   });
 
@@ -43,7 +43,7 @@ describe("reprojectGeoJsonData", () => {
   });
 
   it("reprojects when source differs from target", () => {
-    const lv95Collection: FeatureCollectionWithCRS = {
+    const lv95Collection: FeatureCollectionWithCrs = {
       ...collection,
       crs: {
         type: "name",

@@ -1,4 +1,4 @@
-import type { TileMatrixSet } from "@swissgeo/coordinates";
+import type { Crs } from "@swissgeo/coordinates";
 import type { Lang } from "@swissgeo/shared";
 import type { ContextMenuRow } from "~/types/contextMenu";
 import type { ComputedRef, Ref } from "vue";
@@ -34,7 +34,7 @@ export function useContextMenuPosition(
   coordinate:
     | Ref<[number, number] | null>
     | ComputedRef<[number, number] | null>,
-  projection: Ref<TileMatrixSet> | ComputedRef<TileMatrixSet>,
+  projection: Ref<Crs> | ComputedRef<Crs>,
 ) {
   const { t, locale } = useI18n();
 

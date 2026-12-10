@@ -32,8 +32,10 @@ vi.mock("@/stores/position", async (importOriginal) => {
     ...original,
     default: () => ({
       projection: {
-        roundZoomLevel: roundZoomLevelMock,
         epsg: LV95.epsg,
+      },
+      tileMatrixSet: {
+        roundZoomLevel: roundZoomLevelMock,
       },
       zoom: positionState.zoom,
       center: positionState.center,

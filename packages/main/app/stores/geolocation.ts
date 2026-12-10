@@ -276,7 +276,7 @@ function setCenterIfInBounds(
       if (store.firstTime) {
         store.firstTime = false;
         positionStore.setZoom(
-          positionStore.projection.get1_25000ZoomLevel(),
+          positionStore.tileMatrixSet.get1_25000ZoomLevel(),
           dispatcher,
         );
       }

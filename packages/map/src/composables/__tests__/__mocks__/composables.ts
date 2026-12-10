@@ -1,4 +1,4 @@
-import type { TileMatrixSet } from "@swissgeo/coordinates";
+import type { Crs, TileMatrixSet } from "@swissgeo/coordinates";
 
 import { vi } from "vitest";
 import { computed, shallowRef } from "vue";
@@ -31,8 +31,6 @@ export function clearAddLayerToMapMocks() {
 export const mockPositionStore = {
   projection: {
     epsg: "EPSG:2056",
-    usesMercatorPyramid: true,
-    roundZoomLevel: (z: number) => z,
     bounds: {
       flatten: [2420000, 1030000, 2900000, 1350000] as [
         number,
@@ -42,10 +40,14 @@ export const mockPositionStore = {
       ],
       center: [2660000, 1190000] as [number, number],
     },
+    proj4transformationMatrix: "+proj=somerc ...",
+  } as unknown as Crs,
+  tileMatrixSet: {
+    usesMercatorPyramid: true,
+    roundZoomLevel: (z: number) => z,
     getDefaultZoom: () => 10,
     getResolutionSteps: () => [] as number[],
     getTileOrigin: () => [2420000, 1350000] as [number, number],
-    proj4transformationMatrix: "+proj=somerc ...",
   } as unknown as TileMatrixSet,
   center: [2660000, 1190000] as [number, number],
   zoom: 10,

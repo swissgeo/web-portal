@@ -1,4 +1,4 @@
-import type { FeatureCollectionWithCRS } from "@swissgeo/map";
+import type { FeatureCollectionWithCrs } from "@swissgeo/map";
 
 import GeoJSON from "ol/format/GeoJSON";
 
@@ -11,8 +11,8 @@ import GeoJSON from "ol/format/GeoJSON";
  */
 export function parseGeoJson(
   raw: string,
-): FeatureCollectionWithCRS | undefined {
-  let parsed: FeatureCollectionWithCRS;
+): FeatureCollectionWithCrs | undefined {
+  let parsed: FeatureCollectionWithCrs;
   try {
     parsed = JSON.parse(raw);
   } catch {

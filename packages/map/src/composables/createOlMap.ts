@@ -14,7 +14,10 @@ import { register } from "ol/proj/proj4";
 import proj4 from "proj4";
 import { onBeforeUnmount } from "vue";
 
-import usePositionStore, { DEFAULT_PROJECTION } from "@/stores/position";
+import usePositionStore, {
+  DEFAULT_PROJECTION,
+  DEFAULT_TILE_MATRIX_SET,
+} from "@/stores/position";
 
 export interface CreateOlMapOptions {
   zoomOnlyCtrl?: boolean;
@@ -50,7 +53,7 @@ const createDoubleClickEvent = (map: Map) => {
       const zoom = view.getZoom();
 
       if (zoom !== undefined) {
-        const roundedZoom = positionStore.projection.roundZoomLevel(zoom);
+        const roundedZoom = positionStore.tileMatrixSet.roundZoomLevel(zoom);
 
         // Check if the zoom level is already rounded. If it's not the case,
         // set the map to the next rounded level
@@ -76,7 +79,7 @@ function createView(): View {
   // this is ready for other projection systems
   const viewsForProjection: Record<string, View> = {};
   viewsForProjection[LV95.epsg] = new View({
-    zoom: positionStore.zoom ?? DEFAULT_PROJECTION.getDefaultZoom(),
+    zoom: positionStore.zoom ?? DEFAULT_TILE_MATRIX_SET.getDefaultZoom(),
     minResolution: VIEW_MIN_RESOLUTION,
     rotation: positionStore.rotation ?? 0,
     // This setting keeps the map north up for each source of rotation.

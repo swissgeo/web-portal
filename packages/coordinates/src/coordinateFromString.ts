@@ -2,15 +2,15 @@
 // https://github.com/geoadmin/web-mapviewer/blob/v1.62.0-beta.10/packages/mapviewer/src/utils/coordinates/coordinateExtractors.js
 
 import type { SingleCoordinate } from "@/coordinatesUtils";
-import type TileMatrixSet from "@/proj/TileMatrixSet";
+import type Crs from "@/crs/Crs";
 
+import { LV03, LV95, WEBMERCATOR, WGS84 } from "@/crs";
 import { toPoint, utmToLonLat } from "@/militaryGridProjection";
-import { LV03, LV95, WEBMERCATOR, WGS84 } from "@/proj";
 
 /** A coordinate extracted from a user input, expressed in the system it was recognized as */
 export interface ExtractedCoordinate {
   coordinate: SingleCoordinate;
-  coordinateSystem: TileMatrixSet;
+  coordinateSystem: Crs;
 }
 
 /** What people use as thousand separator, e.g. in "2'600'000" */

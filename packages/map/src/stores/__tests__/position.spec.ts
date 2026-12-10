@@ -9,6 +9,7 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 import usePositionStore, {
   DEFAULT_FORMAT,
   DEFAULT_PROJECTION,
+  DEFAULT_TILE_MATRIX_SET,
 } from "@/stores/position";
 import { LV95Format, LV03Format } from "@/utils/coordinates/coordinateFormat";
 
@@ -85,7 +86,7 @@ describe("position store", () => {
   describe("initial state", () => {
     it("should have default values", () => {
       expect(store.displayFormat.id).toBe(DEFAULT_FORMAT.id);
-      expect(store.zoom).toBe(DEFAULT_PROJECTION.getDefaultZoom());
+      expect(store.zoom).toBe(DEFAULT_TILE_MATRIX_SET.getDefaultZoom());
       expect(store.rotation).toBe(0);
       expect(store.autoRotation).toBe(false);
       expect(store.center).toEqual(DEFAULT_PROJECTION.bounds.center);
@@ -353,7 +354,7 @@ describe("position store", () => {
         duration: 200,
       });
       expect(animateMock).toHaveBeenCalledWith({
-        zoom: DEFAULT_PROJECTION.getDefaultZoom(),
+        zoom: DEFAULT_TILE_MATRIX_SET.getDefaultZoom(),
         duration: 200,
       });
       expect(animateMock).toHaveBeenCalledWith({ rotation: 0, duration: 200 });

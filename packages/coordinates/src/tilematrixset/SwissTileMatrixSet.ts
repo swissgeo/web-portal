@@ -1,12 +1,14 @@
-import { closest, round } from "@swissgeo/numbers";
+import { closest } from "@swissgeo/numbers";
 
-import type { ResolutionStep } from "@/proj/types";
+import type Crs from "@/crs/Crs";
+import type CrsBounds from "@/crs/CrsBounds";
+import type { ResolutionStep } from "@/tilematrixset/types";
 
-import CustomTileMatrixSet from "@/proj/CustomTileMatrixSet";
+import CustomTileMatrixSet from "@/tilematrixset/CustomTileMatrixSet";
 import {
   STANDARD_ZOOM_LEVEL_1_25000_MAP,
   SWISS_ZOOM_LEVEL_1_25000_MAP,
-} from "@/proj/TileMatrixSet";
+} from "@/tilematrixset/TileMatrixSet";
 
 /**
  * Resolutions for each LV95 zoom level, from 0 to 13
@@ -119,6 +121,10 @@ export const SWISSTOPO_MAX_ZOOM_LEVEL: number =
  * @see https://wiki.openstreetmap.org/wiki/Zoom_levels
  */
 export default class SwissTileMatrixSet extends CustomTileMatrixSet {
+  constructor(crs: Crs & { bounds: CrsBounds }) {
+    super({ crs, usesMercatorPyramid: false });
+  }
+
   getResolutionSteps(): ResolutionStep[] {
     return SWISSTOPO_TILEGRID_RESOLUTIONS.map((resolution) => {
       const zoom: number | undefined =
@@ -240,10 +246,6 @@ export default class SwissTileMatrixSet extends CustomTileMatrixSet {
     }
     // otherwise, we return the zoom level corresponding to the greatest resolution available
     return 0;
-  }
-
-  roundCoordinateValue(value: number): number {
-    return round(value, 2);
   }
 
   /**

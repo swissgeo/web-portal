@@ -5,11 +5,12 @@ import type { ViewOptions } from "ol/View";
 import TileGrid from "ol/tilegrid/TileGrid";
 import WMTSTileGrid from "ol/tilegrid/WMTS";
 
-import { LV95 } from "@/proj";
-import { LV95_RESOLUTIONS } from "@/proj/SwissTileMatrixSet";
+import { LV95 } from "@/crs";
+import { LV95_TILE_MATRIX_SET } from "@/tilematrixset";
+import { LV95_RESOLUTIONS } from "@/tilematrixset/SwissTileMatrixSet";
 
 function indexOfMaxResolution(layerMaxResolution: number): number {
-  const resolutionSteps = LV95.getResolutionSteps();
+  const resolutionSteps = LV95_TILE_MATRIX_SET.getResolutionSteps();
   const matchResolutionStep = resolutionSteps.find(
     (step) => step.resolution === layerMaxResolution,
   );
@@ -21,9 +22,11 @@ function indexOfMaxResolution(layerMaxResolution: number): number {
 
 export function getLV95WMSTileGrid(): TileGrid {
   return new TileGrid({
-    resolutions: LV95.getResolutionSteps().map((step) => step.resolution),
+    resolutions: LV95_TILE_MATRIX_SET.getResolutionSteps().map(
+      (step) => step.resolution,
+    ),
     extent: LV95.bounds.flatten,
-    origin: LV95.getTileOrigin(),
+    origin: LV95_TILE_MATRIX_SET.getTileOrigin(),
     tileSize: 512,
   });
 }
@@ -35,13 +38,13 @@ export function getLV95WMSTileGrid(): TileGrid {
  */
 export function getLV95WMTSTileGrid(maxResolution = 0.25): WMTSTileGrid {
   const maxResolutionIndex = indexOfMaxResolution(maxResolution);
-  let resolutionSteps = LV95.getResolutionSteps();
+  let resolutionSteps = LV95_TILE_MATRIX_SET.getResolutionSteps();
   if (resolutionSteps.length > maxResolutionIndex) {
     resolutionSteps = resolutionSteps.slice(0, maxResolutionIndex + 1);
   }
   return new WMTSTileGrid({
     resolutions: resolutionSteps.map((step) => step.resolution),
-    origin: LV95.getTileOrigin(),
+    origin: LV95_TILE_MATRIX_SET.getTileOrigin(),
     matrixIds: resolutionSteps.map((_, index) => index.toString()),
     extent: LV95.bounds?.flatten,
   });
@@ -51,7 +54,7 @@ export function getLV95ViewConfig(): ViewOptions {
   return {
     projection: LV95.epsg,
     center: LV95.bounds.center,
-    zoom: LV95.getDefaultZoom(),
+    zoom: LV95_TILE_MATRIX_SET.getDefaultZoom(),
     minResolution: LV95_RESOLUTIONS[LV95_RESOLUTIONS.length - 1],
     resolutions: LV95_RESOLUTIONS,
     extent: LV95.bounds.flatten,

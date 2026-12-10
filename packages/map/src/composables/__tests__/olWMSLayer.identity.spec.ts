@@ -12,7 +12,8 @@ vi.mock("@/composables/useAddLayerToMap.composable", () => ({
 
 vi.mock("@/stores/position", () => ({
   default: () => ({
-    projection: { epsg: "EPSG:3857", usesMercatorPyramid: true },
+    projection: { epsg: "EPSG:3857" },
+    tileMatrixSet: { usesMercatorPyramid: true },
   }),
 }));
 

@@ -1,14 +1,20 @@
-import type { TileMatrixSet, SingleCoordinate } from "@swissgeo/coordinates";
+import type {
+  Crs,
+  SingleCoordinate,
+  TileMatrixSet,
+} from "@swissgeo/coordinates";
 import type { ActionDispatcher } from "@swissgeo/shared/action-dispatcher";
 import type { EventsKey } from "ol/events";
 import type { default as olMap } from "ol/Map";
 
 import {
   LV95,
+  LV95_TILE_MATRIX_SET,
   SwissTileMatrixSet,
   WGS84,
   constants,
-  getCoordinateSystemByEpsg,
+  getCrsByEpsg,
+  getTileMatrixSetByEpsg,
 } from "@swissgeo/coordinates";
 import log, { LogPreDefinedColor } from "@swissgeo/log";
 import { isNumber } from "@swissgeo/numbers";
@@ -28,7 +34,8 @@ import { normalizeAngle } from "@/utils/normalizeAngle";
 
 import { useOlMapPosition } from "../composables/useOlMapPosition";
 
-export const DEFAULT_PROJECTION: TileMatrixSet = LV95;
+export const DEFAULT_PROJECTION: Crs = LV95;
+export const DEFAULT_TILE_MATRIX_SET: TileMatrixSet = LV95_TILE_MATRIX_SET;
 export const DEFAULT_FORMAT = LV95Format;
 
 const MIN_ZOOM = constants.SWISSTOPO_MIN_ZOOM_LEVEL;
@@ -47,7 +54,11 @@ const usePositionStore = defineStore("position", () => {
   );
   const autoRotation = ref(false);
   const projection = computed(
-    () => getCoordinateSystemByEpsg(projectionEpsg.value) ?? DEFAULT_PROJECTION,
+    () => getCrsByEpsg(projectionEpsg.value) ?? DEFAULT_PROJECTION,
+  );
+  const tileMatrixSet = computed(
+    () =>
+      getTileMatrixSetByEpsg(projectionEpsg.value) ?? DEFAULT_TILE_MATRIX_SET,
   );
 
   // when importing a state, the view might not be initialized yet
@@ -57,7 +68,10 @@ const usePositionStore = defineStore("position", () => {
   const _rotationCache = ref([]);
   const _centerCache = ref([]);
 
-  const { zoom, rotation, center } = useOlMapPosition(autoRotation, projection);
+  const { zoom, rotation, center } = useOlMapPosition(
+    autoRotation,
+    tileMatrixSet,
+  );
 
   const centerEpsg4326 = computed<SingleCoordinate | undefined>(() => {
     if (!center.value) {
@@ -77,7 +91,7 @@ const usePositionStore = defineStore("position", () => {
   const resolution = computed(() =>
     zoom.value === undefined || !center.value
       ? undefined
-      : projection.value.getResolutionForZoom(zoom.value, center.value),
+      : tileMatrixSet.value.getResolutionForZoom(zoom.value, center.value),
   );
 
   function setDisplayedFormat(
@@ -110,7 +124,7 @@ const usePositionStore = defineStore("position", () => {
       return false;
     }
     view.animate({
-      zoom: projection.value.roundZoomLevel(newZoom),
+      zoom: tileMatrixSet.value.roundZoomLevel(newZoom),
       duration: 200,
     });
     return true;
@@ -126,9 +140,9 @@ const usePositionStore = defineStore("position", () => {
     // currently only support SwissTileMatrixSet, we can safely ignore this.
     // istanbul ignore next
     const rounded =
-      projection.value instanceof SwissTileMatrixSet
-        ? projection.value.roundZoomLevel(zoom.value, true)
-        : projection.value.roundZoomLevel(zoom.value);
+      tileMatrixSet.value instanceof SwissTileMatrixSet
+        ? tileMatrixSet.value.roundZoomLevel(zoom.value, true)
+        : tileMatrixSet.value.roundZoomLevel(zoom.value);
 
     setZoom(Math.min(rounded + 1, MAX_ZOOM), dispatcher);
   }
@@ -143,9 +157,9 @@ const usePositionStore = defineStore("position", () => {
     // currently only support SwissTileMatrixSet, we can safely ignore this.
     // istanbul ignore next
     const rounded =
-      projection.value instanceof SwissTileMatrixSet
-        ? projection.value.roundZoomLevel(zoom.value, true)
-        : projection.value.roundZoomLevel(zoom.value);
+      tileMatrixSet.value instanceof SwissTileMatrixSet
+        ? tileMatrixSet.value.roundZoomLevel(zoom.value, true)
+        : tileMatrixSet.value.roundZoomLevel(zoom.value);
 
     setZoom(Math.max(rounded - 1, MIN_ZOOM), dispatcher);
   }
@@ -242,7 +256,7 @@ const usePositionStore = defineStore("position", () => {
 
   function $reset(dispatcher: ActionDispatcher): void {
     setCenter(DEFAULT_PROJECTION.bounds.center, dispatcher);
-    setZoom(DEFAULT_PROJECTION.getDefaultZoom(), dispatcher);
+    setZoom(DEFAULT_TILE_MATRIX_SET.getDefaultZoom(), dispatcher);
     setRotation(0, dispatcher);
     setDisplayedFormat(DEFAULT_FORMAT, dispatcher);
   }
@@ -346,6 +360,7 @@ const usePositionStore = defineStore("position", () => {
     autoRotation,
     center,
     projection,
+    tileMatrixSet,
     centerEpsg4326,
     resolution,
     setDisplayedFormat,

@@ -1,12 +1,8 @@
-import type { TileMatrixSet } from "@swissgeo/coordinates";
+import type { Crs } from "@swissgeo/coordinates";
 import type { NormalizedExtent } from "@swissgeo/shared";
 import type { Feature, FeatureCollection, Geometry } from "geojson";
 
-import {
-  allCoordinateSystems,
-  extentUtils,
-  WGS84,
-} from "@swissgeo/coordinates";
+import { allCrs, extentUtils, WGS84 } from "@swissgeo/coordinates";
 import log from "@swissgeo/log";
 import {
   bbox,
@@ -28,7 +24,7 @@ import { reproject } from "reproject";
  * `crs` property to tell the frontend the base projection.
  */
 
-export interface FeatureCollectionWithCRS extends FeatureCollection {
+export interface FeatureCollectionWithCrs extends FeatureCollection {
   crs?: {
     type: "name";
 
@@ -54,18 +50,18 @@ export interface FeatureCollectionWithCRS extends FeatureCollection {
  *   none were set in the GeoJSON data, meaning it is described with WGS84)
  */
 export function reprojectGeoJsonData(
-  geoJsonData: FeatureCollectionWithCRS,
-  toProjection: TileMatrixSet,
-  fromProjection?: TileMatrixSet,
+  geoJsonData: FeatureCollectionWithCrs,
+  toProjection: Crs,
+  fromProjection?: Crs,
 ): FeatureCollection | undefined {
   if (!geoJsonData) {
     return undefined;
   }
-  const matchingProjection: TileMatrixSet =
+  const matchingProjection: Crs =
     // if the GeoJSON describes a CRS (projection) we grab it so that we can reproject on the fly if needed
 
-    allCoordinateSystems.find(
-      (coordinateSystem: TileMatrixSet) =>
+    allCrs.find(
+      (coordinateSystem: Crs) =>
         coordinateSystem.epsg === geoJsonData.crs?.properties?.name,
     ) ??
     // if no projection is given by the GeoJSON we use the one given as param
@@ -99,10 +95,10 @@ export function reprojectGeoJsonData(
  */
 export function reprojectGeoJsonGeometry(
   geometry: Geometry,
-  toProjection: TileMatrixSet,
-  fromProjection?: TileMatrixSet,
+  toProjection: Crs,
+  fromProjection?: Crs,
 ): Geometry {
-  const matchingProjection: TileMatrixSet =
+  const matchingProjection: Crs =
     // GeoJSONs don't give CRS anymore, since some later revision (see https://datatracker.ietf.org/doc/html/rfc7946#appendix-B.1)
     fromProjection ??
     // if nothing is found in the GeoJSON or the param value, we default to WGS84
@@ -128,7 +124,7 @@ export function reprojectGeoJsonGeometry(
  */
 export function transformIntoTurfEquivalent(
   geometry: Geometry,
-  fromProjection?: TileMatrixSet,
+  fromProjection?: Crs,
 ): Feature | undefined {
   const geometryWGS84 = reprojectGeoJsonGeometry(
     geometry.type === "GeometryCollection" ? geometry.geometries[0] : geometry,

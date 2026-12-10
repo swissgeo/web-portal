@@ -17,9 +17,9 @@ import {
 import { sortBy } from "es-toolkit/compat";
 
 import type { SingleCoordinate } from "@/coordinatesUtils";
-import type { CoordinatesChunk } from "@/proj/types";
+import type { CoordinatesChunk } from "@/crs/types";
 
-interface CoordinateSystemBoundsProps {
+interface CrsBoundsProps {
   lowerX: number;
   upperX: number;
   lowerY: number;
@@ -62,13 +62,13 @@ function reassembleLineSegments(
 }
 
 /**
- * Representation of boundaries of a coordinate system (also sometime called extent)
+ * Representation of boundaries of a CRS (also sometime called extent)
  *
  * It is expressed by the most bottom left points possible / top right point possible, meaning that
- * a combination of these two gives us the area in which the coordinate system can produce valid
+ * a combination of these two gives us the area in which the CRS can produce valid
  * coordinates
  */
-export default class CoordinateSystemBounds {
+export default class CrsBounds {
   public readonly lowerX: number;
   public readonly upperX: number;
   public readonly lowerY: number;
@@ -93,7 +93,7 @@ export default class CoordinateSystemBounds {
    *   the natural center of those bounds). If no custom center is given, the center will be
    *   calculated relative to the bounds.
    */
-  constructor(args: CoordinateSystemBoundsProps) {
+  constructor(args: CrsBoundsProps) {
     const { lowerX, upperX, lowerY, upperY, customCenter } = args;
     this.lowerX = lowerX;
     this.upperX = upperX;
@@ -139,7 +139,7 @@ export default class CoordinateSystemBounds {
    * instead of returning undefined
    *
    * @param {[Number, Number][]} coordinates Coordinates `[[x1,y1],[x2,y2],...]` expressed in the
-   *   same coordinate system (projection) as the bounds
+   *   same CRS as the bounds
    * @returns {CoordinatesChunk[] | undefined}
    */
   splitIfOutOfBounds(
