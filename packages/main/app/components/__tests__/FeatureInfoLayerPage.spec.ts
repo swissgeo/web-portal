@@ -21,6 +21,7 @@ const UAccordionStub = defineComponent({
   props: {
     items: { type: Array, required: true },
     type: { type: String, default: "single" },
+    defaultValue: { type: Array, default: () => [] },
   },
   setup(props, { slots }) {
     return () => {
@@ -34,21 +35,27 @@ const UAccordionStub = defineComponent({
           },
           String(props.type),
         ),
-        ...(
-          props.items as Array<{ label?: string; defaultOpen?: boolean }>
-        ).map((item, index) =>
-          h(
-            "div",
-            {
-              key: item.label ?? index,
-              class: "accordion-item",
-              "data-testid": "feature-info-accordion-item",
-            },
-            [
-              slots.leading?.({ item, index, open: item.defaultOpen }),
-              slots.body?.({ item, index }),
-            ],
-          ),
+        ...(props.items as Array<{ label?: string; value?: string }>).map(
+          (item, index) =>
+            h(
+              "div",
+              {
+                key: item.label ?? index,
+                class: "accordion-item",
+                "data-testid": "feature-info-accordion-item",
+              },
+              [
+                slots.leading?.({
+                  item,
+                  index,
+                  // UAccordion falls back to the index as value
+                  open: props.defaultValue.includes(
+                    item.value ?? String(index),
+                  ),
+                }),
+                slots.body?.({ item, index }),
+              ],
+            ),
         ),
       ]);
     };
@@ -134,18 +141,20 @@ describe("FeatureInfoLayerPage.vue", () => {
     expect(itemsSeen[0]!.label).toBe("id-1");
   });
 
-  it("opens only the first item by default", () => {
-    mountPage([
-      makeFeatureData("a"),
-      makeFeatureData("b"),
-      makeFeatureData("c"),
-    ]);
+  it("opens a single feature at once", () => {
+    const wrapper = mountPage([makeFeatureData("a")]);
 
-    expect(itemsSeen.map((item) => item.defaultOpen)).toEqual([
-      true,
-      false,
-      false,
-    ]);
+    expect(
+      wrapper.findComponent({ name: "UAccordion" }).props("defaultValue"),
+    ).toEqual(["0"]);
+  });
+
+  it("starts with several features closed", () => {
+    const wrapper = mountPage([makeFeatureData("a"), makeFeatureData("b")]);
+
+    expect(
+      wrapper.findComponent({ name: "UAccordion" }).props("defaultValue"),
+    ).toEqual([]);
   });
 
   it("allows multiple items open at once (type=multiple)", () => {
@@ -178,7 +187,6 @@ describe("FeatureInfoLayerPage.vue", () => {
 
     expect(itemsSeen).toHaveLength(1);
     expect(itemsSeen[0]!.featureData!.featureId).toBe("new-1");
-    expect(itemsSeen[0]!.defaultOpen).toBe(true);
   });
 
   it("renders no items for an empty feature list", () => {
@@ -193,12 +201,16 @@ describe("FeatureInfoLayerPage.vue", () => {
   });
 
   it("points the chevron down on open items and right on closed ones", () => {
-    const wrapper = mountPage([makeFeatureData("a"), makeFeatureData("b")]);
+    const single = mountPage([makeFeatureData("a")]);
+    const several = mountPage([makeFeatureData("a"), makeFeatureData("b")]);
 
+    expect(single.find("[data-testid='chevron']").attributes("data-icon")).toBe(
+      "i-lucide-chevron-down",
+    );
     expect(
-      wrapper
+      several
         .findAll("[data-testid='chevron']")
         .map((icon) => icon.attributes("data-icon")),
-    ).toEqual(["i-lucide-chevron-down", "i-lucide-chevron-right"]);
+    ).toEqual(["i-lucide-chevron-right", "i-lucide-chevron-right"]);
   });
 });

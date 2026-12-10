@@ -23,7 +23,6 @@ const accordionItems: Ref<AccordionItem[]> = computed(() =>
       // Some providers send an empty label
       label: featureData.label || featureData.featureId,
       featureData,
-      defaultOpen: index === 0,
     };
   }),
 );
@@ -33,10 +32,12 @@ const accordionItems: Ref<AccordionItem[]> = computed(() =>
   <div v-if="isLayerError" class="ps-7.5 pt-0.5">
     <FeatureInfoContent :feature-data="featuresData[0]!" />
   </div>
+  <!-- A single feature opens at once, several start closed so all their names fit -->
   <UAccordion
     v-else
     :items="accordionItems"
     type="multiple"
+    :default-value="accordionItems.length === 1 ? ['0'] : []"
     :ui="{
       root: 'flex flex-col gap-0.5 ps-7.5 pt-0.5',
       // A closed feature looks like a closed layer (FeatureInfo.vue)

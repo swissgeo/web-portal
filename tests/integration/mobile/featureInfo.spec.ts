@@ -65,13 +65,11 @@ test.describe("mobile feature info", () => {
     await mockFeaturePopup(page, 500, "Internal Server Error");
     await page.getByTestId("ol-map").tap();
 
+    // A single object opens at once
     const sections = page.getByTestId("feature-info-sections");
-    await sections
-      .getByRole("button", { name: "Bern" })
-      .tap({ timeout: 15_000 });
-    await expect(sections).toContainText(
-      "Informationen konnten nicht geladen werden.",
-    );
+    await expect(
+      sections.getByText("Informationen konnten nicht geladen werden."),
+    ).toBeVisible({ timeout: 15_000 });
   });
 
   test("a long press opens the position popup and no feature info", async ({

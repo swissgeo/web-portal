@@ -40,11 +40,11 @@ test.describe("desktop feature info", () => {
   test("shows the information of the clicked object", async ({ page }) => {
     await page.getByTestId("ol-map").click();
 
+    // A single object opens at once
     const popover = page.getByTestId("feature-info-popover");
-    await popover
-      .getByRole("button", { name: "Bern" })
-      .click({ timeout: 15_000 });
-    await expect(popover).toContainText("Feature content");
+    await expect(popover.getByText("Feature content")).toBeVisible({
+      timeout: 15_000,
+    });
   });
 
   test("does not render information that contains JavaScript", async ({
@@ -58,12 +58,11 @@ test.describe("desktop feature info", () => {
     await page.getByTestId("ol-map").click();
 
     const popover = page.getByTestId("feature-info-popover");
-    await popover
-      .getByRole("button", { name: "Bern" })
-      .click({ timeout: 15_000 });
-    await expect(popover).toContainText(
-      "Für dieses Objekt werden Informationen noch nicht unterstützt.",
-    );
+    await expect(
+      popover.getByText(
+        "Für dieses Objekt werden Informationen noch nicht unterstützt.",
+      ),
+    ).toBeVisible({ timeout: 15_000 });
     await expect(popover).not.toContainText("Feature content");
   });
 });
