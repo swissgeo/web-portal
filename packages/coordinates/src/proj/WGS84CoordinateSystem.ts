@@ -1,9 +1,14 @@
 import { round } from "@swissgeo/numbers";
+import proj4 from "proj4";
 
 import type { SingleCoordinate } from "@/coordinatesUtils";
 
 import { PIXEL_LENGTH_IN_M_AT_ZOOM_ZERO_WITH_256PX_TILES } from "@/proj/CoordinateSystem";
 import CoordinateSystemBounds from "@/proj/CoordinateSystemBounds";
+import {
+  ECH_0056_BOUNDS,
+  LV95_PROJ4_DEFINITION,
+} from "@/proj/LV95CoordinateSystem";
 import StandardCoordinateSystem from "@/proj/StandardCoordinateSystem";
 
 export default class WGS84CoordinateSystem extends StandardCoordinateSystem {
@@ -11,7 +16,11 @@ export default class WGS84CoordinateSystem extends StandardCoordinateSystem {
     super({
       epsgNumber: 4326,
       label: "WGS 84 (lat/lon)",
-      // matrix comes from https://epsg.io/4326.proj4
+      /**
+       * longlat: geographic coordinates on the WGS84 datum, as defined by EPSG:4326
+       *
+       * @see https://epsg.org/crs_4326/WGS-84.html
+       */
       proj4transformationMatrix:
         "+proj=longlat +datum=WGS84 +no_defs +type=proj",
       bounds: new CoordinateSystemBounds({
@@ -19,8 +28,11 @@ export default class WGS84CoordinateSystem extends StandardCoordinateSystem {
         upperX: 180.0,
         lowerY: -90.0,
         upperY: 90.0,
-        // center of LV95's extent transformed with epsg.io website
-        customCenter: [8.239436, 46.832259],
+        customCenter: proj4(
+          LV95_PROJ4_DEFINITION,
+          "EPSG:4326",
+          ECH_0056_BOUNDS.center,
+        ),
       }),
       usesMercatorPyramid: true,
     });

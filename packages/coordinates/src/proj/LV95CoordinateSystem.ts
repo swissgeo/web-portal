@@ -1,34 +1,38 @@
 import CoordinateSystemBounds from "@/proj/CoordinateSystemBounds";
 import SwissCoordinateSystem from "@/proj/SwissCoordinateSystem";
 
+/**
+ * Extent of the eCH-0056 standard. As of 2026-12-10, the current version (4.1.0) has wrong values,
+ * these are the values of an upcoming revision.
+ *
+ * @see https://www.ech.ch/de/ech/ech-0056
+ */
+export const ECH_0056_BOUNDS = new CoordinateSystemBounds({
+  lowerX: 2420000,
+  upperX: 2900000,
+  lowerY: 1030000,
+  upperY: 1350000,
+});
+
+/**
+ * somerc: Swiss oblique Mercator projection, on the Bessel ellipsoid.
+ * - lat_0, lon_0, k_0, x_0, y_0: from the EPSG:2056 definition [1]
+ * - towgs84: from the EPSG transformation from CH1903+ (the datum of LV95) to WGS84 [2]
+ *
+ * @see [1] https://epsg.org/crs_2056/CH1903-LV95.html
+ * @see [2] https://epsg.org/transformation_1676/CH1903-to-WGS-84-1.html
+ */
+export const LV95_PROJ4_DEFINITION =
+  "+proj=somerc +lat_0=46.9524055555556 +lon_0=7.43958333333333 +k_0=1 +x_0=2600000 +y_0=1200000 +ellps=bessel +towgs84=674.374,15.056,405.346,0,0,0,0 +units=m +no_defs +type=crs";
+
 export default class LV95CoordinateSystem extends SwissCoordinateSystem {
   constructor() {
     super({
       epsgNumber: 2056,
       label: "CH1903+ / LV95",
       technicalName: "LV95",
-      // matrix is coming fom https://epsg.io/2056.proj4
-      proj4transformationMatrix:
-        "+proj=somerc +lat_0=46.9524055555556 +lon_0=7.43958333333333 +k_0=1 +x_0=2600000 +y_0=1200000 +ellps=bessel +towgs84=674.374,15.056,405.346,0,0,0,0 +units=m +no_defs +type=crs",
-      /**
-       * This can be used to constrain OpenLayers (or another mapping framework) to only ask
-       * for tiles that are within the extent. It should remove, for instance, the big white
-       * zone that is around the pixelkarte-farbe.
-       *
-       * Values are a ripoff of mf-geoadmin3 (see link below) and are not technically the
-       * mathematical bounds of the system, but the limit at which we do not serve data
-       * anymore.
-       *
-       * Those are coordinates expressed in EPSG:2056 (or LV95)
-       *
-       * @see https://github.com/geoadmin/mf-geoadmin3/blob/0ec560069e93fdceb54ce126a3c2d0ef23a50f45/mk/config.mk#L140
-       */
-      bounds: new CoordinateSystemBounds({
-        lowerX: 2420000,
-        upperX: 2900000,
-        lowerY: 1030000,
-        upperY: 1350000,
-      }),
+      proj4transformationMatrix: LV95_PROJ4_DEFINITION,
+      bounds: ECH_0056_BOUNDS,
       usesMercatorPyramid: false,
     });
   }
