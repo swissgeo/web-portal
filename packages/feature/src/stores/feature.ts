@@ -9,9 +9,16 @@ import type {
   WmsFeatureInfoCapability,
 } from "@/types";
 
+interface HoveredFeature {
+  layerUuid: string;
+  featureId: string;
+}
+
 export const useFeaturesStore = defineStore("features", () => {
   const selectedFeaturesByUuid = ref<Record<string, FeatureData[]>>({});
   const preSelectedFeaturesByUuid = ref<Record<string, IdentifyFeature[]>>({});
+  /** The feature under the mouse in the feature info list, drawn stronger on the map */
+  const hoveredFeature = ref<HoveredFeature>();
   /**
    * For each layer, its feature info capabilities. Only populated by queryable
    * WMS layers.
@@ -34,6 +41,9 @@ export const useFeaturesStore = defineStore("features", () => {
                 properties: {
                   layerUuid,
                   featureId: feature.featureId,
+                  isHovered:
+                    hoveredFeature.value?.layerUuid === layerUuid &&
+                    hoveredFeature.value.featureId === feature.featureId,
                 },
               };
             }),
@@ -62,7 +72,20 @@ export const useFeaturesStore = defineStore("features", () => {
     () => Object.keys(selectedFeaturesByUuid.value).length > 0,
   );
 
+  function setHoveredFeature(feature: HoveredFeature | undefined): void {
+    const current = hoveredFeature.value;
+    // The map draws the selection again on each change, so the same feature changes nothing
+    if (
+      feature?.layerUuid === current?.layerUuid &&
+      feature?.featureId === current?.featureId
+    ) {
+      return;
+    }
+    hoveredFeature.value = feature;
+  }
+
   function setSelection(featuresPerLayer: Record<string, FeatureData[]>): void {
+    hoveredFeature.value = undefined;
     selectedFeaturesByUuid.value = Object.fromEntries(
       Object.entries(featuresPerLayer).filter(
         ([, features]) => features.length > 0,
@@ -114,11 +137,13 @@ export const useFeaturesStore = defineStore("features", () => {
 
   function $reset(): void {
     selectedFeaturesByUuid.value = {};
+    hoveredFeature.value = undefined;
   }
 
   return {
     selectedFeaturesByUuid,
     wmsCapabilitiesByUuid,
+    hoveredFeature,
     // GETTERS
     getFeaturesGeoJSON,
     getShareableFeaturesIdsByUuid,
@@ -128,6 +153,7 @@ export const useFeaturesStore = defineStore("features", () => {
     addFeaturePreselection,
     consumeFeaturePreselection,
     setSelection,
+    setHoveredFeature,
     $reset,
     getWmsCapability,
     setWmsCapability,

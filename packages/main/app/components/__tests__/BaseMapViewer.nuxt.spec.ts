@@ -477,6 +477,22 @@ describe("BaseMapViewer", () => {
       ]);
     });
 
+    it("gives the feature hovered in the list a thicker outline", async () => {
+      seedSelection();
+
+      const wrapper = await createWrapper();
+      const mapLibreStyle = getMapLayersProp(wrapper).at(-1)!.mapLibreStyle as {
+        layers: Array<{ type: string; paint: Record<string, unknown> }>;
+      };
+
+      // MapLibre "case": the hovered value first, then the normal value
+      const lineWidth = mapLibreStyle.layers.find(
+        (layer) => layer.type === "line",
+      )!.paint["line-width"] as [string, unknown, number, number];
+      expect(lineWidth.slice(0, 2)).toEqual(["case", ["get", "isHovered"]]);
+      expect(lineWidth[2]).toBeGreaterThan(lineWidth[3]);
+    });
+
     it("adds no highlight layer without a selection", async () => {
       const wrapper = await createWrapper();
 
