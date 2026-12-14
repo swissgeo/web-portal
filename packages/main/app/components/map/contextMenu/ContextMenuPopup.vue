@@ -73,17 +73,15 @@ watch(
         class="pointer-events-auto mt-2.5 w-full"
         data-testid="context-menu-desktop"
         :close="{
-          color: 'neutral',
-          variant: 'link',
+          color: 'primary',
+          variant: 'ghost',
           size: 'xs',
           square: true,
         }"
         :ui="{
           root: 'max-h-96 overflow-y-auto overscroll-contain rounded-md p-4 pb-8',
-          title:
-            'font-semibold text-highlighted border-b border-default pb-4 text-base',
+          title: 'font-semibold text-highlighted border-b border-default pb-4',
           description: 'mt-2',
-          close: 'text-accent',
         }"
         @update:open="close"
         @click.stop
@@ -130,7 +128,7 @@ watch(
       hasCloseButton
       @close="close"
     >
-      <div class="p-4 pt-0 md:pt-4" data-testid="context-menu-drawer">
+      <div class="p-4" data-testid="context-menu-drawer">
         <ContextMenuPopupContent :coordinate :enabled="isPositionAvailable" />
       </div>
     </ResponsivePanel>
