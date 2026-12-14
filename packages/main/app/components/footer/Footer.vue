@@ -126,7 +126,10 @@ const wrapperClasses = computed(() => {
         v-bind="btn"
         color="primary"
         class="h-14 w-28"
-        :ui="{ base: 'flex flex-col' }"
+        :ui="{
+          base: 'flex flex-col justify-center gap-0 px-0 py-0',
+          label: 'text-center leading-tight whitespace-normal!',
+        }"
       />
     </div>
   </template>
