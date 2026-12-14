@@ -8,6 +8,8 @@ import { LAYER_ERROR_FEATURE_ID } from "@swissgeo/feature";
 
 import FeatureInfoContent from "@/components/featuresinfo/FeatureInfoContent.vue";
 
+const { t } = useI18n();
+
 const { featuresData } = defineProps<{
   featuresData: FeatureData[];
 }>();
@@ -20,10 +22,10 @@ const isLayerError = computed(
 const accordionItems: Ref<AccordionItem[]> = computed(() =>
   featuresData.map((featureData, index) => {
     return {
-      // Some providers send an empty label
-      label: featureData.label || featureData.featureId,
+      // A feature without a name of its own is named by its number
+      label:
+        featureData.label || t("featureInfo.object", { number: index + 1 }),
       featureData,
-      defaultOpen: index === 0,
     };
   }),
 );
@@ -33,14 +35,18 @@ const accordionItems: Ref<AccordionItem[]> = computed(() =>
   <div v-if="isLayerError" class="ps-7.5 pt-0.5">
     <FeatureInfoContent :feature-data="featuresData[0]!" />
   </div>
+  <!-- A single feature opens at once, several start closed so all their names fit -->
   <UAccordion
     v-else
     :items="accordionItems"
     type="multiple"
+    :default-value="accordionItems.length === 1 ? ['0'] : []"
     :ui="{
       root: 'flex flex-col gap-0.5 ps-7.5 pt-0.5',
-      item: 'rounded-md border-b-0 hover:bg-warning/10 data-[state=open]:bg-elevated data-[state=open]:hover:bg-warning/10',
-      trigger: 'py-1 ps-1 pe-2',
+      // A closed feature looks like a closed layer (FeatureInfo.vue)
+      item: 'rounded-md border-b-0 data-[state=open]:bg-elevated',
+      trigger:
+        'rounded-md py-1 ps-1 pe-2 text-accent hover:bg-accent-50 data-[state=open]:text-accent-active dark:hover:bg-accent-800',
       body: 'px-2 pb-2 text-xs',
       trailingIcon: 'hidden',
     }"

@@ -693,6 +693,7 @@
     "noInformation": "Nessuna informazione disponibile.",
     "notAvailable": "Non è stato possibile caricare le informazioni.",
     "notSupported": "Le informazioni per questo oggetto non sono ancora supportate.",
+    "object": "Oggetto {number}",
     "popupTitle": "Informazioni sull'oggetto",
     "close": "Chiudi le informazioni sull'oggetto",
     "expand": "Ingrandisci le informazioni sull'oggetto",

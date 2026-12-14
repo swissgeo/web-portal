@@ -34,8 +34,9 @@ const layerItems: Ref<AccordionItem[]> = computed(() =>
       root: 'flex flex-col gap-2',
       item: 'border-b-0',
       trailingIcon: 'hidden',
+      // Colours from Figma, same as the catalog tree (LayerCatalogTree.vue)
       trigger:
-        'py-1 ps-1 pe-2 text-muted hover:bg-elevated data-[state=open]:text-highlighted',
+        'rounded-md py-1 ps-1 pe-2 text-accent hover:bg-accent-50 data-[state=open]:text-accent-active dark:hover:bg-accent-800',
     }"
     data-testid="feature-info-sections"
   >

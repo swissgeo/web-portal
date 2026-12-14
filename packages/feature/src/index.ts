@@ -16,4 +16,5 @@ export {
   createIdentifyResponse,
   getPopupFromIdentifyFeature,
 } from "@/selectFeatures";
+export type { GmlReader, SelectFeaturesOptions } from "@/selectFeatures";
 export { useFeaturesStore } from "@/stores/feature";

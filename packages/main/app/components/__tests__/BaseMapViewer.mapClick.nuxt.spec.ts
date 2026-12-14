@@ -11,14 +11,17 @@ import BaseMapViewer from "../BaseMapViewer.vue";
 
 const DISTRIBUTION_URL = "https://example.test/distributions";
 
-const { featureState, isDesktop, recenterAboveDrawer, toastAdd } = vi.hoisted(
-  () => ({
-    featureState: { hasSelectedFeatures: false, isFeatureInfoEnabled: true },
+const { featureState, isDesktop, recenterAboveDrawer, toastAdd } =
+  await vi.hoisted(async () => ({
+    // Reactive, so the drawer reacts when a request ends
+    featureState: (await import("vue")).reactive({
+      hasSelectedFeatures: false,
+      isFeatureInfoEnabled: true,
+    }),
     isDesktop: { value: true },
     recenterAboveDrawer: vi.fn(),
     toastAdd: vi.fn(),
-  }),
-);
+  }));
 
 mockNuxtImport("useIsDesktop", () => () => isDesktop);
 mockNuxtImport("useToaster", () => () => ({ add: toastAdd }));
@@ -220,7 +223,7 @@ describe("BaseMapViewer — map click abort handling", () => {
 
     mapModule.vm.$emit("map-click", clickEvent());
     await vi.waitFor(() => expect(selectFeaturesSpy).toHaveBeenCalledTimes(1));
-    const firstSignal = selectFeaturesSpy.mock.calls[0]![5] as AbortSignal;
+    const firstSignal = selectFeaturesSpy.mock.calls[0]![4]!.abortSignal!;
     expect(firstSignal.aborted).toBe(false);
 
     mapModule.vm.$emit("map-click", clickEvent());
@@ -232,13 +235,12 @@ describe("BaseMapViewer — map click abort handling", () => {
     const extent = secondCall[0];
     const epsgNumber = secondCall[1];
     const sources = secondCall[3];
-    const limit = secondCall[4];
-    const secondSignal = secondCall[5] as AbortSignal;
+    const { limit, abortSignal: secondSignal } = secondCall[4]!;
     expect(extent).toEqual(clickEvent().extent);
     expect(epsgNumber).toBe(2056);
     expect(limit).toBe(10);
     expect(secondSignal).not.toBe(firstSignal);
-    expect(secondSignal.aborted).toBe(false);
+    expect(secondSignal!.aborted).toBe(false);
     // layer-1 and layer-2 both pass the filter
     expect(sources).toHaveLength(2);
     expect(sources[0]).toMatchObject({
@@ -252,7 +254,7 @@ describe("BaseMapViewer — map click abort handling", () => {
     wrapper.getComponent(MapModuleStub).vm.$emit("map-click", clickEvent());
 
     await vi.waitFor(() => expect(selectFeaturesSpy).toHaveBeenCalledTimes(1));
-    const signal = selectFeaturesSpy.mock.calls[0]![5] as AbortSignal;
+    const signal = selectFeaturesSpy.mock.calls[0]![4]!.abortSignal!;
     expect(signal).toBeInstanceOf(AbortSignal);
     expect(signal.aborted).toBe(false);
   });
@@ -494,6 +496,7 @@ describe("BaseMapViewer — feature info on mobile", () => {
     setAllLayersVisible();
     isDesktop.value = false;
     featureState.isFeatureInfoEnabled = true;
+    featureState.hasSelectedFeatures = false;
     selectFeaturesSpy.mockImplementation(() => {
       featureState.hasSelectedFeatures = true;
       return Promise.resolve();
@@ -515,6 +518,7 @@ describe("BaseMapViewer — feature info on mobile", () => {
     wrapper.getComponent(MapModuleStub).vm.$emit("map-click", clickEvent());
     await vi.waitFor(() => expect(selectFeaturesSpy).toHaveBeenCalledOnce());
     await flushPromises();
+    return wrapper;
   }
 
   it("moves the tapped point above the drawer when the tap has hits", async () => {
@@ -530,7 +534,7 @@ describe("BaseMapViewer — feature info on mobile", () => {
       return Promise.resolve();
     });
 
-    await tapMap();
+    const wrapper = await tapMap();
 
     expect(toastAdd).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -538,6 +542,33 @@ describe("BaseMapViewer — feature info on mobile", () => {
       }),
     );
     expect(recenterAboveDrawer).not.toHaveBeenCalled();
+    expect(wrapper.find("featuresinfo-feature-info-drawer-stub").exists()).toBe(
+      false,
+    );
+  });
+
+  it("keeps the drawer closed while the tap loads", async () => {
+    let finish: () => void = () => {};
+    selectFeaturesSpy.mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = () => {
+            featureState.hasSelectedFeatures = true;
+            resolve();
+          };
+        }),
+    );
+
+    const wrapper = await tapMap();
+
+    expect(wrapper.find("featuresinfo-feature-info-drawer-stub").exists()).toBe(
+      false,
+    );
+    finish();
+    await flushPromises();
+    expect(wrapper.find("featuresinfo-feature-info-drawer-stub").exists()).toBe(
+      true,
+    );
   });
 
   it("shows a toast when the feature info flag is off", async () => {
