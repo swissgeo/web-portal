@@ -192,7 +192,7 @@ describe("useOlGeoJSONLayer", () => {
     expect(stylefunctionMock).not.toHaveBeenCalled();
   });
 
-  it("calls reprojectGeoJsonData with correct projection", async () => {
+  it("calls reprojectGeoJsonData with correct CRS", async () => {
     const { reprojectGeoJsonData } = await import("@/utils/geoJsonUtils");
     const layer: Ref<GeoJSONLayer> = ref(makeGeoJSONLayer());
     const olMap = ref(undefined);
@@ -209,7 +209,7 @@ describe("useOlGeoJSONLayer", () => {
 
     expect(reprojectGeoJsonData).toHaveBeenCalledWith(
       expect.anything(),
-      mockPositionStore.projection,
+      mockPositionStore.crs,
     );
   });
 

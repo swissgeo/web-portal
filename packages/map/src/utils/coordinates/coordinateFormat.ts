@@ -1,11 +1,7 @@
 // Adapted from web-mapviewer coordinateFormat.js. Its counterpart, reading a coordinate out of a
 // text, lives in @swissgeo/coordinates as coordinateFromString.
 
-import type {
-  CoordinateSystem,
-  SingleCoordinate,
-  UTM,
-} from "@swissgeo/coordinates";
+import type { Crs, SingleCoordinate, UTM } from "@swissgeo/coordinates";
 
 import {
   coordinatesUtils,
@@ -31,8 +27,8 @@ export interface CoordinateFormat {
   id: string;
   /** Text shown to the user for this format */
   label: string;
-  /** Projection coordinates must be in so that it can be formated */
-  requiredInputProjection: CoordinateSystem;
+  /** CRS coordinates must be in so that they can be formatted */
+  requiredInputCrs: Crs;
   decimalPoints: number;
   /** Function that formats coordinates into a human-readable string */
   formatCallback: CoordinateFormatCallback;
@@ -46,21 +42,21 @@ const defaultCallback: CoordinateFormatCallback = (
 export const LV95Format: CoordinateFormat = {
   id: "LV95",
   label: "CH1903+ / LV95",
-  requiredInputProjection: LV95,
+  requiredInputCrs: LV95,
   decimalPoints: 2,
   formatCallback: defaultCallback,
 };
 export const LV03Format: CoordinateFormat = {
   id: "LV03",
   label: "CH1903 / LV03",
-  requiredInputProjection: LV03,
+  requiredInputCrs: LV03,
   decimalPoints: 2,
   formatCallback: defaultCallback,
 };
 export const WGS84Format: CoordinateFormat = {
   id: "WGS84",
   label: "WGS 84 (lat/lon)",
-  requiredInputProjection: WGS84,
+  requiredInputCrs: WGS84,
   decimalPoints: 5,
   formatCallback: (
     coordinates: SingleCoordinate,
@@ -76,14 +72,14 @@ export const WGS84Format: CoordinateFormat = {
 export const MercatorFormat: CoordinateFormat = {
   id: "Mercator",
   label: "WebMercator",
-  requiredInputProjection: WEBMERCATOR,
+  requiredInputCrs: WEBMERCATOR,
   decimalPoints: 2,
   formatCallback: defaultCallback,
 };
 export const UTMFormat: CoordinateFormat = {
   id: "UTM",
   label: "UTM",
-  requiredInputProjection: WGS84,
+  requiredInputCrs: WGS84,
   decimalPoints: 5,
   formatCallback: (
     coordinates: SingleCoordinate,
@@ -100,7 +96,7 @@ export const UTMFormat: CoordinateFormat = {
 export const MGRSFormat: CoordinateFormat = {
   id: "MGRS",
   label: "MGRS",
-  requiredInputProjection: WGS84,
+  requiredInputCrs: WGS84,
   decimalPoints: 5,
   formatCallback: (coordinates: SingleCoordinate): string => {
     return latLonToMGRS(coordinates[1], coordinates[0], 6)
@@ -123,25 +119,25 @@ export function getFormatById(id: string): CoordinateFormat | undefined {
 }
 
 /**
- * Format the given coordinates (represented in the given projection) to a human-readable string
+ * Format the given coordinates (represented in the given CRS) to a human-readable string
  *
  * @param format
  * @param coordinates Coordinates such as [x,y]
- * @param projection Projection used to express the coordinates
+ * @param crs CRS used to express the coordinates
  * @param withExtra Flags that when set to true will output extra information if available
  * @returns Human-readable representation of the coordinates
  */
 export default function coordinateFormat(
   format: CoordinateFormat,
   coordinates: SingleCoordinate,
-  projection: CoordinateSystem,
+  crs: Crs,
   withExtra: boolean = false,
 ): string {
   let reprojectedCoordinates = [...coordinates];
-  if (projection && projection.epsg !== format.requiredInputProjection.epsg) {
+  if (crs && crs.epsg !== format.requiredInputCrs.epsg) {
     reprojectedCoordinates = proj4(
-      projection.epsg,
-      format.requiredInputProjection.epsg,
+      crs.epsg,
+      format.requiredInputCrs.epsg,
       coordinates,
     );
   }

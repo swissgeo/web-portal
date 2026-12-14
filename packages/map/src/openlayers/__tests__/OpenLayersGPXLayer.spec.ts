@@ -6,7 +6,7 @@ import OpenLayersGPXLayer from "../OpenLayersGPXLayer.vue";
 
 vi.mock("@/stores/position", () => ({
   default: vi.fn(() => ({
-    projection: { epsg: "EPSG:2056" },
+    crs: { epsg: "EPSG:2056" },
   })),
 }));
 
