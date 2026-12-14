@@ -99,7 +99,7 @@ const wrapperClasses = computed(() => {
           close
           :ui="{
             content: 'mb-12 inset-x-0 rounded-none',
-            title: 'text-base',
+            title: 'text-base font-semibold',
           }"
           :title="t('footer.mobileNav.mapInfo')"
         >

@@ -127,14 +127,14 @@ const items = computed<NavigationMenuItem[]>(() => [
           class="px-4"
           :ui="{
             item: 'mb-4',
-            link: 'text-lg text-accent data-active:before:bg-elevated data-active:text-accent-active',
+            link: 'text-lg text-accent data-active:before:bg-accent-100 dark:data-active:before:bg-accent-800 data-active:text-accent-active',
           }"
         />
-        <div class="flex items-center border-y border-default p-4">
-          <div class="w-full">
+        <div class="flex items-center gap-4 border-y border-default px-4 py-8">
+          <div class="min-w-0 flex-1">
             <TopbarLanguageSwitcherButton size="xl" />
           </div>
-          <div class="w-full">
+          <div class="min-w-0 flex-1">
             <TopbarColorModeButton size="xl" class="w-fit" />
           </div>
         </div>
