@@ -109,8 +109,8 @@ describe("ContextMenuPopup", () => {
       "map.contextMenuPopup.title",
     );
     expect(wrapper.getComponent({ name: "UAlert" }).props("close")).toEqual({
-      color: "primary",
-      variant: "ghost",
+      color: "neutral",
+      variant: "link",
       size: "xs",
       square: true,
     });

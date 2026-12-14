@@ -32,7 +32,7 @@ const tabs = computed(() => [
     data-testid="context-menu-tabs"
     :ui="{
       trigger:
-        'data-[state=active]:text-primary-900 dark:data-[state=active]:text-primary-50 data-[state=inactive]:text-primary font-medium',
+        'data-[state=active]:text-primary-900 dark:data-[state=active]:text-primary-50 data-[state=inactive]:text-muted font-medium text-sm py-1 px-2',
       indicator: 'bg-primary-900 dark:bg-primary-50',
     }"
   >
