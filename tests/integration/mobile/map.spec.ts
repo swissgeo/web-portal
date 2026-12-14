@@ -116,6 +116,51 @@ test.describe("mobile map flows", () => {
     expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(1);
   });
 
+  test("keeps the map info panel in place above the toolbar", async ({
+    page,
+  }) => {
+    await page.getByTestId("footer-map-info").tap();
+    const panel = page.getByRole("dialog", { name: "Karteninfo" });
+    await expect(panel).toBeVisible();
+
+    const toolbar = page.getByTestId("footer-mobile-nav");
+    // The panel slides in, so wait until it rests on top of the toolbar
+    await expect
+      .poll(async () => {
+        const panelBox = await panel.boundingBox();
+        const toolbarBox = await toolbar.boundingBox();
+        if (!panelBox || !toolbarBox) {
+          return null;
+        }
+        return Math.round(panelBox.y + panelBox.height - toolbarBox.y);
+      })
+      .toBe(0);
+    const before = await panel.boundingBox();
+
+    // A touch drag down on the panel must not move it over the toolbar
+    const x = before!.x + before!.width / 2;
+    const y = before!.y + 50;
+    const pointer = (dy: number, buttons = 1) => ({
+      pointerId: 1,
+      pointerType: "touch",
+      isPrimary: true,
+      button: 0,
+      buttons,
+      clientX: x,
+      clientY: y + dy,
+    });
+    await panel.dispatchEvent("pointerdown", pointer(0));
+    for (let dy = 10; dy <= 100; dy += 10) {
+      await panel.dispatchEvent("pointermove", pointer(dy));
+    }
+    const during = await panel.boundingBox();
+    await panel.dispatchEvent("pointerup", pointer(100, 0));
+
+    expect(during!.y).toBeCloseTo(before!.y, 0);
+    await expect(panel).toBeVisible();
+    expect((await panel.boundingBox())!.y).toBeCloseTo(before!.y, 0);
+  });
+
   test("opens and closes the dataset detail view", async ({ page }) => {
     await page.getByTestId("footer-nav-catalog").tap();
 
