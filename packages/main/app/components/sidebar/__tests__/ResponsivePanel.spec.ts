@@ -25,6 +25,15 @@ const PanelContent = defineComponent({
   },
 });
 
+// The drawer and its footer teleport to the main element of the layout
+document.body.append(
+  Object.assign(document.createElement("main"), { id: "main" }),
+);
+
+function footerBar() {
+  return document.querySelector<HTMLElement>("[data-testid='panel-footer']");
+}
+
 const stubs = {
   UDrawer: {
     name: "UDrawer",
@@ -34,6 +43,7 @@ const stubs = {
       activeSnapPoint: Number,
       snapPoints: Array,
       dismissible: Boolean,
+      content: Object,
       ui: Object,
     },
     emits: ["update:open", "update:activeSnapPoint"],
@@ -41,7 +51,6 @@ const stubs = {
       <section data-testid='drawer'>
         <div data-slot='container'>
           <slot name='body' />
-          <div data-slot='footer'><slot name='footer' /></div>
         </div>
       </section>`,
   },
@@ -112,14 +121,16 @@ function layOut(
   const drawer = wrapper.get("[data-testid='drawer']").element as HTMLElement;
   const container = wrapper.get("[data-slot='container']")
     .element as HTMLElement;
-  const footer = wrapper.get("[data-slot='footer']").element as HTMLElement;
   Object.defineProperties(drawer, {
     offsetTop: { value: 96 },
     offsetHeight: { value: drawerHeight },
     getAnimations: { value: () => [] },
   });
   Object.defineProperty(container, "offsetTop", { value: 20 });
-  Object.defineProperty(footer, "offsetHeight", { value: footerHeight });
+  const footer = footerBar();
+  if (footer) {
+    Object.defineProperty(footer, "offsetHeight", { value: footerHeight });
+  }
   container.getBoundingClientRect = () => ({ top: 400 }) as DOMRect;
   setContentHeight(wrapper, contentHeight);
   return { drawer, container };
@@ -375,11 +386,10 @@ describe("ResponsivePanel.vue", () => {
     });
 
     describe("without a footer", () => {
-      // The UDrawer stub always renders a footer box, measured 100 high
       it.each`
         fitsContent | snapPoints
         ${false}    | ${[0.75, 1]}
-        ${true}     | ${["340px", 1]}
+        ${true}     | ${["240px", 1]}
       `(
         "opens as high as its content only when asked: $fitsContent",
         async ({ fitsContent, snapPoints }) => {
@@ -394,16 +404,52 @@ describe("ResponsivePanel.vue", () => {
           ).toEqual(snapPoints);
         },
       );
+
+      it("follows the drawer down to its bottom edge", async () => {
+        const wrapper = mountPanel({ fitsContent: true });
+        await flushPromises();
+        const { drawer, container } = layOut(wrapper, 2000);
+
+        drawer.dispatchEvent(new Event("pointerdown"));
+        // The drawer box ends at 96 + 608 and the container starts at 200
+        container.getBoundingClientRect = () => ({ top: 200 }) as DOMRect;
+        await new Promise(requestAnimationFrame);
+        await new Promise(requestAnimationFrame);
+        expect(container.style.height).toBe("504px");
+      });
     });
 
     describe("with a footer", () => {
-      it("shows the footer below the content", async () => {
+      it("pins the footer outside the drawer, so it does not move with it", async () => {
         const wrapper = mountPanelWithFooter();
         await nextTick();
 
+        const footer = footerBar()!;
+        expect(footer.querySelector("[data-testid='footer']")).not.toBeNull();
         expect(
-          wrapper.find("[data-slot='footer'] [data-testid='footer']").exists(),
+          wrapper.get("[data-testid='drawer']").element.contains(footer),
+        ).toBe(false);
+      });
+
+      it("stays open when the footer is used", async () => {
+        const wrapper = mountPanelWithFooter();
+        await nextTick();
+        const { onInteractOutside } = wrapper
+          .getComponent({ name: "UDrawer" })
+          .props("content") as { onInteractOutside: EventListener };
+        const isPrevented = (target: Element) => {
+          const event = new Event("pointerdown", { cancelable: true });
+          target.addEventListener("pointerdown", onInteractOutside, {
+            once: true,
+          });
+          target.dispatchEvent(event);
+          return event.defaultPrevented;
+        };
+
+        expect(
+          isPrevented(footerBar()!.querySelector("[data-testid='footer']")!),
         ).toBe(true);
+        expect(isPrevented(document.body)).toBe(false);
       });
 
       it("opens only as high as its content when that is lower", async () => {
@@ -437,17 +483,18 @@ describe("ResponsivePanel.vue", () => {
         const { drawer, container } = layOut(wrapper, 2000);
 
         drawer.dispatchEvent(new Event("pointerdown"));
-        // The drawer box ends at 96 + 608, the container starts at 200
+        // The drawer box ends at 96 + 608, the footer above it takes 100,
+        // and the container starts at 200
         container.getBoundingClientRect = () => ({ top: 200 }) as DOMRect;
         await new Promise(requestAnimationFrame);
         await new Promise(requestAnimationFrame);
-        expect(container.style.height).toBe("504px");
+        expect(container.style.height).toBe("404px");
 
         drawer.dispatchEvent(new Event("pointerup"));
         await new Promise(requestAnimationFrame);
         container.getBoundingClientRect = () => ({ top: 100 }) as DOMRect;
         await new Promise(requestAnimationFrame);
-        expect(container.style.height).toBe("504px");
+        expect(container.style.height).toBe("404px");
       });
 
       it("closes after a swipe that carries the drawer past half its height", async () => {

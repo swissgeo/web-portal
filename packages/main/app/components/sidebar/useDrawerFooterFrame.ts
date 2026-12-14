@@ -5,12 +5,13 @@ import { computed, watch } from "vue";
 
 /**
  * vaul only slides the drawer box down, so its bottom leaves the screen. This
- * keeps the drawer container ending at the visible edge, so the footer stays
- * on screen, also while the drawer moves. With few rows it also sets the
- * height of the content, so the drawer opens only as high as its content.
+ * keeps the drawer container ending at the top of the footer, which is pinned
+ * outside the drawer, also while the drawer moves. With few rows it also sets
+ * the height of the content, so the drawer opens only as high as its content.
  */
 export function useDrawerFooterFrame(
   scroller: Readonly<Ref<HTMLElement | null>>,
+  footer: Readonly<Ref<HTMLElement | null>>,
   contentSnapHeight: Ref<number | null>,
   options: {
     isEnabled: () => boolean;
@@ -26,9 +27,6 @@ export function useDrawerFooterFrame(
     scroller.value?.closest<HTMLElement>('[data-slot="container"]'),
   );
   const drawer = computed(() => container.value?.parentElement);
-  const footer = computed(() =>
-    container.value?.querySelector<HTMLElement>('[data-slot="footer"]'),
-  );
   let isPressed = false;
 
   const { resume, pause } = useRafFn(
@@ -38,9 +36,12 @@ export function useDrawerFooterFrame(
         return;
       }
       // offsetTop ignores the transform, the bounding box does not
-      const visibleBottom = drawer.value.offsetTop + drawer.value.offsetHeight;
+      const visibleBottom =
+        drawer.value.offsetTop +
+        drawer.value.offsetHeight -
+        (footer.value?.offsetHeight ?? 0);
       const height = Math.max(
-        minContainerHeight(),
+        firstRowHeight(),
         visibleBottom - container.value.getBoundingClientRect().top,
       );
       container.value.style.height = `${height}px`;
@@ -52,11 +53,11 @@ export function useDrawerFooterFrame(
     { immediate: false },
   );
 
-  // When the drawer closes, the first content row (the title) and the footer
-  // leave the screen together
-  function minContainerHeight() {
+  // When the drawer closes, the first content row (the title) leaves the
+  // screen whole
+  function firstRowHeight() {
     const firstRow = scroller.value?.querySelector<HTMLElement>(":scope > *");
-    return (firstRow?.offsetHeight ?? 0) + (footer.value?.offsetHeight ?? 0);
+    return firstRow?.offsetHeight ?? 0;
   }
 
   function followDrawer() {

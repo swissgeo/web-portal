@@ -69,6 +69,53 @@ test.describe("mobile map flows", () => {
     await expect(layerCart).toBeHidden();
   });
 
+  test("keeps the background selector in place while its list opens", async ({
+    page,
+  }) => {
+    await page.getByTestId("footer-nav-map").tap();
+    const toggle = page
+      .getByTestId("panel-footer")
+      .getByTestId("background-selector-toggle");
+    await expect(toggle).toBeVisible();
+
+    // Record the top of the toggle on every frame until 1s after the list
+    // shows, while the drawer moves to its new height
+    const sampling = toggle.evaluate(
+      (element) =>
+        new Promise<number[]>((resolve) => {
+          const tops: number[] = [];
+          let listShownAt: number | undefined;
+          const sample = () => {
+            tops.push(element.getBoundingClientRect().top);
+            if (
+              listShownAt === undefined &&
+              document
+                .querySelector("[data-testid='background-selector-list']")
+                ?.checkVisibility()
+            ) {
+              listShownAt = performance.now();
+            }
+            if (
+              listShownAt !== undefined &&
+              performance.now() - listShownAt > 1000
+            ) {
+              resolve(tops);
+            } else {
+              requestAnimationFrame(sample);
+            }
+          };
+          sample();
+        }),
+    );
+    await toggle.tap();
+    // The selector is outside the drawer, using it must not close the drawer
+    await expect(toggle).toBeVisible();
+
+    const tops = await sampling;
+    expect(tops.length).toBeGreaterThan(1);
+    expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(1);
+  });
+
   test("opens and closes the dataset detail view", async ({ page }) => {
     await page.getByTestId("footer-nav-catalog").tap();
 

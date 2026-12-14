@@ -108,7 +108,10 @@ function selectBackground(backgroundLayer: Layer | null) {
       />
     </UFormField>
     <template #content>
-      <div class="grid h-[min(14rem,30dvh)] grid-cols-2 gap-2">
+      <div
+        data-testid="background-selector-list"
+        class="grid h-[min(14rem,30dvh)] grid-cols-2 gap-2"
+      >
         <BackgroundSelectorEntry
           v-for="(backgroundLayer, idx) in sortedBackgroundLayersWithNull"
           :key="idx"
