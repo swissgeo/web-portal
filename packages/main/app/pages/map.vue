@@ -7,6 +7,9 @@ definePageMeta({ key: "map" });
 
 const route = useRoute();
 const mapViewStore = useMapViewStore();
+
+// PoC: the URL is always a shareable link (?state=<snapshotId>#map=z/lat/lng)
+useUrlStateSync();
 useSeoMeta({ title: "SWISSGEO" });
 const detailsOpen = computed(() => route.meta.datasetDetail === true);
 
