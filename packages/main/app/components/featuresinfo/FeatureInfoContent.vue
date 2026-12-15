@@ -80,5 +80,7 @@ const jsonEntries = computed(() =>
 }
 .htmlpopup-container td.cell-left {
   padding-right: 10px;
+  /* The popover wraps anywhere, which shrinks this column until the labels break mid-word */
+  overflow-wrap: break-word;
 }
 </style>

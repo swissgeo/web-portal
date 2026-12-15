@@ -47,6 +47,33 @@ test.describe("desktop feature info", () => {
     });
   });
 
+  test("does not break the labels of the information mid-word", async ({
+    page,
+  }) => {
+    const longText = "Die Schlucht kann kurzfristig gesperrt werden. ".repeat(
+      5,
+    );
+    await mockFeaturePopup(
+      page,
+      200,
+      `<div class="htmlpopup-container"><table>
+        <tr><td class="cell-left">Titel</td><td>Schlucht</td></tr>
+        <tr><td class="cell-left">Informationen</td><td>${longText}</td></tr>
+        <tr><td class="cell-left">Datenquelle</td><td>Kanton</td></tr>
+      </table></div>`,
+    );
+    await page.getByTestId("ol-map").click();
+
+    const popover = page.getByTestId("feature-info-popover");
+    const label = popover.getByText("Datenquelle", { exact: true });
+    await expect(label).toBeVisible({ timeout: 15_000 });
+    // A label on one line makes its row as high as the row with short texts
+    const oneLine = popover.getByText("Titel", { exact: true });
+    expect((await label.boundingBox())!.height).toBe(
+      (await oneLine.boundingBox())!.height,
+    );
+  });
+
   test("does not render information that contains JavaScript", async ({
     page,
   }) => {
