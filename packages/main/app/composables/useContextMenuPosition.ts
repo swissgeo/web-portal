@@ -103,12 +103,12 @@ export function useContextMenuPosition(
       },
       {
         label: WGS84Format.label,
-        labelLink: "https://epsg.io/4326",
+        labelLink: "https://epsg.org/crs_4326/WGS-84.html",
         value: coordinateFormat(WGS84Format, coord, proj, true),
       },
       {
         label: UTMFormat.label,
-        labelLink: "https://epsg.io/32632",
+        labelLink: "https://epsg.org/crs_32632/WGS-84-UTM-zone-32N.html",
         value: coordinateFormat(UTMFormat, coord, proj),
       },
       {
