@@ -17,6 +17,7 @@ const mapView = reactive({
 mockNuxtImport("useRoute", () => mocks.route);
 mockNuxtImport("useMapViewStore", () => mocks.mapView);
 mockNuxtImport("useSeoMeta", () => vi.fn());
+mockNuxtImport("useMatomo", () => vi.fn());
 
 function render() {
   return mount(MapPage, {

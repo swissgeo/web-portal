@@ -13,12 +13,12 @@ mockNuxtImport("useRuntimeConfig", () => () => ({
   public: { matomo: mocks.matomo },
 }));
 
-function mountWithMatomo() {
+function mountWithMatomo(options?: Parameters<typeof useMatomo>[0]) {
   let matomo!: ReturnType<typeof useMatomo>;
   mount(
     defineComponent({
       setup() {
-        matomo = useMatomo();
+        matomo = useMatomo(options);
         return () => null;
       },
     }),
@@ -99,6 +99,17 @@ describe("useMatomo", () => {
     expect(
       queue.filter(([command]) => command === "trackPageView"),
     ).toHaveLength(2);
+  });
+
+  it("tracks the page URL without the query", () => {
+    window.history.replaceState(null, "", "/de/map?state=abc");
+
+    mountWithMatomo({ isQueryTracked: false });
+
+    expect(queue).toContainEqual([
+      "setCustomUrl",
+      `${window.location.origin}/de/map`,
+    ]);
   });
 
   it("does nothing without a site ID", () => {
