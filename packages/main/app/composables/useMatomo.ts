@@ -11,8 +11,9 @@ declare global {
  * Tracks the page view and the outlinks of the page with Matomo, and gives `trackEvent` for
  * clicks that are not outlinks. The Matomo script reads the `_paq` command queue.
  * Tracking is off when the Matomo URL or the site ID is empty.
+ * Set `isQueryTracked` to false when the query of the page URL holds user data.
  */
-export function useMatomo() {
+export function useMatomo({ isQueryTracked = true } = {}) {
   const { url, siteId } = useRuntimeConfig().public.matomo;
   const isEnabled = Boolean(url && siteId);
   let isCached = false;
@@ -24,6 +25,11 @@ export function useMatomo() {
     }
   }
 
+  function pageUrl() {
+    const { origin, pathname, href } = window.location;
+    return isQueryTracked ? href : joinURL(origin, pathname);
+  }
+
   function trackEvent(category: string, action: string) {
     push(["trackEvent", category, action]);
   }
@@ -31,7 +37,7 @@ export function useMatomo() {
   // Matomo reads the URL when it sends. The script can load after a jump to the map,
   // so the URL of the page is set with the page view.
   function trackPageView() {
-    push(["setCustomUrl", window.location.href], ["trackPageView"]);
+    push(["setCustomUrl", pageUrl()], ["trackPageView"]);
   }
 
   // Matomo reads the tracker configuration only when its script loads,
@@ -56,7 +62,7 @@ export function useMatomo() {
   // Matomo link tracking stays on after the page is left, so outlinks get the URL of the new page.
   onDeactivated(() => {
     isCached = true;
-    push(["setCustomUrl", window.location.href]);
+    push(["setCustomUrl", pageUrl()]);
   });
   onActivated(() => {
     if (isCached) {

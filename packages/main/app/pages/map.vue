@@ -8,6 +8,8 @@ definePageMeta({ key: "map" });
 const route = useRoute();
 const mapViewStore = useMapViewStore();
 useSeoMeta({ title: "SWISSGEO" });
+// The map URL can hold a shared map state, so Matomo gets only the path
+useMatomo({ isQueryTracked: false });
 const detailsOpen = computed(() => route.meta.datasetDetail === true);
 
 watch(detailsOpen, (isOpen) => {
