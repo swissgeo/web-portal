@@ -365,6 +365,7 @@ async function handleMapClickEvent(mapClickEvent: MapClickEvent) {
       :compare-ratio="compareRatio"
       :compare-slider-clipped-layer="compareSliderClippedLayer"
       :zoom-only-ctrl="zoomOnlyCtrl"
+      :can-select-features="!toolboxStore.isDrawingActive()"
       class="h-full w-full"
       @layer-error="handleLayerError"
       @update:compare-ratio="emit('update:compareRatio', $event)"

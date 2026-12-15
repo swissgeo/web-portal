@@ -189,7 +189,10 @@ describe("useMapClickEvent", () => {
   });
 
   describe("pointer cursor", () => {
-    function setupCursor(isOverFeature: boolean) {
+    function setupCursor(
+      isOverFeature: boolean,
+      canSelectFeatures?: () => boolean,
+    ) {
       const viewport = document.createElement("div");
       const hasFeatureAtPixel = vi.fn(
         (_pixel: unknown, _options: unknown) => isOverFeature,
@@ -203,7 +206,7 @@ describe("useMapClickEvent", () => {
       mount(
         defineComponent({
           setup() {
-            useMapClickEvent(vi.fn());
+            useMapClickEvent(vi.fn(), canSelectFeatures);
             return {};
           },
           template: "<div />",
@@ -225,12 +228,36 @@ describe("useMapClickEvent", () => {
       movePointer();
 
       expect(viewport.style.cursor).toBe("pointer");
-      // Only vector layers have features in the browser
+      // Only vector layers have features in the browser, and a click ignores
+      // the ones without a uuid, for example the position marker
       const { layerFilter } = hasFeatureAtPixel.mock.calls[0]![1] as {
         layerFilter: (_layer: unknown) => boolean;
       };
-      expect(layerFilter(makeVectorLayer())).toBe(true);
-      expect(layerFilter({ getSource: () => ({}) })).toBe(false);
+      expect(layerFilter(makeVectorLayer({ uuid: "layer-1" }))).toBe(true);
+      expect(layerFilter(makeVectorLayer())).toBe(false);
+      expect(layerFilter({ get: () => "layer-1", getSource: () => ({}) })).toBe(
+        false,
+      );
+    });
+
+    it("shows no pointer while a click selects nothing, and removes a shown one", () => {
+      let canSelect = true;
+      const { viewport, movePointer } = setupCursor(true, () => canSelect);
+      movePointer();
+      expect(viewport.style.cursor).toBe("pointer");
+
+      canSelect = false;
+      movePointer();
+      expect(viewport.style.cursor).toBe("");
+    });
+
+    it("keeps a cursor that something else has set", () => {
+      const { viewport, movePointer } = setupCursor(false);
+      viewport.style.cursor = "help";
+
+      movePointer();
+
+      expect(viewport.style.cursor).toBe("help");
     });
 
     it("shows the default cursor beside a feature and while dragging", () => {

@@ -18,6 +18,7 @@ const {
   compareRatio = 0.5,
   compareSliderClippedLayer,
   zoomOnlyCtrl = false,
+  canSelectFeatures = true,
 } = defineProps<{
   layers: MapLayer[];
   customLayerRenderers?: MapLayerRenderer[];
@@ -33,6 +34,8 @@ const {
   >;
   /** Whether zoom interactions should only be active when Ctrl/Cmd key is pressed. */
   zoomOnlyCtrl?: boolean;
+  /** Whether a click on the map selects features, the cursor shows it. */
+  canSelectFeatures?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -76,14 +79,20 @@ const layersWithZIndex = computed(() => {
           :clipped-layer="compareSliderClippedLayer"
           @update:compare-ratio="emit('update:compareRatio', $event)"
         />
-        <OpenLayersSingleClickHandler @map-click="emit('map-click', $event)" />
+        <OpenLayersSingleClickHandler
+          :can-select-features="canSelectFeatures"
+          @map-click="emit('map-click', $event)"
+        />
       </template>
       <template v-else-if="displayMode === 'print'">
         <OpenLayersScalePrint />
       </template>
       <template v-else-if="displayMode === 'embed'">
         <OpenLayersScale />
-        <OpenLayersSingleClickHandler @map-click="emit('map-click', $event)" />
+        <OpenLayersSingleClickHandler
+          :can-select-features="canSelectFeatures"
+          @map-click="emit('map-click', $event)"
+        />
       </template>
     </OpenLayersMap>
   </div>

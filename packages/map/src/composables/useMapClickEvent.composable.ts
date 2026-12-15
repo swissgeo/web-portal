@@ -53,7 +53,11 @@ function isFeatureQueryableSource(source: unknown): source is VectorSource {
   );
 }
 
-export function useMapClickEvent(onClick: (evt: MapClickEvent) => void): void {
+export function useMapClickEvent(
+  onClick: (evt: MapClickEvent) => void,
+  /** False while a click selects nothing, for example while drawing */
+  canSelectFeatures: () => boolean = () => true,
+): void {
   const olMap = inject<Ref<OlMap | undefined>>("olMap");
   const format = new GeoJSON();
 
@@ -152,17 +156,26 @@ export function useMapClickEvent(onClick: (evt: MapClickEvent) => void): void {
   // The pointer shows that a click selects the feature under the mouse.
   // Only vector features exist in the browser, WMS layers know their features
   // only after the click. A selected feature counts too: a click selects it again.
+  let isPointerShown = false;
   const showPointerOverFeature = (olEvent: MapBrowserEvent) => {
     const map = olMap?.value;
     if (!map || olEvent.dragging) {
       return;
     }
-    const isOverFeature = map.hasFeatureAtPixel(olEvent.pixel, {
-      layerFilter: (layer) => isFeatureQueryableSource(layer.getSource()),
-      // Same reach as the click box of the feature info
-      hitTolerance: FEATURE_INFO_CLICK_BOX_SIZE_PX / 2,
-    });
-    map.getViewport().style.cursor = isOverFeature ? "pointer" : "";
+    const isOverFeature =
+      canSelectFeatures() &&
+      map.hasFeatureAtPixel(olEvent.pixel, {
+        // Like the click: layers without a uuid (position marker, print frame) do not count
+        layerFilter: (layer) =>
+          !!layer.get("uuid") && isFeatureQueryableSource(layer.getSource()),
+        // Same reach as the click box of the feature info
+        hitTolerance: FEATURE_INFO_CLICK_BOX_SIZE_PX / 2,
+      });
+    // Set only on a change, to keep a cursor that something else has set
+    if (isOverFeature !== isPointerShown) {
+      isPointerShown = isOverFeature;
+      map.getViewport().style.cursor = isOverFeature ? "pointer" : "";
+    }
   };
 
   watch(
@@ -179,6 +192,7 @@ export function useMapClickEvent(onClick: (evt: MapClickEvent) => void): void {
         map.un("singleclick", handler);
         map.un("pointermove", showPointerOverFeature);
         map.getViewport().style.cursor = "";
+        isPointerShown = false;
       };
     },
     { immediate: true },
