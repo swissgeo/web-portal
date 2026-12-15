@@ -94,17 +94,19 @@ const wrapperClasses = computed(() => {
       <div class="absolute bottom-18 left-4 z-10">
         <UDrawer
           :handle="false"
+          handle-only
           :overlay="false"
           inset
           close
           :ui="{
-            content: 'mb-12 inset-x-0 rounded-none',
-            title: 'text-base',
+            content: 'bottom-(--ui-footer-height) inset-x-0 rounded-none',
+            title: 'text-base font-semibold',
           }"
           :title="t('footer.mobileNav.mapInfo')"
         >
           <UButton
             :label="t('footer.mobileNav.mapInfo')"
+            data-testid="footer-map-info"
             color="neutral"
             variant="subtle"
             trailing-icon="i-lucide-chevron-down"
@@ -117,14 +119,17 @@ const wrapperClasses = computed(() => {
         <OLMapScale v-if="olMap" :olMap="olMap" class="footerMapScale mt-2" />
       </div>
     </ClientOnly>
-    <div :class="wrapperClasses">
+    <div :class="wrapperClasses" data-testid="footer-mobile-nav">
       <UButton
         v-for="btn in mobileNavButtons"
         :key="btn.label"
         v-bind="btn"
         color="primary"
         class="h-14 w-28"
-        :ui="{ base: 'flex flex-col' }"
+        :ui="{
+          base: 'flex flex-col justify-center gap-0 px-0 py-0',
+          label: 'text-center leading-tight whitespace-normal!',
+        }"
       />
     </div>
   </template>
