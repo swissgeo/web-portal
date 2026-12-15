@@ -135,16 +135,9 @@ describe("Toolbox.vue", () => {
       expect(right.classes()).not.toContain("bottom-4");
     });
 
-    it("shows the zoom buttons above the footer and the attribution", () => {
-      const zoom = mountToolbox().find("[data-testid='toolbox-zoom']");
-
-      expect(zoom.find("[data-stub='ZoomButtons']").exists()).toBe(true);
-      expect(zoom.classes()).toEqual(
-        expect.arrayContaining([
-          "right-4",
-          "bottom-[calc(var(--ui-footer-height)+--spacing(8))]",
-          "z-10",
-        ]),
+    it("shows no zoom buttons, as the map zooms by pinching", () => {
+      expect(mountToolbox().find("[data-stub='ZoomButtons']").exists()).toBe(
+        false,
       );
     });
 
