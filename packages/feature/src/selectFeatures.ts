@@ -31,7 +31,10 @@ interface IdentifyResponse {
   }>;
 }
 
-/** Converts a WMS GML answer to GeoJSON. The caller gives it, this package does not import ol. */
+/**
+ * Converts a WMS GML answer to GeoJSON. The caller gives it, this package does not import ol.
+ * A feature can carry a label, used when its attributes hold no name.
+ */
 export type GmlReader = (gml: string) => WmsGetFeatureInfoResponse;
 
 export interface SelectFeaturesOptions {
@@ -44,6 +47,7 @@ interface WmsGetFeatureInfoResponse {
   features?: Array<{
     type: "Feature";
     id?: string;
+    label?: string;
     properties?: Record<string, unknown> | null;
     geometry?: Exclude<Geometry, GeometryCollection> | null;
   }>;
@@ -428,8 +432,9 @@ async function getFeaturesFromWmsServer(
         properties.label;
       return {
         featureId: String(ownId ?? crypto.randomUUID()),
-        // Without an id of its own, the panel names the feature by its number
-        label: ownId ? String(ownId) : undefined,
+        // The label of the reader is no id: several features can share it.
+        // Without any label, the panel names the feature by its number
+        label: ownId ? String(ownId) : feature.label,
         geometry: feature.geometry ?? null,
         content: {
           kind: "json" as const,
