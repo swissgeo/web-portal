@@ -60,24 +60,33 @@ provide(
       v-show="isTableVisible"
       ref="tableColumn"
       data-testid="catalog-scroller"
-      class="relative flex min-w-0 flex-1 [scrollbar-gutter:stable] flex-col gap-4 px-4 py-3 md:gap-8 md:overflow-y-auto md:p-8"
+      class="group/catalog relative flex min-w-0 flex-1 [scrollbar-gutter:stable] flex-col gap-4 px-4 py-3 md:gap-8 md:overflow-y-auto md:p-8"
     >
+      <!-- While the user types on a phone, the search field moves up, so the
+           first results show above the keyboard. The block comes back a bit
+           later, so a tap on a result does not move before it lands. -->
       <div
-        v-if="!isDesktop && currentLabel"
-        class="border-y border-default py-2"
+        class="grid grid-rows-[1fr] transition-[grid-template-rows] delay-150 duration-0 max-md:group-has-[input:focus]/catalog:grid-rows-[0fr] max-md:group-has-[input:focus]/catalog:delay-0"
       >
-        <UButton
-          color="accent"
-          variant="ghost"
-          block
-          trailing-icon="i-lucide-chevron-right"
-          data-testid="catalog-tree-open"
-          @click="mobileView = 'tree'"
-        >
-          {{ currentLabel }}
-        </UButton>
+        <div class="flex min-h-0 flex-col gap-4 overflow-hidden">
+          <div
+            v-if="!isDesktop && currentLabel"
+            class="border-y border-default py-2"
+          >
+            <UButton
+              color="accent"
+              variant="ghost"
+              block
+              trailing-icon="i-lucide-chevron-right"
+              data-testid="catalog-tree-open"
+              @click="mobileView = 'tree'"
+            >
+              {{ currentLabel }}
+            </UButton>
+          </div>
+          <LayerCatalogBreadcrumb :parentLabel :currentLabel :status />
+        </div>
       </div>
-      <LayerCatalogBreadcrumb :parentLabel :currentLabel :status />
       <LayerCatalogTable :conceptIds="filterConceptIds" />
     </div>
   </div>
