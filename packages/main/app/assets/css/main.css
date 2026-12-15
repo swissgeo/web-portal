@@ -315,6 +315,11 @@ body {
 }
 
 :root {
-  --ui-header-height: 6rem;
+  /* Figma: 64px in the mobile top bar, 96px in the desktop top bar */
+  --ui-header-height: 4rem;
   --ui-footer-height: 4rem;
+
+  @variant lg {
+    --ui-header-height: 6rem;
+  }
 }
