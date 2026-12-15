@@ -95,7 +95,8 @@ const serviceDistributions = computed<Distribution[]>(() => {
     :unmount-on-hide="false"
     :ui="{
       // The list clips its border area, so an inset shadow draws the bottom line. The active indicator then covers the line.
-      list: 'mx-4 w-auto shrink-0 self-stretch overflow-x-auto overflow-y-hidden border-b-0 p-0 shadow-[inset_0_-1px_0_var(--ui-border-accented)] lg:mx-8',
+      // Figma shows no scrollbar below the tabs. The cut-off last tab shows that the list scrolls.
+      list: 'mx-4 w-auto shrink-0 self-stretch overflow-x-auto overflow-y-hidden border-b-0 p-0 shadow-[inset_0_-1px_0_var(--ui-border-accented)] [scrollbar-width:none] lg:mx-8',
       // Only the tab content scrolls, so the scrollbar starts below the header and the tab list.
       content:
         'scroll-fade min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-4 pb-4 [scrollbar-gutter:stable] lg:px-8 lg:pb-8',
