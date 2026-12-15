@@ -78,6 +78,23 @@ Nuxt maps `NUXT_<KEY>` to `runtimeConfig.<key>` and `NUXT_PUBLIC_<KEY>` to `runt
 3. If a package outside `main` reads it, add it to the `useRuntimeConfig` type in `packages/skeleton/types/index.d.ts`.
 4. Add it to the list above, with a dev value in `packages/main/.env.example` and a fake value in `.env.test` and `playwright.config.ts` (the integration tests mock all backends).
 5. Set the value for each staging (dev, int, prod) in the deployment config.
+6. If it is the URL of a backend the portal depends on, add it to the synthetic check (see below).
+
+## Synthetic check
+
+`GET /api/wpa/v1/portal/syntheticz` answers `200` when every external system is `UP` and `500` otherwise, with a body like:
+
+```json
+{
+  "service": { "name": "web-portal", "version": "v1.2.3" },
+  "status": "DOWN",
+  "external_systems": {
+    "geoadmin_alti": { "status": "UP" },
+    "geoadmin_icons": { "status": "UP" },
+    "geoadmin_search": { "status": "DOWN" }
+  }
+}
+```
 
 ## Monorepo setup
 
