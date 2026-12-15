@@ -175,7 +175,7 @@ const PLAIN_TEXT_FORMAT = "text/plain";
 
 // JSON and GML carry the geometry for the map highlight, HTML and plain text do not.
 // MapServer (e.g. geodienste.ch) offers no JSON, only GML.
-// TODO GPS-1586: remove this fixed order once the server gives the format order.
+// The frontend sets this order on purpose: servers list their formats in any order.
 function pickFormat(
   formats: string[],
   canReadGml: boolean,
