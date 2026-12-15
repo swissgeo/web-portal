@@ -10,7 +10,10 @@ const { isDesktop, navigateTo, route } = await vi.hoisted(async () => {
   return {
     isDesktop: ref(true),
     navigateTo: vi.fn(),
-    route: reactive({ meta: { datasetDetail: false } }),
+    route: reactive({
+      meta: { datasetDetail: false },
+      params: {} as Record<string, string>,
+    }),
   };
 });
 
@@ -175,21 +178,21 @@ describe("Footer.vue", () => {
     });
 
     it.each`
-      sidebar
-      ${SidebarType.LAYER_CART}
-      ${SidebarType.GEOCATALOG_TREE}
+      sidebar                        | active       | inactive
+      ${SidebarType.LAYER_CART}      | ${"map"}     | ${"catalog"}
+      ${SidebarType.GEOCATALOG_TREE} | ${"catalog"} | ${"map"}
     `(
-      "highlights the map on a dataset page opened from the $sidebar",
-      ({ sidebar }) => {
+      "keeps $active highlighted on a dataset page opened from the $sidebar, where back goes",
+      ({ sidebar, active, inactive }) => {
         useSidebarStore().setSidebar(sidebar);
         route.meta.datasetDetail = true;
 
         const wrapper = mountFooter();
 
-        expect(navButton(wrapper, "map").props("variant")).toBe(
+        expect(navButton(wrapper, active).props("variant")).toBe(
           "solid-inverted",
         );
-        expect(navButton(wrapper, "catalog").props("variant")).toBe(
+        expect(navButton(wrapper, inactive).props("variant")).toBe(
           "ghost-inverted",
         );
       },
