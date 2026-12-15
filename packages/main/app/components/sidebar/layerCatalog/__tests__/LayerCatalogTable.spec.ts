@@ -2,6 +2,7 @@ import type { Dataset, DatasetCollection } from "@swissgeo/ogc";
 import type { OgcCatalogState } from "~/composables/useOgcCatalog";
 import type { Ref } from "vue";
 
+import { mockNuxtImport } from "@nuxt/test-utils/runtime";
 import { mount } from "@vue/test-utils";
 import { useInfiniteScroll } from "@vueuse/core";
 import LayerCatalogTable from "~/components/sidebar/layerCatalog/LayerCatalogTable.vue";
@@ -25,6 +26,11 @@ const { catalog, locale, useOgcCatalogMock } = await vi.hoisted(async () => {
     ),
   };
 });
+
+const isDesktop = await vi.hoisted(async () =>
+  (await import("vue")).ref(false),
+);
+mockNuxtImport("useIsDesktop", () => () => isDesktop);
 
 vi.mock("~/composables/useOgcCatalog", () => ({
   useOgcCatalog: useOgcCatalogMock,
@@ -164,6 +170,25 @@ describe("LayerCatalogTable.vue", () => {
 
       expect(query.value).toBe("");
     });
+  });
+
+  it.each`
+    case              | desktop  | blurs
+    ${"on a phone"}   | ${false} | ${true}
+    ${"on a desktop"} | ${true}  | ${false}
+  `("closes the keyboard on Enter: $blurs $case", ({ desktop, blurs }) => {
+    isDesktop.value = desktop;
+    const wrapper = mountTable();
+    document.body.append(wrapper.element);
+    const input = wrapper.get("input").element;
+    input.focus();
+
+    input.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Enter", bubbles: true }),
+    );
+
+    expect(document.activeElement === input).toBe(!blurs);
+    wrapper.unmount();
   });
 
   it("shows a row per loaded layer", () => {

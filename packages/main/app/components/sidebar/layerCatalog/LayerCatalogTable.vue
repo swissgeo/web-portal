@@ -32,6 +32,15 @@ useInfiniteScroll(scroller, loadMore, {
   distance: 200,
   canLoadMore: () => hasMore.value && state.value.status !== "error",
 });
+
+const isDesktop = useIsDesktop();
+
+// The list filters while the user types, so on a phone Enter only closes the keyboard
+function closeKeyboard(event: KeyboardEvent) {
+  if (!isDesktop.value && event.target instanceof HTMLElement) {
+    event.target.blur();
+  }
+}
 </script>
 
 <template>
@@ -65,6 +74,8 @@ useInfiniteScroll(scroller, loadMore, {
             :id="searchInputId"
             v-model="query"
             data-testid="catalog-search-input"
+            enterkeyhint="search"
+            @keydown.enter="closeKeyboard"
             icon="i-lucide-search"
             :placeholder="t('layerCatalog.searchPlaceholder')"
             variant="outline"

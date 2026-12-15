@@ -322,4 +322,17 @@ body {
   @variant lg {
     --ui-header-height: 6rem;
   }
+
+  /* While the user types on a phone, the keyboard takes the place of the
+     mobile bar, so the bar closes and the panel moves down */
+  @variant max-md {
+    &:has(
+      :is(
+        input:not([type="checkbox"], [type="radio"], [type="range"]),
+        textarea
+      ):focus
+    ) {
+      --ui-footer-height: 0rem;
+    }
+  }
 }
