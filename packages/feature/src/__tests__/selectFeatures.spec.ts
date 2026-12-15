@@ -1041,6 +1041,44 @@ describe("Feature Selection from layers and extent", () => {
       ]);
     });
 
+    it("takes the label of the GML reader, but not as the id", async () => {
+      fetchSpy.mockImplementation(() =>
+        Promise.resolve(mockResponse("<gml/>")),
+      );
+      const feature = {
+        type: "Feature" as const,
+        label: "Grundnutzung",
+      };
+
+      const result = await getFeaturesForOneLayer(
+        makeWmsRequest({
+          wmsGetFeatureInfo: {
+            baseUrl: WMS_BASE_URL,
+            method: "GET",
+            formats: GEODIENSTE_FORMATS,
+          },
+        }),
+        EXTENT,
+        EPSG,
+        LANG,
+        {
+          limit: 10,
+          readGml: () => ({
+            features: [
+              { ...feature, properties: {} },
+              { ...feature, properties: { name: "Own name" } },
+            ],
+          }),
+        },
+      );
+
+      expect(result.map(({ label }) => label)).toEqual([
+        "Grundnutzung",
+        "Own name",
+      ]);
+      expect(result[0]!.featureId).not.toBe("Grundnutzung");
+    });
+
     it("asks for HTML when there is no GML reader", async () => {
       fetchSpy.mockImplementation(() => Promise.resolve(mockResponse("")));
 

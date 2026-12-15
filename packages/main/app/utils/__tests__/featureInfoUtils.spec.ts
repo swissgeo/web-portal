@@ -4,6 +4,7 @@ import { getUrlTemplate, readGml } from "~/utils/featureInfoUtils";
 import { describe, expect, it } from "vitest";
 
 import geodiensteGml from "./fixtures/getFeatureInfo_geodienste_npl";
+import geodiensteTwoLayersGml from "./fixtures/getFeatureInfo_geodienste_npl_two_layers";
 
 const UUID = "layer-1";
 const LAYER_ID = "ch.test.layer";
@@ -124,5 +125,30 @@ describe("readGml", () => {
     const [east, north] = geometry.coordinates[0]![0]!;
     expect(east).toBeGreaterThan(2_480_000);
     expect(north).toBeGreaterThan(1_070_000);
+  });
+
+  it("labels the objects with the title of their layer, numbered when there are several", () => {
+    const { features } = readGml(geodiensteTwoLayersGml);
+
+    expect(features!.map(({ label }) => label)).toEqual([
+      "Grundnutzung 1",
+      "Grundnutzung 2",
+      "Überlagernde Nutzungsplaninhalte (flächenbezogene Festlegungen)",
+    ]);
+    // The title is no attribute of the object
+    expect(features![0]!.properties).toEqual({
+      Rechtsstatus: "inKraft",
+      Kanton: "SH",
+    });
+    expect(features!.every(({ geometry }) => geometry)).toBe(true);
+  });
+
+  it("reads the objects of a layer without a title, with no label", () => {
+    const { features } = readGml(
+      geodiensteGml.replace("<gml:name>Grundnutzung</gml:name>", ""),
+    );
+
+    expect(features).toHaveLength(1);
+    expect(features![0]!.label).toBeUndefined();
   });
 });
