@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { ImportSource } from "~/composables/useImportSources";
+
 import { useFileImport } from "~/composables/useFileImport";
 import { SUPPORTED_URL_EXTENSIONS } from "~/utils/urlDetection";
 import { useI18n } from "vue-i18n";
@@ -40,14 +42,22 @@ const acceptedFileTypes = [
   ".tiff",
 ];
 
-type ImportTab = "file" | "link" | "drawing";
-const activeTab = ref<ImportTab>("file");
+const sources = useImportSources();
+const activeTab = ref<ImportSource>(sources.value[0] ?? "file");
+const hasSourceChoice = computed(() => sources.value.length > 1);
 
-const items = computed(() => [
-  { label: t("toolbox.import.tabFile"), slot: "file", value: "file" },
-  { label: t("toolbox.import.tabLink"), slot: "link", value: "link" },
-  { label: t("toolbox.import.tabDrawing"), slot: "drawing", value: "drawing" },
-]);
+const tabLabels = computed<Record<ImportSource, string>>(() => ({
+  file: t("toolbox.import.tabFile"),
+  link: t("toolbox.import.tabLink"),
+  drawing: t("toolbox.import.tabDrawing"),
+}));
+const items = computed(() =>
+  sources.value.map((source) => ({
+    label: tabLabels.value[source],
+    slot: source,
+    value: source,
+  })),
+);
 
 const isImporting = computed(
   () =>
@@ -215,7 +225,7 @@ async function handleFileUrlImport() {
     @update:open="emit('close')"
   >
     <template #description>
-      <p class="pt-space-xs text-sm font-medium">
+      <p v-if="hasSourceChoice" class="pt-space-xs text-sm font-medium">
         {{ t("toolbox.import.description") }}
       </p>
       <UTabs
@@ -226,7 +236,7 @@ async function handleFileUrlImport() {
         variant="link"
         class="mt-3 w-full gap-4"
         :ui="{
-          list: 'p-0',
+          list: hasSourceChoice ? 'p-0' : 'hidden',
           trigger:
             'px-2 data-[state=active]:text-highlighted data-[state=inactive]:text-primary',
         }"

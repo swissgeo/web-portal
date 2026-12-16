@@ -68,6 +68,13 @@ vi.mock("vue-i18n", () => ({
   useI18n: () => ({ t: (key: string) => key }),
 }));
 
+const { disabledFlags } = vi.hoisted(() => ({
+  disabledFlags: new Set<string>(),
+}));
+mockNuxtImport("useFeatureFlags", () => () => ({
+  isEnabled: (flag: string) => !disabledFlags.has(flag),
+}));
+
 const toastAdd = vi.fn();
 mockNuxtImport("useToaster", () => () => ({ add: toastAdd }));
 
@@ -94,12 +101,17 @@ const globalStubs = {
   UButton: { template: "<button><slot /></button>" },
   UFileUpload: { template: "<div><slot /></div>" },
   UInput: { template: "<input />" },
-  UTabs: { template: "<div><slot /></div>" },
+  UTabs: {
+    name: "UTabs",
+    props: ["items", "modelValue"],
+    template: "<div><slot /></div>",
+  },
 };
 
 describe("ImportPanel.vue", () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    disabledFlags.clear();
     drawingImport.url.value = "";
     drawingImport.isCheckingUrl.value = false;
     drawingImport.isUrlOnValidLegacyDomain.value = false;
@@ -460,6 +472,45 @@ describe("ImportPanel.vue", () => {
 
     wrapper.getComponent({ name: "ConfirmDialog" }).vm.$emit("cancel");
     expect(resolveConfirmMock).toHaveBeenCalledWith(false);
+  });
+
+  describe("enabled sources", () => {
+    function mountPanel() {
+      const wrapper = shallowMount(ImportPanel, {
+        global: { stubs: globalStubs },
+      });
+      const tabs = wrapper.getComponent({ name: "UTabs" });
+      return {
+        wrapper,
+        active: tabs.props("modelValue"),
+        sources: (tabs.props("items") as { value: string }[]).map(
+          ({ value }) => value,
+        ),
+      };
+    }
+
+    it("offers all enabled sources", () => {
+      const { wrapper, active, sources } = mountPanel();
+
+      expect(sources).toEqual(["file", "link", "drawing"]);
+      expect(active).toBe("file");
+      expect(wrapper.text()).toContain("toolbox.import.description");
+    });
+
+    it("offers no choice with only the file import", () => {
+      disabledFlags.add("tools.enableImportLink");
+      disabledFlags.add("tools.enableImportDrawing");
+      const { wrapper, sources } = mountPanel();
+
+      expect(sources).toEqual(["file"]);
+      expect(wrapper.text()).not.toContain("toolbox.import.description");
+    });
+
+    it("starts on the first enabled source", () => {
+      disabledFlags.add("tools.enableImportFile");
+
+      expect(mountPanel().active).toBe("link");
+    });
   });
 
   describe("submit button", () => {
