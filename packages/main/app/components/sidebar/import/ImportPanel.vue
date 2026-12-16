@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { useFileImport } from "~/composables/useFileImport";
-import { useToolboxStore } from "~/stores/toolbox";
 import { SUPPORTED_URL_EXTENSIONS } from "~/utils/urlDetection";
 import { useI18n } from "vue-i18n";
 
+const emit = defineEmits<{ close: [] }>();
+
 const { t } = useI18n();
 const toast = useToaster();
-const toolboxStore = useToolboxStore();
 const { importFile, importFileUrl } = useFileImport();
 const {
   url: urlImportDrawing,
@@ -23,7 +23,6 @@ const {
   resolveConfirm,
 } = useImportDrawing();
 
-const filePathInfo = ref("");
 const selectedFile = ref<File | undefined>();
 const isLoading = ref(false);
 const errorMessage = ref("");
@@ -41,10 +40,52 @@ const acceptedFileTypes = [
   ".tiff",
 ];
 
+type ImportTab = "file" | "link" | "drawing";
+const activeTab = ref<ImportTab>("file");
+
 const items = computed(() => [
-  { label: t("toolbox.import.tabData"), slot: "file" },
-  { label: t("toolbox.import.tabDrawing"), slot: "drawing" },
+  { label: t("toolbox.import.tabFile"), slot: "file", value: "file" },
+  { label: t("toolbox.import.tabLink"), slot: "link", value: "link" },
+  { label: t("toolbox.import.tabDrawing"), slot: "drawing", value: "drawing" },
 ]);
+
+const isImporting = computed(
+  () =>
+    isLoading.value || isFileUrlLoading.value || isImportDrawingLoading.value,
+);
+
+const canImport = computed(() => {
+  if (isImporting.value) {
+    return false;
+  }
+  switch (activeTab.value) {
+    case "file":
+      return !!selectedFile.value;
+    case "link":
+      return !!fileUrl.value.trim();
+    case "drawing":
+      return (
+        !!urlImportDrawing.value.trim() &&
+        !isCheckingUrl.value &&
+        (isUrlOnValidLegacyDomain.value || swissGeoUrlValidation.value.isValid)
+      );
+  }
+  return false;
+});
+
+async function onImport() {
+  switch (activeTab.value) {
+    case "file":
+      await handleImport();
+      break;
+    case "link":
+      await handleFileUrlImport();
+      break;
+    case "drawing":
+      await onImportDrawing(!!swissGeoUrlValidation.value.adminId);
+      break;
+  }
+}
 
 const confirmNote = computed(() => {
   const temporaryNote = t("toolbox.import.drawingReplaceConfirmTemporaryNote");
@@ -118,7 +159,6 @@ async function handleImport() {
       fileName: selectedFile.value.name,
     });
     selectedFile.value = undefined;
-    filePathInfo.value = "";
   } catch (error) {
     errorMessage.value =
       error instanceof Error
@@ -158,104 +198,78 @@ async function handleFileUrlImport() {
 </script>
 
 <template>
-  <UCard data-testid="toolbox-import-card">
-    <template #header>
-      <div class="flex items-start justify-between">
-        <div class="font-semibold text-highlighted">
-          {{ t("toolbox.import.title") }}
-        </div>
-        <UButton
-          color="primary"
-          variant="ghost"
-          icon="i-lucide-x"
-          size="xs"
-          :aria-label="t('toolbox.import.close')"
-          @click="toolboxStore.closeDetailPanel()"
-        />
-      </div>
-    </template>
-    <UTabs :items="items" :unmount-on-hide="false">
-      <template #file>
-        <div class="mt-1 mb-3 text-sm text-muted">
-          {{
-            t("toolbox.import.description", {
-              types: acceptedFileTypes.join(", "),
-            })
-          }}
-        </div>
-        <UFileUpload
-          v-model="selectedFile"
-          color="neutral"
-          highlight
-          :disabled="isLoading"
-          :description="acceptedFileTypes.join(', ')"
-          :accept="acceptedFileTypes.join(',')"
-        />
-        <UButton
-          color="primary"
-          variant="solid"
-          :disabled="!selectedFile || isLoading"
-          :loading="isLoading"
-          @click="handleImport"
-          class="mt-3 w-full place-content-center"
-        >
-          {{ t("toolbox.import.importFileButton") }}
-        </UButton>
-        <div class="border-neutral mt-4 border-t pt-4">
-          <div class="mb-2 text-sm text-muted">
-            {{
-              t("toolbox.import.fileUrlDescription", {
-                types: SUPPORTED_URL_EXTENSIONS.join(", "),
-              })
-            }}
-          </div>
-          <UInput
-            v-model="fileUrl"
-            type="url"
-            class="w-full"
-            :placeholder="t('toolbox.import.fileUrlPlaceholder')"
-            :disabled="isFileUrlLoading"
-            data-testid="file-url-input"
-          />
-          <UButton
-            class="mt-2 w-full place-content-center"
-            :disabled="!fileUrl.trim() || isFileUrlLoading"
-            :loading="isFileUrlLoading"
-            @click="handleFileUrlImport"
-            data-testid="file-url-import-button"
+  <UAlert
+    data-testid="import-panel"
+    :title="t('toolbox.import.title')"
+    icon="i-lucide-upload"
+    color="neutral"
+    variant="outline"
+    close
+    @update:open="emit('close')"
+  >
+    <template #description>
+      <p class="pt-space-xs text-sm font-medium">
+        {{ t("toolbox.import.description") }}
+      </p>
+      <UTabs
+        v-model="activeTab"
+        :items="items"
+        :unmount-on-hide="false"
+        variant="link"
+        class="mt-4 w-full gap-4"
+        :ui="{ trigger: 'text-sm' }"
+      >
+        <template #file>
+          <UFormField :label="t('toolbox.import.fileLabel')">
+            <UFileUpload
+              v-model="selectedFile"
+              color="neutral"
+              layout="list"
+              :disabled="isLoading"
+              :accept="acceptedFileTypes.join(',')"
+              class="w-full"
+              :ui="{ base: 'min-h-32' }"
+              data-testid="import-file-input"
+            >
+              <template #label>
+                {{ t("toolbox.import.fileDrop") }}
+                <span class="text-primary underline underline-offset-4">{{
+                  t("toolbox.import.fileBrowse")
+                }}</span>
+              </template>
+              <template #description>
+                {{ t("toolbox.import.acceptedFormats") }}<br />
+                {{ acceptedFileTypes.join(", ") }}
+              </template>
+            </UFileUpload>
+          </UFormField>
+        </template>
+        <template #link>
+          <UFormField
+            :label="t('toolbox.import.fileUrlLabel')"
+            :help="`${t('toolbox.import.acceptedFormats')}: ${SUPPORTED_URL_EXTENSIONS.join(', ')}`"
           >
-            {{ t("toolbox.import.importFileUrlButton") }}
-          </UButton>
-        </div>
-      </template>
-      <template #drawing>
-        <UInput
-          v-model="urlImportDrawing"
-          type="text"
-          class="mt-2 w-full"
-          :placeholder="t('toolbox.import.urlPlaceholder')"
-          :disabled="isImportDrawingLoading"
-          data-testid="drawing-url-input"
-        />
-
-        <div>
-          <UButton
-            color="primary"
-            variant="solid"
-            class="mt-3 w-full place-content-center"
-            :disabled="
-              !urlImportDrawing.trim() ||
-              isImportDrawingLoading ||
-              isCheckingUrl ||
-              (!isUrlOnValidLegacyDomain && !swissGeoUrlValidation.isValid)
-            "
-            :loading="isImportDrawingLoading"
-            data-testid="drawing-import-button"
-            trailing-icon="i-lucide-plus"
-            @click="onImportDrawing(!!swissGeoUrlValidation.adminId)"
-          >
-            {{ t("toolbox.import.importUrlButton") }}
-          </UButton>
+            <UInput
+              v-model="fileUrl"
+              type="url"
+              class="w-full"
+              :placeholder="t('toolbox.import.fileUrlPlaceholder')"
+              :disabled="isFileUrlLoading"
+              data-testid="file-url-input"
+            />
+          </UFormField>
+        </template>
+        <template #drawing>
+          <UFormField :label="t('toolbox.import.drawingUrlLabel')">
+            <UInput
+              v-model="urlImportDrawing"
+              type="text"
+              class="w-full"
+              :placeholder="t('toolbox.import.urlPlaceholder')"
+              :disabled="isImportDrawingLoading"
+              data-testid="drawing-url-input"
+            />
+          </UFormField>
           <div aria-live="polite">
             <ul
               v-if="urlImportDrawing.trim() && !isCheckingUrl"
@@ -288,19 +302,37 @@ async function handleFileUrlImport() {
               </li>
             </ul>
           </div>
-        </div>
-      </template>
-    </UTabs>
-    <ConfirmDialog
-      v-model:open="isConfirmModalOpen"
-      :title="t('toolbox.import.drawingReplaceConfirmTitle')"
-      :description="t('toolbox.import.drawingReplaceConfirmDescription')"
-      :note="confirmNote"
-      :confirm-label="t('toolbox.import.drawingReplaceConfirmConfirm')"
-      :cancel-label="t('toolbox.import.drawingReplaceConfirmCancel')"
-      @confirm="resolveConfirm(true)"
-      @cancel="resolveConfirm(false)"
-      data-testid="drawing-replace-confirm-dialog"
-    />
-  </UCard>
+        </template>
+      </UTabs>
+      <div class="mt-6 flex items-center justify-between">
+        <UButton
+          color="primary"
+          variant="ghost"
+          :label="t('toolbox.import.cancelImport')"
+          data-testid="import-cancel-button"
+          @click="emit('close')"
+        />
+        <UButton
+          color="primary"
+          variant="solid"
+          :label="t('toolbox.import.buttonTitle')"
+          :disabled="!canImport"
+          :loading="isImporting"
+          data-testid="import-submit-button"
+          @click="onImport"
+        />
+      </div>
+      <ConfirmDialog
+        v-model:open="isConfirmModalOpen"
+        :title="t('toolbox.import.drawingReplaceConfirmTitle')"
+        :description="t('toolbox.import.drawingReplaceConfirmDescription')"
+        :note="confirmNote"
+        :confirm-label="t('toolbox.import.drawingReplaceConfirmConfirm')"
+        :cancel-label="t('toolbox.import.drawingReplaceConfirmCancel')"
+        @confirm="resolveConfirm(true)"
+        @cancel="resolveConfirm(false)"
+        data-testid="drawing-replace-confirm-dialog"
+      />
+    </template>
+  </UAlert>
 </template>

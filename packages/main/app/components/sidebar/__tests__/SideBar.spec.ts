@@ -61,6 +61,17 @@ function mountSideBar(
           template: "<section><slot /><slot name='footer' /></section>",
         },
         USeparator: true,
+        ImportButton: {
+          name: "ImportButton",
+          props: ["open"],
+          emits: ["update:open"],
+          template: "<div />",
+        },
+        ImportPanel: {
+          name: "ImportPanel",
+          emits: ["close"],
+          template: "<div />",
+        },
         BackgroundSelector: {
           name: "BackgroundSelector",
           props: ["open"],
@@ -485,5 +496,46 @@ describe("SideBar", () => {
     await wrapper.vm.$nextTick();
 
     expect(selectorBox().style.display).toBe("none");
+  });
+
+  describe("import panel", () => {
+    async function mountWithOpenImport() {
+      const wrapper = mountSideBar();
+      wrapper
+        .getComponent({ name: "ImportButton" })
+        .vm.$emit("update:open", true);
+      await nextTick();
+      return wrapper;
+    }
+
+    it("opens from the import button and closes itself", async () => {
+      expect(
+        mountSideBar().findComponent({ name: "ImportPanel" }).exists(),
+      ).toBe(false);
+
+      const wrapper = await mountWithOpenImport();
+      wrapper.getComponent({ name: "ImportPanel" }).vm.$emit("close");
+      await nextTick();
+
+      expect(wrapper.findComponent({ name: "ImportPanel" }).exists()).toBe(
+        false,
+      );
+    });
+
+    it("hides next to the catalog, but keeps its input", async () => {
+      const wrapper = await mountWithOpenImport();
+      const panel = wrapper.get<HTMLElement>(
+        "[data-testid='sidebar-import-panel']",
+      ).element;
+      expect(panel.style.display).toBe("");
+
+      sidebar.currentSidebar = "geocatalogTree";
+      await nextTick();
+
+      expect(panel.style.display).toBe("none");
+      expect(wrapper.findComponent({ name: "ImportPanel" }).exists()).toBe(
+        true,
+      );
+    });
   });
 });

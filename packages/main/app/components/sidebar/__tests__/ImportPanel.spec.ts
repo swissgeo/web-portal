@@ -3,17 +3,19 @@ import type { ComponentPublicInstance } from "vue";
 import { mockNuxtImport } from "@nuxt/test-utils/runtime";
 import { shallowMount } from "@vue/test-utils";
 import { beforeEach, describe, it, expect, vi } from "vitest";
+import { nextTick } from "vue";
 
 import type { SwissgeoUrlValidationResult } from "@/composables/useImportDrawing";
 
-import Import from "@/components/toolbox/import/Import.vue";
+import ImportPanel from "@/components/sidebar/import/ImportPanel.vue";
 
-type ImportVm = ComponentPublicInstance & {
+type ImportPanelVm = ComponentPublicInstance & {
   onImportDrawing: (_asAdmin?: boolean) => Promise<void>;
   handleImport: () => Promise<void>;
   handleFileUrlImport: () => Promise<void>;
   selectedFile: File | undefined;
   fileUrl: string;
+  activeTab: "file" | "link" | "drawing";
 };
 
 const importFileSpy = vi.fn();
@@ -66,12 +68,6 @@ vi.mock("vue-i18n", () => ({
   useI18n: () => ({ t: (key: string) => key }),
 }));
 
-vi.mock("~/stores/toolbox", () => ({
-  useToolboxStore: vi.fn(() => ({
-    closeDetailPanel: vi.fn(),
-  })),
-}));
-
 const toastAdd = vi.fn();
 mockNuxtImport("useToaster", () => () => ({ add: toastAdd }));
 
@@ -90,14 +86,18 @@ const globalStubs = {
     template:
       '<div data-testid="confirm-dialog-stub" :title="title" :data-note="note" />',
   },
-  UCard: { template: "<div><slot /></div>" },
+  UAlert: {
+    name: "UAlert",
+    emits: ["update:open"],
+    template: '<div><slot name="description" /></div>',
+  },
   UButton: { template: "<button><slot /></button>" },
   UFileUpload: { template: "<div><slot /></div>" },
   UInput: { template: "<input />" },
   UTabs: { template: "<div><slot /></div>" },
 };
 
-describe("Import.vue", () => {
+describe("ImportPanel.vue", () => {
   beforeEach(() => {
     vi.resetAllMocks();
     drawingImport.url.value = "";
@@ -114,14 +114,18 @@ describe("Import.vue", () => {
   });
 
   it("renders correctly", () => {
-    const wrapper = shallowMount(Import, { global: { stubs: globalStubs } });
+    const wrapper = shallowMount(ImportPanel, {
+      global: { stubs: globalStubs },
+    });
     expect(wrapper.exists()).toBe(true);
   });
 
   it("shows error toast when no file is selected", async () => {
-    const wrapper = shallowMount(Import, { global: { stubs: globalStubs } });
+    const wrapper = shallowMount(ImportPanel, {
+      global: { stubs: globalStubs },
+    });
 
-    await (wrapper.vm as ImportVm).handleImport();
+    await (wrapper.vm as ImportPanelVm).handleImport();
 
     expect(toastAdd).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -132,24 +136,28 @@ describe("Import.vue", () => {
   });
 
   it("calls importFile when a file is selected and import is triggered", async () => {
-    const wrapper = shallowMount(Import, { global: { stubs: globalStubs } });
+    const wrapper = shallowMount(ImportPanel, {
+      global: { stubs: globalStubs },
+    });
     const file = new File(["test"], "test.kml", {
       type: "application/vnd.google-earth.kml+xml",
     });
 
-    (wrapper.vm as ImportVm).selectedFile = file;
+    (wrapper.vm as ImportPanelVm).selectedFile = file;
     await wrapper.vm.$nextTick();
 
-    await (wrapper.vm as ImportVm).handleImport();
+    await (wrapper.vm as ImportPanelVm).handleImport();
 
     expect(importFileSpy).toHaveBeenCalledWith(file);
   });
 
   it("shows error toast when no URL is entered for file URL import", async () => {
-    const wrapper = shallowMount(Import, { global: { stubs: globalStubs } });
+    const wrapper = shallowMount(ImportPanel, {
+      global: { stubs: globalStubs },
+    });
 
-    (wrapper.vm as ImportVm).fileUrl = "";
-    await (wrapper.vm as ImportVm).handleFileUrlImport();
+    (wrapper.vm as ImportPanelVm).fileUrl = "";
+    await (wrapper.vm as ImportPanelVm).handleFileUrlImport();
 
     expect(toastAdd).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -160,12 +168,14 @@ describe("Import.vue", () => {
   });
 
   it("calls importFileUrl when a URL is entered and import is triggered", async () => {
-    const wrapper = shallowMount(Import, { global: { stubs: globalStubs } });
+    const wrapper = shallowMount(ImportPanel, {
+      global: { stubs: globalStubs },
+    });
 
-    (wrapper.vm as ImportVm).fileUrl = "https://example.com/data.kml";
+    (wrapper.vm as ImportPanelVm).fileUrl = "https://example.com/data.kml";
     await wrapper.vm.$nextTick();
 
-    await (wrapper.vm as ImportVm).handleFileUrlImport();
+    await (wrapper.vm as ImportPanelVm).handleFileUrlImport();
 
     expect(importFileUrlSpy).toHaveBeenCalledWith(
       "https://example.com/data.kml",
@@ -174,13 +184,15 @@ describe("Import.vue", () => {
 
   it("shows success toast after successful file import", async () => {
     importFileSpy.mockResolvedValueOnce(undefined);
-    const wrapper = shallowMount(Import, { global: { stubs: globalStubs } });
+    const wrapper = shallowMount(ImportPanel, {
+      global: { stubs: globalStubs },
+    });
     const file = new File(["test"], "test.kml");
 
-    (wrapper.vm as ImportVm).selectedFile = file;
+    (wrapper.vm as ImportPanelVm).selectedFile = file;
     await wrapper.vm.$nextTick();
 
-    await (wrapper.vm as ImportVm).handleImport();
+    await (wrapper.vm as ImportPanelVm).handleImport();
 
     expect(toastAdd).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -192,13 +204,15 @@ describe("Import.vue", () => {
 
   it("shows error toast when file import throws", async () => {
     importFileSpy.mockRejectedValueOnce(new Error("Import failed"));
-    const wrapper = shallowMount(Import, { global: { stubs: globalStubs } });
+    const wrapper = shallowMount(ImportPanel, {
+      global: { stubs: globalStubs },
+    });
     const file = new File(["test"], "test.kml");
 
-    (wrapper.vm as ImportVm).selectedFile = file;
+    (wrapper.vm as ImportPanelVm).selectedFile = file;
     await wrapper.vm.$nextTick();
 
-    await (wrapper.vm as ImportVm).handleImport();
+    await (wrapper.vm as ImportPanelVm).handleImport();
 
     expect(toastAdd).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -210,12 +224,14 @@ describe("Import.vue", () => {
 
   it("shows success toast after successful URL import", async () => {
     importFileUrlSpy.mockResolvedValueOnce(undefined);
-    const wrapper = shallowMount(Import, { global: { stubs: globalStubs } });
+    const wrapper = shallowMount(ImportPanel, {
+      global: { stubs: globalStubs },
+    });
 
-    (wrapper.vm as ImportVm).fileUrl = "https://example.com/data.kml";
+    (wrapper.vm as ImportPanelVm).fileUrl = "https://example.com/data.kml";
     await wrapper.vm.$nextTick();
 
-    await (wrapper.vm as ImportVm).handleFileUrlImport();
+    await (wrapper.vm as ImportPanelVm).handleFileUrlImport();
 
     expect(toastAdd).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -227,12 +243,14 @@ describe("Import.vue", () => {
 
   it("shows error toast when URL import throws", async () => {
     importFileUrlSpy.mockRejectedValueOnce(new Error("Fetch failed"));
-    const wrapper = shallowMount(Import, { global: { stubs: globalStubs } });
+    const wrapper = shallowMount(ImportPanel, {
+      global: { stubs: globalStubs },
+    });
 
-    (wrapper.vm as ImportVm).fileUrl = "https://example.com/data.kml";
+    (wrapper.vm as ImportPanelVm).fileUrl = "https://example.com/data.kml";
     await wrapper.vm.$nextTick();
 
-    await (wrapper.vm as ImportVm).handleFileUrlImport();
+    await (wrapper.vm as ImportPanelVm).handleFileUrlImport();
 
     expect(toastAdd).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -244,20 +262,24 @@ describe("Import.vue", () => {
 
   it("clears fileUrl after successful URL import", async () => {
     importFileUrlSpy.mockResolvedValueOnce(undefined);
-    const wrapper = shallowMount(Import, { global: { stubs: globalStubs } });
+    const wrapper = shallowMount(ImportPanel, {
+      global: { stubs: globalStubs },
+    });
 
-    (wrapper.vm as ImportVm).fileUrl = "https://example.com/data.kml";
+    (wrapper.vm as ImportPanelVm).fileUrl = "https://example.com/data.kml";
     await wrapper.vm.$nextTick();
 
-    await (wrapper.vm as ImportVm).handleFileUrlImport();
+    await (wrapper.vm as ImportPanelVm).handleFileUrlImport();
 
-    expect((wrapper.vm as ImportVm).fileUrl).toBe("");
+    expect((wrapper.vm as ImportPanelVm).fileUrl).toBe("");
   });
 
   it("imports legacy drawings through the legacy importer", async () => {
     drawingImport.url.value = "https://map.geo.admin.ch/#/map";
-    const wrapper = shallowMount(Import, { global: { stubs: globalStubs } });
-    await (wrapper.vm as ImportVm).onImportDrawing();
+    const wrapper = shallowMount(ImportPanel, {
+      global: { stubs: globalStubs },
+    });
+    await (wrapper.vm as ImportPanelVm).onImportDrawing();
     expect(drawingImport.importLegacyDrawing).toHaveBeenCalledOnce();
     expect(drawingImport.importSwissgeoDrawing).not.toHaveBeenCalled();
   });
@@ -272,8 +294,10 @@ describe("Import.vue", () => {
         adminId: "admin",
         adminIdProvided: true,
       };
-      const wrapper = shallowMount(Import, { global: { stubs: globalStubs } });
-      await (wrapper.vm as ImportVm).onImportDrawing(asAdmin);
+      const wrapper = shallowMount(ImportPanel, {
+        global: { stubs: globalStubs },
+      });
+      await (wrapper.vm as ImportPanelVm).onImportDrawing(asAdmin);
       expect(drawingImport.importSwissgeoDrawing).toHaveBeenCalledWith(asAdmin);
       expect(drawingImport.importLegacyDrawing).not.toHaveBeenCalled();
       expect(drawingImport.url.value).toBe("");
@@ -287,8 +311,10 @@ describe("Import.vue", () => {
       adminId: "",
       adminIdProvided: true,
     };
-    const wrapper = shallowMount(Import, { global: { stubs: globalStubs } });
-    await (wrapper.vm as ImportVm).onImportDrawing(true);
+    const wrapper = shallowMount(ImportPanel, {
+      global: { stubs: globalStubs },
+    });
+    await (wrapper.vm as ImportPanelVm).onImportDrawing(true);
     expect(drawingImport.importSwissgeoDrawing).toHaveBeenCalledWith(false);
   });
 
@@ -303,8 +329,10 @@ describe("Import.vue", () => {
     drawingImport.importSwissgeoDrawing.mockRejectedValueOnce(
       new Error("Offline"),
     );
-    const wrapper = shallowMount(Import, { global: { stubs: globalStubs } });
-    await (wrapper.vm as ImportVm).onImportDrawing();
+    const wrapper = shallowMount(ImportPanel, {
+      global: { stubs: globalStubs },
+    });
+    await (wrapper.vm as ImportPanelVm).onImportDrawing();
     expect(toastAdd).toHaveBeenCalledWith(
       expect.objectContaining({ color: "error", title: "Offline" }),
     );
@@ -314,15 +342,12 @@ describe("Import.vue", () => {
   it("triggers a legacy import from the import button for legacy links", async () => {
     drawingImport.url.value = "https://map.geo.admin.ch/#/map";
     drawingImport.isUrlOnValidLegacyDomain.value = true;
-    const wrapper = shallowMount(Import, {
-      global: {
-        stubs: {
-          ...globalStubs,
-          UTabs: { template: '<div><slot name="drawing" /></div>' },
-        },
-      },
+    const wrapper = shallowMount(ImportPanel, {
+      global: { stubs: globalStubs },
     });
-    await wrapper.get('[data-testid="drawing-import-button"]').trigger("click");
+    (wrapper.vm as ImportPanelVm).activeTab = "drawing";
+    await wrapper.vm.$nextTick();
+    await wrapper.get('[data-testid="import-submit-button"]').trigger("click");
     expect(drawingImport.importLegacyDrawing).toHaveBeenCalledOnce();
     expect(drawingImport.importSwissgeoDrawing).not.toHaveBeenCalled();
   });
@@ -335,15 +360,12 @@ describe("Import.vue", () => {
       adminId: "admin",
       adminIdProvided: true,
     };
-    const wrapper = shallowMount(Import, {
-      global: {
-        stubs: {
-          ...globalStubs,
-          UTabs: { template: '<div><slot name="drawing" /></div>' },
-        },
-      },
+    const wrapper = shallowMount(ImportPanel, {
+      global: { stubs: globalStubs },
     });
-    await wrapper.get('[data-testid="drawing-import-button"]').trigger("click");
+    (wrapper.vm as ImportPanelVm).activeTab = "drawing";
+    await wrapper.vm.$nextTick();
+    await wrapper.get('[data-testid="import-submit-button"]').trigger("click");
     expect(drawingImport.importSwissgeoDrawing).toHaveBeenCalledWith(true);
     expect(drawingImport.importLegacyDrawing).not.toHaveBeenCalled();
   });
@@ -356,20 +378,19 @@ describe("Import.vue", () => {
       adminId: "",
       adminIdProvided: false,
     };
-    const wrapper = shallowMount(Import, {
-      global: {
-        stubs: {
-          ...globalStubs,
-          UTabs: { template: '<div><slot name="drawing" /></div>' },
-        },
-      },
+    const wrapper = shallowMount(ImportPanel, {
+      global: { stubs: globalStubs },
     });
-    await wrapper.get('[data-testid="drawing-import-button"]').trigger("click");
+    (wrapper.vm as ImportPanelVm).activeTab = "drawing";
+    await wrapper.vm.$nextTick();
+    await wrapper.get('[data-testid="import-submit-button"]').trigger("click");
     expect(drawingImport.importSwissgeoDrawing).toHaveBeenCalledWith(false);
   });
 
   it("binds the drawing replacement dialog to the import state", () => {
-    const wrapper = shallowMount(Import, { global: { stubs: globalStubs } });
+    const wrapper = shallowMount(ImportPanel, {
+      global: { stubs: globalStubs },
+    });
 
     const dialog = wrapper.get(
       '[data-testid="drawing-replace-confirm-dialog"]',
@@ -384,7 +405,9 @@ describe("Import.vue", () => {
 
   it("adds the sync note to the dialog for swissgeo admin imports", () => {
     noteVariant.value = "adminSync";
-    const wrapper = shallowMount(Import, { global: { stubs: globalStubs } });
+    const wrapper = shallowMount(ImportPanel, {
+      global: { stubs: globalStubs },
+    });
 
     const note = wrapper
       .get('[data-testid="drawing-replace-confirm-dialog"]')
@@ -398,7 +421,9 @@ describe("Import.vue", () => {
 
   it("adds the copy note to the dialog for legacy admin links", () => {
     noteVariant.value = "legacyCopy";
-    const wrapper = shallowMount(Import, { global: { stubs: globalStubs } });
+    const wrapper = shallowMount(ImportPanel, {
+      global: { stubs: globalStubs },
+    });
 
     const note = wrapper
       .get('[data-testid="drawing-replace-confirm-dialog"]')
@@ -411,7 +436,9 @@ describe("Import.vue", () => {
   });
 
   it("omits the extra notes for regular links", () => {
-    const wrapper = shallowMount(Import, { global: { stubs: globalStubs } });
+    const wrapper = shallowMount(ImportPanel, {
+      global: { stubs: globalStubs },
+    });
 
     const note = wrapper
       .get('[data-testid="drawing-replace-confirm-dialog"]')
@@ -424,12 +451,78 @@ describe("Import.vue", () => {
   });
 
   it("forwards dialog decisions to resolveConfirm", () => {
-    const wrapper = shallowMount(Import, { global: { stubs: globalStubs } });
+    const wrapper = shallowMount(ImportPanel, {
+      global: { stubs: globalStubs },
+    });
 
     wrapper.getComponent({ name: "ConfirmDialog" }).vm.$emit("confirm");
     expect(resolveConfirmMock).toHaveBeenCalledWith(true);
 
     wrapper.getComponent({ name: "ConfirmDialog" }).vm.$emit("cancel");
     expect(resolveConfirmMock).toHaveBeenCalledWith(false);
+  });
+
+  describe("submit button", () => {
+    function mountPanel() {
+      const wrapper = shallowMount(ImportPanel, {
+        global: { stubs: globalStubs },
+      });
+      return {
+        wrapper,
+        vm: wrapper.vm as ImportPanelVm,
+        submit: () => wrapper.get('[data-testid="import-submit-button"]'),
+      };
+    }
+
+    it("imports the selected file on the file tab", async () => {
+      const { vm, submit } = mountPanel();
+      expect(submit().attributes("disabled")).toBeDefined();
+
+      const file = new File(["test"], "test.kml");
+      vm.selectedFile = file;
+      await nextTick();
+      expect(submit().attributes("disabled")).toBeUndefined();
+      await submit().trigger("click");
+
+      expect(importFileSpy).toHaveBeenCalledExactlyOnceWith(file);
+      expect(importFileUrlSpy).not.toHaveBeenCalled();
+    });
+
+    it("imports only the link on the link tab, also with a file selected", async () => {
+      const { vm, submit } = mountPanel();
+      vm.selectedFile = new File(["test"], "test.kml");
+      vm.activeTab = "link";
+      await nextTick();
+      expect(submit().attributes("disabled")).toBeDefined();
+
+      vm.fileUrl = "https://example.com/data.kml";
+      await nextTick();
+      await submit().trigger("click");
+
+      expect(importFileUrlSpy).toHaveBeenCalledExactlyOnceWith(
+        "https://example.com/data.kml",
+      );
+      expect(importFileSpy).not.toHaveBeenCalled();
+    });
+
+    it("stays disabled on the drawing tab for an invalid link", async () => {
+      const { vm, submit } = mountPanel();
+      drawingImport.url.value = "https://example.com";
+      vm.activeTab = "drawing";
+      await nextTick();
+
+      expect(submit().attributes("disabled")).toBeDefined();
+    });
+  });
+
+  it("asks to close from the cancel button and the close button", async () => {
+    const wrapper = shallowMount(ImportPanel, {
+      global: { stubs: globalStubs },
+    });
+
+    await wrapper.get('[data-testid="import-cancel-button"]').trigger("click");
+    wrapper.getComponent({ name: "UAlert" }).vm.$emit("update:open", false);
+
+    expect(wrapper.emitted("close")).toHaveLength(2);
   });
 });

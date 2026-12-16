@@ -20,7 +20,6 @@ const { isDesktop, enabledFlags, toolboxStore } = await vi.hoisted(async () => {
       showDrawButton: true,
       showMeasureButton: true,
       showCompareSliderButton: true,
-      showImportButton: true,
       showShareButton: true,
       showPrintButton: true,
       showZoomButtons: true,
@@ -57,7 +56,6 @@ const stubs = {
   DrawButton: stub("DrawButton"),
   MeasureButton: stub("MeasureButton"),
   CompareSliderButton: stub("CompareSliderButton"),
-  ImportButton: stub("ImportButton"),
   ShareButton: stub("ShareButton"),
   PrintButton: stub("PrintButton"),
   ZoomButtons: stub("ZoomButtons"),
@@ -141,7 +139,7 @@ describe("Toolbox.vue", () => {
       );
     });
 
-    it("shows the tools only in the tools drawer, without import and print", async () => {
+    it("shows the tools only in the tools drawer, without print", async () => {
       const wrapper = mountToolbox();
       expect(wrapper.find("[data-stub='DrawButton']").exists()).toBe(false);
 
@@ -157,9 +155,7 @@ describe("Toolbox.vue", () => {
       ]) {
         expect(tools.find(`[data-stub='${name}']`).exists()).toBe(true);
       }
-      for (const name of ["ImportButton", "PrintButton"]) {
-        expect(wrapper.find(`[data-stub='${name}']`).exists()).toBe(false);
-      }
+      expect(wrapper.find("[data-stub='PrintButton']").exists()).toBe(false);
     });
 
     it("opens the tools drawer only as high as its content", () => {
