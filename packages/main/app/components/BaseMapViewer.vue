@@ -60,6 +60,13 @@ const emit = defineEmits<{
 
 const HIGHLIGHT_LAYER_STROKE_WIDTH = 3;
 const HIGHLIGHT_LAYER_CIRCLE_RADIUS = 7;
+const HOVER_STROKE_WIDTH = 5;
+const strokeWidth = [
+  "case",
+  ["get", "isHovered"],
+  HOVER_STROKE_WIDTH,
+  HIGHLIGHT_LAYER_STROKE_WIDTH,
+];
 
 const layerStore = useLayerStore();
 const mapViewStore = useMapViewStore();
@@ -112,7 +119,7 @@ const highlightGeoJSONLayer: ComputedRef<HighLightLayer> = computed(() => {
           "circle-radius": HIGHLIGHT_LAYER_CIRCLE_RADIUS,
           "circle-color": highlightFill,
           "circle-stroke-color": highlightStroke,
-          "circle-stroke-width": HIGHLIGHT_LAYER_STROKE_WIDTH,
+          "circle-stroke-width": strokeWidth,
         },
       },
       {
@@ -129,7 +136,7 @@ const highlightGeoJSONLayer: ComputedRef<HighLightLayer> = computed(() => {
         source: HIGHLIGHT_LAYER_ID,
         paint: {
           "line-color": highlightStroke,
-          "line-width": HIGHLIGHT_LAYER_STROKE_WIDTH,
+          "line-width": strokeWidth,
         },
       },
     ],
@@ -358,6 +365,7 @@ async function handleMapClickEvent(mapClickEvent: MapClickEvent) {
       :compare-ratio="compareRatio"
       :compare-slider-clipped-layer="compareSliderClippedLayer"
       :zoom-only-ctrl="zoomOnlyCtrl"
+      :can-select-features="!toolboxStore.isDrawingActive()"
       class="h-full w-full"
       @layer-error="handleLayerError"
       @update:compare-ratio="emit('update:compareRatio', $event)"

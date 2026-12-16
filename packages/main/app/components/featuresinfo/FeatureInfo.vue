@@ -1,6 +1,4 @@
 <script lang="ts" setup>
-import type { AccordionItem } from "@nuxt/ui";
-
 import { useFeaturesStore } from "@swissgeo/feature";
 import { useLayerStore } from "@swissgeo/layers";
 
@@ -11,7 +9,7 @@ const layerStore = useLayerStore();
 
 const featureDataByUuid = computed(() => featureStore.selectedFeaturesByUuid);
 
-const layerItems: Ref<AccordionItem[]> = computed(() =>
+const layerItems = computed(() =>
   Object.entries(featureDataByUuid.value).map(([layerUuid, featuresData]) => {
     const layer = layerStore.getLayer(layerUuid);
     return {
@@ -47,7 +45,10 @@ const layerItems: Ref<AccordionItem[]> = computed(() =>
       />
     </template>
     <template #content="{ item }">
-      <FeatureInfoLayerPage :features-data="item.featuresData" />
+      <FeatureInfoLayerPage
+        :layer-uuid="item.value"
+        :features-data="item.featuresData"
+      />
     </template>
   </UAccordion>
 </template>

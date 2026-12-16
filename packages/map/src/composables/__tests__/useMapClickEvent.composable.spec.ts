@@ -188,6 +188,89 @@ describe("useMapClickEvent", () => {
     });
   });
 
+  describe("pointer cursor", () => {
+    function setupCursor(
+      isOverFeature: boolean,
+      canSelectFeatures?: () => boolean,
+    ) {
+      const viewport = document.createElement("div");
+      const hasFeatureAtPixel = vi.fn(
+        (_pixel: unknown, _options: unknown) => isOverFeature,
+      );
+      const { fakeMap } = createFakeOlMap({
+        map: {
+          getViewport: vi.fn(() => viewport),
+          hasFeatureAtPixel,
+        },
+      });
+      mount(
+        defineComponent({
+          setup() {
+            useMapClickEvent(vi.fn(), canSelectFeatures);
+            return {};
+          },
+          template: "<div />",
+        }),
+        { global: { provide: { olMap: ref(fakeMap as unknown as OlMap) } } },
+      );
+      const movePointer = (dragging = false) =>
+        (
+          fakeMap.on.mock.calls.find(([evt]) => evt === "pointermove")![1] as (
+            _olEvent: unknown,
+          ) => void
+        )({ pixel: CLICK_PIXEL, dragging });
+      return { hasFeatureAtPixel, viewport, movePointer };
+    }
+
+    it("shows a pointer over a feature", () => {
+      const { hasFeatureAtPixel, viewport, movePointer } = setupCursor(true);
+
+      movePointer();
+
+      expect(viewport.style.cursor).toBe("pointer");
+      // Only vector layers have features in the browser, and a click ignores
+      // the ones without a uuid, for example the position marker
+      const { layerFilter } = hasFeatureAtPixel.mock.calls[0]![1] as {
+        layerFilter: (_layer: unknown) => boolean;
+      };
+      expect(layerFilter(makeVectorLayer({ uuid: "layer-1" }))).toBe(true);
+      expect(layerFilter(makeVectorLayer())).toBe(false);
+      expect(layerFilter({ get: () => "layer-1", getSource: () => ({}) })).toBe(
+        false,
+      );
+    });
+
+    it("shows no pointer while a click selects nothing, and removes a shown one", () => {
+      let canSelect = true;
+      const { viewport, movePointer } = setupCursor(true, () => canSelect);
+      movePointer();
+      expect(viewport.style.cursor).toBe("pointer");
+
+      canSelect = false;
+      movePointer();
+      expect(viewport.style.cursor).toBe("");
+    });
+
+    it("keeps a cursor that something else has set", () => {
+      const { viewport, movePointer } = setupCursor(false);
+      viewport.style.cursor = "help";
+
+      movePointer();
+
+      expect(viewport.style.cursor).toBe("help");
+    });
+
+    it("shows the default cursor beside a feature and while dragging", () => {
+      const { viewport, movePointer } = setupCursor(false);
+      movePointer();
+      expect(viewport.style.cursor).toBe("");
+
+      const over = setupCursor(true);
+      over.movePointer(true);
+      expect(over.viewport.style.cursor).toBe("");
+    });
+  });
+
   describe("click payload", () => {
     it("builds a 10px extent box around the click coordinate using the view resolution", () => {
       const { onClick, fireClick } = setup({ resolution: 2 });

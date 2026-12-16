@@ -92,6 +92,38 @@ describe("identify functionalities of the feature module", () => {
     );
   });
 
+  it("marks only the hovered feature of the right layer in getFeaturesGeoJSON", () => {
+    const featureStore = useFeaturesStore();
+    featureStore.setSelection({
+      "uuid-a": [mockFeatureData[0]],
+      // same feature id in another layer: ids are unique per layer only
+      "uuid-b": [mockFeatureData[0], mockFeatureData[1]],
+    });
+
+    featureStore.setHoveredFeature({
+      layerUuid: "uuid-b",
+      featureId: mockFeatureData[0].featureId,
+    });
+
+    expect(
+      featureStore.getFeaturesGeoJSON.features.map(
+        (feature) => feature.properties?.isHovered,
+      ),
+    ).toEqual([false, true, false]);
+  });
+
+  it("forgets the hovered feature when a new selection comes", () => {
+    const featureStore = useFeaturesStore();
+    featureStore.setHoveredFeature({
+      layerUuid: "uuid-a",
+      featureId: mockFeatureData[0].featureId,
+    });
+
+    featureStore.setSelection({ "uuid-a": [mockFeatureData[0]] });
+
+    expect(featureStore.hoveredFeature).toBeUndefined();
+  });
+
   it("tells us correctly if there are features in the store using hasSelectedFeatures", () => {
     const featureStore = useFeaturesStore();
     featureStore.selectedFeaturesByUuid["uuid-a"] = mockFeatureData;

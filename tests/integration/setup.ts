@@ -166,7 +166,7 @@ export async function mockMapBackground(page: Page) {
   );
 }
 
-const IDENTIFY_BASE_URL = "http://identify.test/rest";
+export const IDENTIFY_BASE_URL = "http://identify.test/rest";
 
 /**
  * Give the pixelkarte layer an identify service that finds one feature

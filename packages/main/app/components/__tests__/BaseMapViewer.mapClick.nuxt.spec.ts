@@ -168,6 +168,7 @@ const MapModuleStub = defineComponent({
     "compareRatio",
     "compareSliderClippedLayer",
     "zoomOnlyCtrl",
+    "canSelectFeatures",
   ],
   emits: ["update:compare-ratio", "map-click"],
   template: '<div data-testid="map-module"><slot name="map-ui" /></div>',
@@ -266,10 +267,15 @@ describe("BaseMapViewer — map click abort handling", () => {
 
     toolboxStore.toggleDetailPanel("drawing");
     mapModule.vm.$emit("map-click", clickEvent());
+    await nextTick();
 
     expect(selectFeaturesSpy).not.toHaveBeenCalled();
+    // The map shows no pointer over features meanwhile
+    expect(mapModule.props("canSelectFeatures")).toBe(false);
 
     toolboxStore.closeDetailPanel();
+    await nextTick();
+    expect(mapModule.props("canSelectFeatures")).toBe(true);
     mapModule.vm.$emit("map-click", clickEvent());
 
     await vi.waitFor(() => expect(selectFeaturesSpy).toHaveBeenCalledOnce());
