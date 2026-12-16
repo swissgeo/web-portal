@@ -404,12 +404,7 @@
       "drawingReplaceConfirmAdminNote": "Vus importais in dissegn sco proprietari. Sche Vus midais il dissegn, vegn la datoteca originala midada e sincronisada cun la banca da datas SWISSGEO.",
       "drawingReplaceConfirmLegacyAdminNote": "Quest dissegn vegn importà sco copia: midadas na pertutgan betg il dissegn original, auter che cun importar dissegns SWISSGEO sco administratur.",
       "drawingReplaceConfirmCancel": "Interrumper",
-      "drawingReplaceConfirmConfirm": "Stizzar ed importar",
-      "tabData": "Datas",
-      "fileUrlDescription": "U importar ina datoteca d'in URL ({types}):",
-      "importFileButton": "Importar la datoteca",
-      "importFileUrlButton": "Importar d'in URL",
-      "importUrlButton": "Agiuntar il dissegn"
+      "drawingReplaceConfirmConfirm": "Stizzar ed importar"
     },
     "share": {
       "buttonTitle": "Parter",
