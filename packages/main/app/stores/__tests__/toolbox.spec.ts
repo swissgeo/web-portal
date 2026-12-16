@@ -73,8 +73,8 @@ describe("useToolboxStore", () => {
     it("switches to a different panel", () => {
       const store = useToolboxStore();
       store.toggleDetailPanel("share");
-      store.toggleDetailPanel("import");
-      expect(store.activeDetailPanel).toBe("import");
+      store.toggleDetailPanel("drawing");
+      expect(store.activeDetailPanel).toBe("drawing");
     });
 
     it("closeDetailPanel closes any open panel", () => {
@@ -88,7 +88,7 @@ describe("useToolboxStore", () => {
       const store = useToolboxStore();
       store.toggleDetailPanel("share");
       expect(store.isPanelActive("share")).toBe(true);
-      expect(store.isPanelActive("import")).toBe(false);
+      expect(store.isPanelActive("drawing")).toBe(false);
     });
 
     it("isPanelActive returns false when no panel is active", () => {
@@ -169,7 +169,6 @@ describe("useToolboxStore", () => {
       expect(store.show3dButton).toBe(false);
       expect(store.showDrawButton).toBe(true);
       expect(store.showMeasureButton).toBe(true);
-      expect(store.showImportButton).toBe(true);
       expect(store.showShareButton).toBe(true);
       expect(store.showPrintButton).toBe(true);
     });
