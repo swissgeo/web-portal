@@ -404,12 +404,7 @@
       "drawingReplaceConfirmAdminNote": "Stai importando un disegno come proprietario. Se modifichi il disegno, il file originale viene modificato e sincronizzato con la banca dati SWISSGEO.",
       "drawingReplaceConfirmLegacyAdminNote": "Questo disegno viene importato come copia: modificarlo non cambia il disegno originale, a differenza dell'importazione di disegni SWISSGEO come amministratore.",
       "drawingReplaceConfirmCancel": "Annulla",
-      "drawingReplaceConfirmConfirm": "Elimina e importa",
-      "tabData": "Dati",
-      "fileUrlDescription": "Oppure importa un file da un URL ({types}):",
-      "importFileButton": "Importa il file",
-      "importFileUrlButton": "Importa da URL",
-      "importUrlButton": "Importa il disegno"
+      "drawingReplaceConfirmConfirm": "Elimina e importa"
     },
     "share": {
       "buttonTitle": "Condividi",

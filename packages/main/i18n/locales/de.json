@@ -404,12 +404,7 @@
       "drawingReplaceConfirmAdminNote": "Sie importieren eine Zeichnung als deren Eigentümerin oder Eigentümer. Wenn Sie die Zeichnung ändern, wird die Originaldatei geändert und mit der SWISSGEO-Datenbank synchronisiert.",
       "drawingReplaceConfirmLegacyAdminNote": "Diese Zeichnung wird als Kopie importiert: Änderungen wirken sich nicht auf die Originalzeichnung aus, anders als beim Import von SWISSGEO-Zeichnungen als Administrator.",
       "drawingReplaceConfirmCancel": "Abbrechen",
-      "drawingReplaceConfirmConfirm": "Löschen und importieren",
-      "tabData": "Daten",
-      "fileUrlDescription": "Oder eine Datei von einer URL importieren ({types}):",
-      "importFileButton": "Datei importieren",
-      "importFileUrlButton": "Von URL importieren",
-      "importUrlButton": "Zeichnung hinzufügen"
+      "drawingReplaceConfirmConfirm": "Löschen und importieren"
     },
     "share": {
       "buttonTitle": "Teilen",
