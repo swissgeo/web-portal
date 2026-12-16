@@ -32,12 +32,19 @@ const accordionItems: Ref<AccordionItem[]> = computed(() =>
   }),
 );
 
-// Touch has no hover: a tap would leave the feature drawn strong
-function markHovered(event: PointerEvent, featureId: string) {
+// Listens on the whole accordion: the slots do not cover the padding and the
+// chevron of an item, so the highlight would flicker between title and content.
+function updateHovered(event: PointerEvent) {
+  // Touch has no hover: a tap would leave the feature drawn strong
   if (event.pointerType !== "mouse") {
     return;
   }
-  featureStore.setHoveredFeature({ layerUuid, featureId });
+  const items = Array.from((event.currentTarget as HTMLElement).children);
+  const index = items.findIndex((item) => item.contains(event.target as Node));
+  const featureId = featuresData[index]?.featureId;
+  featureStore.setHoveredFeature(
+    featureId === undefined ? undefined : { layerUuid, featureId },
+  );
 }
 
 function clearHovered() {
@@ -67,6 +74,8 @@ function clearHovered() {
       trailingIcon: 'hidden',
     }"
     data-testid="feature-info-layer-page"
+    @pointerover="updateHovered"
+    @pointerleave="clearHovered"
   >
     <template #leading="{ open }">
       <UIcon
@@ -74,22 +83,8 @@ function clearHovered() {
         class="size-4 shrink-0"
       />
     </template>
-    <template #default="{ item }">
-      <span
-        class="block"
-        @pointerenter="markHovered($event, item.featureData.featureId)"
-        @pointerleave="clearHovered"
-      >
-        {{ item.label }}
-      </span>
-    </template>
     <template #body="{ item }">
-      <div
-        @pointerenter="markHovered($event, item.featureData.featureId)"
-        @pointerleave="clearHovered"
-      >
-        <FeatureInfoContent :feature-data="item.featureData" />
-      </div>
+      <FeatureInfoContent :feature-data="item.featureData" />
     </template>
   </UAccordion>
 </template>

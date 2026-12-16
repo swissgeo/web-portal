@@ -130,6 +130,22 @@ test.describe("desktop feature info", () => {
         (await page.screenshot({ clip: aroundObject })).equals(normalLook),
       )
       .toBe(false);
+    const row = (await popover
+      .getByTestId("feature-info-layer-page")
+      .locator("> *")
+      .boundingBox())!;
+    for (let y = row.y + 1; y < row.y + row.height - 1; y += 2) {
+      await page.mouse.move(row.x + row.width / 2, y);
+      await page.evaluate(
+        () =>
+          new Promise((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(resolve)),
+          ),
+      );
+      expect(
+        (await page.screenshot({ clip: aroundObject })).equals(normalLook),
+      ).toBe(false);
+    }
     await page.mouse.move(object.x - 100, object.y);
     await expect
       .poll(async () =>
