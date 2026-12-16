@@ -342,6 +342,11 @@ async function handleMapClickEvent(mapClickEvent: MapClickEvent) {
   if (signal.aborted) {
     return;
   }
+  for (const { layerUuid } of layersSources) {
+    if (!sourceLayers.value.some((layer) => layer.uuid === layerUuid)) {
+      featureStore.removeSelection(layerUuid);
+    }
+  }
   if (isFeatureInfoInDrawer.value && layersSources.length > 0) {
     showDrawerResult(mapClickEvent);
   }

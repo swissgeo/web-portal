@@ -68,6 +68,7 @@ return {
   addFeaturePreselection,
   consumeFeaturePreselection,
   setSelection,
+  removeSelection,
   $reset,
   getWmsCapability,
   setWmsCapability,

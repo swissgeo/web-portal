@@ -201,6 +201,26 @@ describe("identify functionalities of the feature module", () => {
     expect(featureStore.selectedFeaturesByUuid).toEqual({});
   });
 
+  it("removeSelection drops only the features of the given layer", () => {
+    const featureStore = useFeaturesStore();
+    featureStore.setSelection({
+      "uuid-a": mockFeatureData,
+      "uuid-b": mockFeatureData,
+    });
+    const hovered = { layerUuid: "uuid-b", featureId: "feature-id-1" };
+    featureStore.setHoveredFeature(hovered);
+
+    featureStore.removeSelection("uuid-a");
+    expect(Object.keys(featureStore.selectedFeaturesByUuid)).toEqual([
+      "uuid-b",
+    ]);
+    expect(featureStore.hoveredFeature).toEqual(hovered);
+
+    featureStore.removeSelection("uuid-b");
+    expect(featureStore.hasSelectedFeatures).toBe(false);
+    expect(featureStore.hoveredFeature).toBeUndefined();
+  });
+
   it("$reset resets the store to its initial state", () => {
     const featureStore = useFeaturesStore();
     featureStore.selectedFeaturesByUuid["uuid-a"] = mockFeatureData;

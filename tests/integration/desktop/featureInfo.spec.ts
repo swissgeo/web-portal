@@ -154,6 +154,20 @@ test.describe("desktop feature info", () => {
       .toBe(true);
   });
 
+  test("removes the information of a layer together with the layer", async ({
+    page,
+  }) => {
+    await page.getByTestId("ol-map").click();
+    const popover = page.getByTestId("feature-info-popover");
+    await expect(popover.getByText("Feature content")).toBeVisible({
+      timeout: 15_000,
+    });
+
+    await page.getByRole("button", { name: "Ebene entfernen" }).click();
+
+    await expect(popover).toBeHidden();
+  });
+
   test("does not render information that contains JavaScript", async ({
     page,
   }) => {
