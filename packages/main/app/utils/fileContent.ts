@@ -1,6 +1,6 @@
 import type { LayerType } from "@swissgeo/layers";
 
-import { KMZ_MAX_DECOMPRESSED_SIZE_MB } from "@swissgeo/map";
+import { canReadGeoTIFF, KMZ_MAX_DECOMPRESSED_SIZE_MB } from "@swissgeo/map";
 import { parseGeoJson } from "~/utils/geoJson";
 import { strFromU8, unzip } from "fflate";
 
@@ -47,12 +47,22 @@ async function findKmzProblem(
 
 /**
  * Tells why the map could not render the content of a file, or returns
- * `undefined` when it can.
+ * `undefined` when it can. The data of a COG is the file, or its URL because the
+ * map streams it.
  */
 export async function findFileContentProblem(
   layerType: LayerType,
-  data: string | Uint8Array,
+  data: string | Uint8Array | File,
 ): Promise<FileContentProblem | undefined> {
+  if (layerType === "cog") {
+    const source =
+      data instanceof File
+        ? { blob: data }
+        : typeof data === "string"
+          ? { url: data }
+          : undefined;
+    return source && (await canReadGeoTIFF(source)) ? undefined : "invalid";
+  }
   if (layerType === "kmz") {
     return data instanceof Uint8Array ? findKmzProblem(data) : "invalid";
   }

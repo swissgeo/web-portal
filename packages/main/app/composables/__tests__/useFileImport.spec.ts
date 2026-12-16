@@ -28,6 +28,16 @@ vi.mock("vue-i18n", () => ({
   }),
 }));
 
+const { canReadGeoTIFF } = vi.hoisted(() => ({ canReadGeoTIFF: vi.fn() }));
+vi.mock("@swissgeo/map", () => ({
+  canReadGeoTIFF,
+  KMZ_MAX_DECOMPRESSED_SIZE_MB: 250,
+}));
+
+beforeEach(() => {
+  canReadGeoTIFF.mockReset().mockResolvedValue(true);
+});
+
 const makeFile = (name: string, content = "<data/>") =>
   new File([content], name);
 
@@ -192,6 +202,15 @@ describe("useFileImport", () => {
     expect(store.layers[0]!.data).toBeInstanceOf(File);
   });
 
+  it("throws on a TIFF the map cannot open and adds no layer", async () => {
+    canReadGeoTIFF.mockResolvedValue(false);
+
+    await expect(
+      useFileImport().importFile(makeFile("broken.tif")),
+    ).rejects.toThrow("Invalid file: broken.tif");
+    expect(useLayerStore().layers).toHaveLength(0);
+  });
+
   it("imports .tiff files as COG", async () => {
     const file = makeFile("satellite.tiff", "fake-tif-data");
     const { importFile } = useFileImport();
@@ -311,6 +330,15 @@ describe("useFileImport - importFileUrl", () => {
     expect(fetchMock).not.toHaveBeenCalled();
     expect(store.layers).toHaveLength(1);
     expect(store.layers[0]!.type).toBe("cog");
+  });
+
+  it("throws on a COG URL the map cannot open and adds no layer", async () => {
+    canReadGeoTIFF.mockResolvedValue(false);
+
+    await expect(
+      useFileImport().importFileUrl("https://example.com/broken.tif"),
+    ).rejects.toThrow("Invalid file: broken.tif");
+    expect(useLayerStore().layers).toHaveLength(0);
   });
 
   it("throws for URL with no recognized extension", async () => {

@@ -116,6 +116,16 @@ test.describe("file import", () => {
     });
   }
 
+  test("imports a GeoTIFF and adds it as a layer on the map", async ({
+    page,
+  }) => {
+    const before = await getLayerCount(page);
+
+    await importFixture(page, "test-raster.tif");
+
+    await expect.poll(() => getLayerCount(page)).toBe(before + 1);
+  });
+
   // The `crs` property is obsolete per RFC 7946, but a lot of our internal
   // GeoJSON still carries it, so both fixtures must land on the same spot.
   test("honours the crs property of a GeoJSON file", async ({ page }) => {
@@ -147,6 +157,7 @@ test.describe("file import", () => {
     ["broken.kml", "<kml><Document> this is & broken", UNREADABLE],
     ["broken.kmz", "not a zip archive", UNREADABLE],
     ["broken.gpx", "<gpx><trk> this is & broken", UNREADABLE],
+    ["broken.tif", "not a TIFF", UNREADABLE],
     ["plain.json", '{"title": "un JSON standard"}', UNREADABLE],
     ["unsupported.txt", "not a spatial file", "Nicht unterstützter Dateityp"],
   ] as const) {
