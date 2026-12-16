@@ -2,8 +2,11 @@
 import type { ImportSource } from "~/composables/useImportSources";
 
 import { useFileImport } from "~/composables/useFileImport";
+import { ALL_IMPORT_SOURCES } from "~/composables/useImportSources";
 import { SUPPORTED_URL_EXTENSIONS } from "~/utils/urlDetection";
 import { useI18n } from "vue-i18n";
+
+import FeatureFlagWrapper from "@/components/toolbox/toolboxButtons/FeatureFlagWrapper.vue";
 
 const emit = defineEmits<{ close: [] }>();
 
@@ -44,7 +47,6 @@ const acceptedFileTypes = [
 
 const sources = useImportSources();
 const activeTab = ref<ImportSource>(sources.value[0] ?? "file");
-const hasSourceChoice = computed(() => sources.value.length > 1);
 
 const tabLabels = computed<Record<ImportSource, string>>(() => ({
   file: t("toolbox.import.tabFile"),
@@ -52,10 +54,11 @@ const tabLabels = computed<Record<ImportSource, string>>(() => ({
   drawing: t("toolbox.import.tabDrawing"),
 }));
 const items = computed(() =>
-  sources.value.map((source) => ({
+  ALL_IMPORT_SOURCES.map((source) => ({
     label: tabLabels.value[source],
     slot: source,
     value: source,
+    disabled: !sources.value.includes(source),
   })),
 );
 
@@ -226,7 +229,7 @@ async function handleFileUrlImport() {
     @update:open="emit('close')"
   >
     <template #description>
-      <p v-if="hasSourceChoice" class="text-sm font-medium">
+      <p class="text-sm font-medium">
         {{ t("toolbox.import.description") }}
       </p>
       <UTabs
@@ -235,13 +238,21 @@ async function handleFileUrlImport() {
         :unmount-on-hide="false"
         color="neutral"
         variant="link"
-        :class="['w-full gap-4', hasSourceChoice && 'mt-4']"
+        class="mt-4 w-full gap-4"
         :ui="{
-          list: hasSourceChoice ? 'p-0' : 'hidden',
+          list: 'p-0',
           trigger:
             'px-2 data-[state=active]:text-highlighted data-[state=inactive]:text-primary',
         }"
       >
+        <template #default="{ item }">
+          <FeatureFlagWrapper
+            :feature-flag-enabled="!item.disabled"
+            side="bottom"
+          >
+            <span class="truncate">{{ item.label }}</span>
+          </FeatureFlagWrapper>
+        </template>
         <template #file>
           <UFormField
             :label="t('toolbox.import.fileLabel')"
