@@ -573,6 +573,129 @@ describe("ImportPanel.vue", () => {
     });
   });
 
+  describe("tab contents", () => {
+    function mountPanel() {
+      const slot = { template: "<div><slot /></div>" };
+      return shallowMount(ImportPanel, {
+        global: {
+          stubs: {
+            ...globalStubs,
+            FeatureFlagWrapper: slot,
+            UFormField: {
+              props: ["label", "help"],
+              template: "<div>{{ label }} {{ help }}<slot /></div>",
+            },
+            UFileUpload: {
+              name: "UFileUpload",
+              props: ["modelValue", "accept"],
+              emits: ["update:modelValue"],
+              template:
+                '<div><slot name="leading" /><slot name="label" /><slot name="description" /></div>',
+            },
+            UInput: {
+              props: ["modelValue"],
+              emits: ["update:modelValue"],
+              template:
+                "<input @input=\"$emit('update:modelValue', $event.target.value)\" />",
+            },
+            UTabs: {
+              props: ["items", "modelValue"],
+              template:
+                '<div><template v-for="item in items" :key="item.value"><slot :item="item" /><slot :name="item.slot" /></template></div>',
+            },
+          },
+        },
+      });
+    }
+
+    it("accepts and lists the supported formats", async () => {
+      const wrapper = mountPanel();
+      const upload = wrapper.getComponent({ name: "UFileUpload" });
+
+      expect(upload.props("accept")).toBe(
+        ".kml,.kmz,.gpx,.geojson,.json,.tif,.tiff",
+      );
+      expect(upload.text()).toContain(
+        ".kml, .kmz, .gpx, .geojson, .json, .tif, .tiff",
+      );
+
+      const file = new File(["test"], "test.gpx");
+      upload.vm.$emit("update:modelValue", file);
+      await nextTick();
+      await wrapper
+        .get('[data-testid="import-submit-button"]')
+        .trigger("click");
+      expect(importFileSpy).toHaveBeenCalledExactlyOnceWith(file);
+    });
+
+    it("takes the link to a file", async () => {
+      const wrapper = mountPanel();
+
+      await wrapper
+        .get('[data-testid="file-url-input"]')
+        .setValue("https://example.com/data.kml");
+
+      expect((wrapper.vm as ImportPanelVm).fileUrl).toBe(
+        "https://example.com/data.kml",
+      );
+    });
+
+    it("tells why a drawing link cannot be imported", async () => {
+      const wrapper = mountPanel();
+      const invalidUrl = "toolbox.import.errorMessages.invalidDrawingUrl";
+      const invalidAdmin = "toolbox.import.errorMessages.invalidDrawingAdminId";
+      expect(wrapper.text()).not.toContain(invalidUrl);
+
+      await wrapper
+        .get('[data-testid="drawing-url-input"]')
+        .setValue("https://example.com");
+      expect(wrapper.text()).toContain(invalidUrl);
+
+      drawingImport.swissGeoUrlValidation.value = {
+        isValid: true,
+        drawingId: "id",
+        adminId: "",
+        adminIdProvided: true,
+      };
+      await nextTick();
+      expect(wrapper.text()).not.toContain(invalidUrl);
+      expect(wrapper.text()).toContain(invalidAdmin);
+    });
+  });
+
+  describe("file size warning", () => {
+    async function selectFileOfSize(megabytes: number) {
+      const wrapper = shallowMount(ImportPanel, {
+        global: { stubs: globalStubs },
+      });
+      const file = new File(["test"], "test.kml");
+      Object.defineProperty(file, "size", { value: megabytes * 1024 * 1024 });
+      (wrapper.vm as ImportPanelVm).selectedFile = file;
+      await nextTick();
+      return { wrapper, file };
+    }
+
+    it("warns about a file above 500 MB but still imports it", async () => {
+      const { wrapper, file } = await selectFileOfSize(501);
+
+      expect(toastAdd).toHaveBeenCalledExactlyOnceWith({
+        color: "warning",
+        title: "toolbox.import.errorMessages.fileSizeWarning",
+      });
+
+      await wrapper
+        .get('[data-testid="import-submit-button"]')
+        .trigger("click");
+      expect(importFileSpy).toHaveBeenCalledExactlyOnceWith(file);
+    });
+
+    it("does not warn about a file of 500 MB", async () => {
+      await selectFileOfSize(500);
+
+      expect(toastAdd).not.toHaveBeenCalled();
+    });
+  });
+
   it("asks to close from the cancel button and the close button", async () => {
     const wrapper = shallowMount(ImportPanel, {
       global: { stubs: globalStubs },
