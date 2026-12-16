@@ -216,16 +216,17 @@ async function handleFileUrlImport() {
     variant="outline"
     :close="{ color: 'primary', variant: 'link', size: 'xs', square: true }"
     :ui="{
-      root: 'pb-8',
-      title: 'text-base font-semibold text-highlighted',
-      description: 'opacity-100',
+      root: 'pb-8 ring-accented',
+      wrapper: 'gap-4',
+      title: 'text-base font-semibold leading-[1.3] text-highlighted',
+      description: 'opacity-100 text-default leading-[1.3]',
       // The negative margin gives a larger target without moving the content
       close: '-m-1.5 p-1.5',
     }"
     @update:open="emit('close')"
   >
     <template #description>
-      <p v-if="hasSourceChoice" class="pt-space-xs text-sm font-medium">
+      <p v-if="hasSourceChoice" class="text-sm font-medium">
         {{ t("toolbox.import.description") }}
       </p>
       <UTabs
@@ -234,7 +235,7 @@ async function handleFileUrlImport() {
         :unmount-on-hide="false"
         color="neutral"
         variant="link"
-        class="mt-3 w-full gap-4"
+        :class="['w-full gap-4', hasSourceChoice && 'mt-4']"
         :ui="{
           list: hasSourceChoice ? 'p-0' : 'hidden',
           trigger:
@@ -244,7 +245,7 @@ async function handleFileUrlImport() {
         <template #file>
           <UFormField
             :label="t('toolbox.import.fileLabel')"
-            :ui="{ container: 'mt-1.5' }"
+            :ui="{ container: 'mt-1' }"
           >
             <UFileUpload
               v-model="selectedFile"
@@ -253,7 +254,6 @@ async function handleFileUrlImport() {
               :disabled="isLoading"
               :accept="acceptedFileTypes.join(',')"
               class="w-full"
-              :ui="{ label: 'font-semibold', description: 'mt-0' }"
               data-testid="import-file-input"
             >
               <template #leading>
@@ -261,9 +261,10 @@ async function handleFileUrlImport() {
               </template>
               <template #label>
                 {{ t("toolbox.import.fileDrop") }}
-                <span class="text-primary underline underline-offset-4">{{
-                  t("toolbox.import.fileBrowse")
-                }}</span>
+                <span
+                  class="font-semibold text-primary underline decoration-[1.5px] underline-offset-[5px]"
+                  >{{ t("toolbox.import.fileBrowse") }}</span
+                >
               </template>
               <template #description>
                 {{ t("toolbox.import.acceptedFormats") }}<br />
