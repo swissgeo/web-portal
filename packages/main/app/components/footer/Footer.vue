@@ -116,7 +116,12 @@ const wrapperClasses = computed(() => {
             <FooterLinks mobile />
           </template>
         </UDrawer>
-        <OLMapScale v-if="olMap" :olMap="olMap" class="footerMapScale mt-2" />
+        <OLMapScale
+          v-if="olMap"
+          :olMap="olMap"
+          :minWidth="120"
+          class="footerMapScale mt-2 w-fit rounded-md bg-default p-1"
+        />
       </div>
     </ClientOnly>
     <div :class="wrapperClasses" data-testid="footer-mobile-nav">
