@@ -2,7 +2,8 @@ import type { LayerType } from "@swissgeo/layers";
 
 import { useLayerStore } from "@swissgeo/layers";
 import log from "@swissgeo/log";
-import { parseGeoJson } from "~/utils/geoJson";
+import { KMZ_MAX_DECOMPRESSED_SIZE_MB } from "@swissgeo/map";
+import { findFileContentProblem } from "~/utils/fileContent";
 import {
   getLayerTypeForExtension,
   getUrlExtension,
@@ -37,6 +38,30 @@ export function useFileImport() {
   }
 
   /**
+   * Fail here rather than let the map renderer silently drop data it cannot read
+   */
+  async function assertReadable(
+    layerType: LayerType,
+    data: string | Uint8Array,
+    fileName: string,
+  ) {
+    const problem = await findFileContentProblem(layerType, data);
+    if (problem === "tooLarge") {
+      throw new Error(
+        t("toolbox.import.errorMessages.fileTooLarge", {
+          fileName,
+          maxSize: KMZ_MAX_DECOMPRESSED_SIZE_MB,
+        }),
+      );
+    }
+    if (problem === "invalid") {
+      throw new Error(
+        t("toolbox.import.errorMessages.invalidFile", { fileName }),
+      );
+    }
+  }
+
+  /**
    * Import a local file and add it to the layer store
    */
   async function importFile(file: File): Promise<void> {
@@ -44,7 +69,7 @@ export function useFileImport() {
 
     const filename = file.name.toLowerCase();
     let layerType: LayerType;
-    let fileData: string | Uint8Array | File | undefined;
+    let fileData: string | Uint8Array | File;
 
     // Determine layer type based on file extension
     if (filename.endsWith(".kmz")) {
@@ -61,16 +86,19 @@ export function useFileImport() {
     } else if (filename.endsWith(".geojson") || filename.endsWith(".json")) {
       layerType = "geojson";
       fileData = await file.text();
-      // Fail here rather than let the map renderer silently drop data that is
-      // unparseable, or parseable JSON that isn't a GeoJSON FeatureCollection.
-      if (!parseGeoJson(fileData)) {
-        throw new Error(`Invalid GeoJSON file: ${file.name}`);
-      }
     } else if (filename.endsWith(".tif") || filename.endsWith(".tiff")) {
       layerType = "cog";
       fileData = file;
     } else {
-      throw new Error(`Unsupported file type: ${filename}`);
+      throw new Error(
+        t("toolbox.import.errorMessages.unsupportedFileType", {
+          fileName: file.name,
+        }),
+      );
+    }
+
+    if (!(fileData instanceof File)) {
+      await assertReadable(layerType, fileData, file.name);
     }
 
     addLayer(
@@ -137,14 +165,7 @@ export function useFileImport() {
       fileData = await response.text();
     }
 
-    // Validate GeoJSON content
-    if (
-      layerType === "geojson" &&
-      typeof fileData === "string" &&
-      !parseGeoJson(fileData)
-    ) {
-      throw new Error(`Invalid GeoJSON content from: ${url}`);
-    }
+    await assertReadable(layerType, fileData, displayName);
 
     addLayer(
       layerType,

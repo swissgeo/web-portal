@@ -393,6 +393,8 @@
         "kmlFetchFailed": "KML konnte nicht geladen werden: {status}",
         "noKmlFound": "Keine KML-Zeichnung in der angegebenen URL gefunden",
         "domainNotAllowed": "Das Abrufen von {domain} ist nicht erlaubt",
+        "invalidFile": "Die Datei ist beschädigt oder kann nicht gelesen werden: {fileName}",
+        "unsupportedFileType": "Nicht unterstützter Dateityp: {fileName}",
         "unsupportedUrlType": "Nicht unterstützter Dateityp. Die URL muss auf {types} enden",
         "fetchFailed": "Datei konnte nicht von der URL geladen werden (HTTP {status})",
         "adminRequired": "Zum Importieren dieser Zeichnung sind Administratorrechte erforderlich"

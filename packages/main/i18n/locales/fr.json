@@ -393,6 +393,8 @@
         "kmlFetchFailed": "Impossible de charger le fichier KML: {status}",
         "noKmlFound": "Aucun dessin KML trouvé dans l'URL fournie",
         "domainNotAllowed": "La récupération depuis {domain} n'est pas autorisée",
+        "invalidFile": "Le fichier est endommagé ou illisible: {fileName}",
+        "unsupportedFileType": "Type de fichier non supporté: {fileName}",
         "unsupportedUrlType": "Type de fichier non supporté. L'URL doit se terminer par {types}",
         "fetchFailed": "Impossible de charger le fichier depuis l'URL (HTTP {status})",
         "adminRequired": "Des droits d'administrateur sont nécessaires pour importer ce dessin"

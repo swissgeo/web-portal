@@ -1,4 +1,5 @@
 import { useLayerStore } from "@swissgeo/layers";
+import { strToU8, zipSync } from "fflate";
 import { createPinia, setActivePinia } from "pinia";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -9,6 +10,12 @@ vi.mock("vue-i18n", () => ({
     t: (key: string, params?: Record<string, unknown>) => {
       if (key === "toolbox.import.errorMessages.fileTooLarge") {
         return `File too large: ${String(params?.fileName)} (max ${String(params?.maxSize)}MB)`;
+      }
+      if (key === "toolbox.import.errorMessages.invalidFile") {
+        return `Invalid file: ${String(params?.fileName)}`;
+      }
+      if (key === "toolbox.import.errorMessages.unsupportedFileType") {
+        return `Unsupported file type: ${String(params?.fileName)}`;
       }
       if (key === "toolbox.import.errorMessages.unsupportedUrlType") {
         return `Unsupported file type. URL must end with ${String(params?.types)}`;
@@ -24,15 +31,8 @@ vi.mock("vue-i18n", () => ({
 const makeFile = (name: string, content = "<data/>") =>
   new File([content], name);
 
-function makeBytePattern(size: number): Uint8Array {
-  const bytes = new Uint8Array(size);
-
-  for (let index = 0; index < bytes.length; index++) {
-    bytes[index] = index % 256;
-  }
-
-  return bytes;
-}
+const makeKmz = (kml = "<kml/>") =>
+  Uint8Array.from(zipSync({ "doc.kml": strToU8(kml) }));
 
 describe("useFileImport", () => {
   beforeEach(() => {
@@ -87,8 +87,8 @@ describe("useFileImport", () => {
   );
 
   it("imports KMZ files as binary data", async () => {
-    const bytes = makeBytePattern(200_000);
-    const file = new File([bytes.buffer as ArrayBuffer], "large.kmz", {
+    const bytes = makeKmz();
+    const file = new File([bytes], "drawing.kmz", {
       type: "application/vnd.google-earth.kmz",
     });
 
@@ -97,7 +97,7 @@ describe("useFileImport", () => {
     expect(useLayerStore().layers).toEqual([
       expect.objectContaining({
         data: bytes,
-        humanId: "large.kmz",
+        humanId: "drawing.kmz",
         type: "kmz",
         uuid: "00000000-0000-4000-8000-000000000000",
       }),
@@ -132,34 +132,52 @@ describe("useFileImport", () => {
 
     await expect(
       importFile(makeFile("broken.geojson", content)),
-    ).rejects.toThrow("Invalid GeoJSON file: broken.geojson");
+    ).rejects.toThrow("Invalid file: broken.geojson");
     expect(store.layers).toHaveLength(0);
   });
 
-  it("accepts files at exactly the size limit", async () => {
-    const { importFile } = useFileImport();
-    const store = useLayerStore();
-
-    const file = makeFile("limit.kml", "<kml/>");
-    Object.defineProperty(file, "size", { value: 50 * 1024 * 1024 });
-
-    await importFile(file);
-
-    expect(store.layers).toHaveLength(1);
-    expect(store.layers[0]!.type).toBe("kml");
+  it.each([
+    ["broken.kml", "<kml><Document> this is & broken"],
+    ["empty.kml", ""],
+    ["track.kml", "<gpx/>"],
+    ["broken.gpx", "<gpx><trk> this is & broken"],
+    ["empty.gpx", ""],
+    ["drawing.gpx", "<kml/>"],
+    ["broken.kmz", "not a zip archive"],
+    ["empty.kmz", ""],
+  ])("throws on the unreadable %s and adds no layer", async (name, content) => {
+    await expect(
+      useFileImport().importFile(makeFile(name, content)),
+    ).rejects.toThrow(`Invalid file: ${name}`);
+    expect(useLayerStore().layers).toHaveLength(0);
   });
 
-  it("accepts files below the size limit", async () => {
-    const { importFile } = useFileImport();
-    const store = useLayerStore();
+  it("throws on a KMZ the map refuses for its decompressed size", async () => {
+    const bytes = makeKmz();
+    // The decompressed size in the central directory of the archive
+    const centralDirectory = new DataView(bytes.buffer).getUint32(
+      bytes.length - 6,
+      true,
+    );
+    new DataView(bytes.buffer).setUint32(
+      centralDirectory + 24,
+      251 * 1024 * 1024,
+      true,
+    );
 
-    const file = makeFile("small.kml", "<kml/>");
-    Object.defineProperty(file, "size", { value: 1024 });
+    await expect(
+      useFileImport().importFile(new File([bytes], "huge.kmz")),
+    ).rejects.toThrow("File too large: huge.kmz (max 250MB)");
+    expect(useLayerStore().layers).toHaveLength(0);
+  });
 
-    await importFile(file);
+  it("accepts files above the size the panel warns about", async () => {
+    const file = makeFile("big.kml", "<kml/>");
+    Object.defineProperty(file, "size", { value: 501 * 1024 * 1024 });
 
-    expect(store.layers).toHaveLength(1);
-    expect(store.layers[0]!.type).toBe("kml");
+    await useFileImport().importFile(file);
+
+    expect(useLayerStore().layers).toHaveLength(1);
   });
 
   it("imports .tif files as COG with File object", async () => {
@@ -253,7 +271,7 @@ describe("useFileImport - importFileUrl", () => {
   });
 
   it("imports a KMZ file from URL as Uint8Array", async () => {
-    const bytes = new Uint8Array([80, 75, 3, 4]);
+    const bytes = makeKmz();
     fetchMock.mockResolvedValue({
       ok: true,
       arrayBuffer: () => Promise.resolve(bytes.buffer),
@@ -339,7 +357,7 @@ describe("useFileImport - importFileUrl", () => {
 
     await expect(
       importFileUrl("https://example.com/data.geojson"),
-    ).rejects.toThrow("Invalid GeoJSON content from");
+    ).rejects.toThrow("Invalid file: data.geojson");
     expect(store.layers).toHaveLength(0);
   });
 

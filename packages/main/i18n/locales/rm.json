@@ -393,6 +393,8 @@
         "kmlFetchFailed": "Il KML n'ha betg pudì vegnir chargià: {status}",
         "noKmlFound": "Nagin dissegn KML chattà a l'URL indicà",
         "domainNotAllowed": "Retschaiver da {domain} n'è betg lubi",
+        "invalidFile": "La datoteca è donnegiada u na po betg vegnir legida: {fileName}",
+        "unsupportedFileType": "Tip da datoteca betg sustegnì: {fileName}",
         "unsupportedUrlType": "Tip da datoteca betg sustegnì. L'URL sto finir cun {types}",
         "fetchFailed": "La datoteca n'ha betg pudì vegnir chargiada da l'URL (HTTP {status})",
         "adminRequired": "Per importar quest dissegn dovri dretgs d'administratur"
