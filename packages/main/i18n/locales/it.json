@@ -393,6 +393,8 @@
         "kmlFetchFailed": "Impossibile recuperare il KML: {status}",
         "noKmlFound": "Nessun disegno KML trovato all'URL indicato",
         "domainNotAllowed": "Recupero da {domain} non consentito",
+        "invalidFile": "Il file è danneggiato o illeggibile: {fileName}",
+        "unsupportedFileType": "Tipo di file non supportato: {fileName}",
         "unsupportedUrlType": "Tipo di file non supportato. L'URL deve terminare con {types}",
         "fetchFailed": "Impossibile recuperare il file dall'URL (HTTP {status})",
         "adminRequired": "Per importare questo disegno sono necessari i privilegi di amministratore"

@@ -25,14 +25,13 @@ import type { KMZLayer } from "@/types";
 import useAddLayerToMap from "@/composables/useAddLayerToMap.composable";
 import usePositionStore from "@/stores/position";
 
-// exported for testing purposes
-export const DEFAULT_MAX_DECOMPRESSED_SIZE_MB = 250;
+export const KMZ_MAX_DECOMPRESSED_SIZE_MB = 250;
 
 export default function useOlKMZLayer(
   layer: Ref<KMZLayer>,
   olMap: Ref<Map | undefined> | undefined,
   onError: (error: Error) => void,
-  maxDecompressedSizeMB: number = DEFAULT_MAX_DECOMPRESSED_SIZE_MB,
+  maxDecompressedSizeMB: number = KMZ_MAX_DECOMPRESSED_SIZE_MB,
 ) {
   const maxDecompressedSize = maxDecompressedSizeMB * 1024 * 1024;
   const layerId = computed(() => layer.value.layerId);
