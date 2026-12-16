@@ -153,7 +153,7 @@ watch(
       v-if="isImportOpen"
       v-show="isDesktop && uiStore.currentSidebar === SidebarType.LAYER_CART"
       data-testid="sidebar-import-panel"
-      class="absolute bottom-24 left-full ml-4 max-h-[calc(100%-7rem)] w-96 overflow-y-auto"
+      class="absolute bottom-24 left-full ml-4 max-h-[calc(100%-7rem)] w-110 max-w-[calc(100vw-var(--sidebar-width)-2rem)] overflow-y-auto"
     >
       <ImportPanel @close="isImportOpen = false" />
     </div>

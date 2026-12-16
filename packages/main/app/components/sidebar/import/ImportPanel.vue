@@ -204,7 +204,14 @@ async function handleFileUrlImport() {
     icon="i-lucide-upload"
     color="neutral"
     variant="outline"
-    close
+    :close="{ color: 'primary', variant: 'link', size: 'xs', square: true }"
+    :ui="{
+      root: 'pb-8',
+      title: 'text-base font-semibold text-highlighted',
+      description: 'opacity-100',
+      // The negative margin gives a larger target without moving the content
+      close: '-m-1.5 p-1.5',
+    }"
     @update:open="emit('close')"
   >
     <template #description>
@@ -215,12 +222,20 @@ async function handleFileUrlImport() {
         v-model="activeTab"
         :items="items"
         :unmount-on-hide="false"
+        color="neutral"
         variant="link"
-        class="mt-4 w-full gap-4"
-        :ui="{ trigger: 'text-sm' }"
+        class="mt-3 w-full gap-4"
+        :ui="{
+          list: 'p-0',
+          trigger:
+            'px-2 data-[state=active]:text-highlighted data-[state=inactive]:text-primary',
+        }"
       >
         <template #file>
-          <UFormField :label="t('toolbox.import.fileLabel')">
+          <UFormField
+            :label="t('toolbox.import.fileLabel')"
+            :ui="{ container: 'mt-1.5' }"
+          >
             <UFileUpload
               v-model="selectedFile"
               color="neutral"
@@ -228,9 +243,12 @@ async function handleFileUrlImport() {
               :disabled="isLoading"
               :accept="acceptedFileTypes.join(',')"
               class="w-full"
-              :ui="{ base: 'min-h-32' }"
+              :ui="{ label: 'font-semibold', description: 'mt-0' }"
               data-testid="import-file-input"
             >
+              <template #leading>
+                <UAvatar icon="i-lucide-upload" size="2xs" />
+              </template>
               <template #label>
                 {{ t("toolbox.import.fileDrop") }}
                 <span class="text-primary underline underline-offset-4">{{
@@ -304,10 +322,12 @@ async function handleFileUrlImport() {
           </div>
         </template>
       </UTabs>
-      <div class="mt-6 flex items-center justify-between">
+      <div class="mt-8 flex items-center justify-between">
         <UButton
           color="primary"
           variant="ghost"
+          size="xl"
+          class="px-3 py-2 text-base"
           :label="t('toolbox.import.cancelImport')"
           data-testid="import-cancel-button"
           @click="emit('close')"
@@ -315,6 +335,7 @@ async function handleFileUrlImport() {
         <UButton
           color="primary"
           variant="solid"
+          size="xl"
           :label="t('toolbox.import.buttonTitle')"
           :disabled="!canImport"
           :loading="isImporting"
