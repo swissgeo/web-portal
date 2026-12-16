@@ -135,6 +135,20 @@ watch(
       >
         <USeparator class="px-2" />
         <div class="my-4">
+          <div class="p-2">
+            <UButton
+              size="xl"
+              icon="i-lucide-upload"
+              variant="outline"
+              color="neutral"
+              class="w-full"
+              :ui="{
+                base: 'justify-center p-2',
+              }"
+            >
+              Importieren
+            </UButton>
+          </div>
           <BackgroundSelector />
         </div>
       </div>
