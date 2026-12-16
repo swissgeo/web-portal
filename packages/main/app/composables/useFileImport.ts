@@ -42,7 +42,7 @@ export function useFileImport() {
    */
   async function assertReadable(
     layerType: LayerType,
-    data: string | Uint8Array,
+    data: string | Uint8Array | File,
     fileName: string,
   ) {
     const problem = await findFileContentProblem(layerType, data);
@@ -97,9 +97,7 @@ export function useFileImport() {
       );
     }
 
-    if (!(fileData instanceof File)) {
-      await assertReadable(layerType, fileData, file.name);
-    }
+    await assertReadable(layerType, fileData, file.name);
 
     addLayer(
       layerType,
@@ -134,6 +132,7 @@ export function useFileImport() {
 
     // For COG, store the URL as sourceUrl — OpenLayers streams tiles on demand
     if (layerType === "cog") {
+      await assertReadable(layerType, url, displayName);
       addLayer(
         layerType,
         url,

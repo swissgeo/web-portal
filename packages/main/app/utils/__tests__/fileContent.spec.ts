@@ -1,7 +1,13 @@
 import { strToU8, zipSync } from "fflate";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { findFileContentProblem } from "../fileContent";
+
+const { canReadGeoTIFF } = vi.hoisted(() => ({ canReadGeoTIFF: vi.fn() }));
+vi.mock("@swissgeo/map", () => ({
+  canReadGeoTIFF,
+  KMZ_MAX_DECOMPRESSED_SIZE_MB: 250,
+}));
 
 const KML = '<kml xmlns="http://www.opengis.net/kml/2.2"><Document/></kml>';
 const BROKEN_XML = "<kml><Document> this is & broken";
@@ -38,7 +44,39 @@ describe("findFileContentProblem", () => {
     expect(await findFileContentProblem(type, data)).toBe("invalid");
   });
 
-  it("does not check the types it cannot read", async () => {
-    expect(await findFileContentProblem("cog", "anything")).toBeUndefined();
+  it("does not check a dataset, which is no file", async () => {
+    expect(await findFileContentProblem("dataset", "any")).toBeUndefined();
+  });
+
+  describe("cog", () => {
+    const file = new File(["tiff"], "raster.tif");
+    const url = "https://example.com/raster.tif";
+
+    beforeEach(() => {
+      canReadGeoTIFF.mockReset();
+    });
+
+    it.each([
+      ["file", file, { blob: file }],
+      ["URL", url, { url }],
+    ])(
+      "asks the map whether it can open a %s",
+      async (_label, data, source) => {
+        canReadGeoTIFF.mockResolvedValueOnce(true);
+        expect(await findFileContentProblem("cog", data)).toBeUndefined();
+
+        canReadGeoTIFF.mockResolvedValueOnce(false);
+        expect(await findFileContentProblem("cog", data)).toBe("invalid");
+
+        expect(canReadGeoTIFF).toHaveBeenCalledWith(source);
+      },
+    );
+
+    it("reports bytes as invalid", async () => {
+      expect(await findFileContentProblem("cog", strToU8("II"))).toBe(
+        "invalid",
+      );
+      expect(canReadGeoTIFF).not.toHaveBeenCalled();
+    });
   });
 });
