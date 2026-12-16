@@ -4,14 +4,14 @@ import { useI18n } from "vue-i18n";
 import FeatureFlagWrapper from "@/components/toolbox/toolboxButtons/FeatureFlagWrapper.vue";
 
 const { t } = useI18n();
-const { isEnabled } = useFeatureFlags();
+const sources = useImportSources();
 
 const open = defineModel<boolean>("open", { default: false });
 </script>
 
 <template>
   <FeatureFlagWrapper
-    :feature-flag-enabled="isEnabled('tools.enableImport')"
+    :feature-flag-enabled="sources.length > 0"
     v-slot="{ isDisabled }"
   >
     <UButton

@@ -34,7 +34,7 @@ function mountButton(open = false) {
 describe("ImportButton.vue", () => {
   beforeEach(() => {
     enabledFlags.clear();
-    enabledFlags.add("tools.enableImport");
+    enabledFlags.add("tools.enableImportFile");
   });
 
   it("shows its label", () => {
@@ -51,6 +51,17 @@ describe("ImportButton.vue", () => {
     await button.trigger("click");
 
     expect(wrapper.emitted("update:open")).toEqual([[!open]]);
+  });
+
+  it.each([
+    "tools.enableImportFile",
+    "tools.enableImportLink",
+    "tools.enableImportDrawing",
+  ])("is available with only %s", (flag) => {
+    enabledFlags.clear();
+    enabledFlags.add(flag);
+
+    expect(mountButton().get("button").attributes("disabled")).toBeUndefined();
   });
 
   it("is disabled while the import is not available", () => {
