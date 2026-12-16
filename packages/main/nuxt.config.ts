@@ -176,7 +176,7 @@ export default defineNuxtConfig({
           enableMeasure: false,
           enableCompare: false,
           enableDrawing: false,
-          enableImport: false,
+          enableImport: true,
           enablePrint: false,
           enableShare: false,
           enableTimeSlider: false,
