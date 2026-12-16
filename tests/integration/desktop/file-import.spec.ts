@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 
 import { expect, test } from "@playwright/test";
 import { fileURLToPath } from "url";
@@ -46,6 +46,10 @@ const getVectorExtentById = (page: Page, layerId: string) =>
     return source?.getExtent ? source.getExtent() : null;
   }, layerId);
 
+const UNREADABLE = "Die Datei ist beschädigt oder kann nicht gelesen werden";
+
+type ImportedFile = Parameters<Locator["setInputFiles"]>[0];
+
 test.describe("file import", () => {
   test.beforeEach(async ({ page }) => {
     // Cold-boot compile of /de/map plus first map paint can exceed the 30s
@@ -59,32 +63,33 @@ test.describe("file import", () => {
     await page.waitForFunction(() => window.swissgeoOlMap !== undefined, null, {
       timeout: HYDRATION_TIMEOUT,
     });
-    await page.getByRole("button", { name: "Debug", exact: true }).click();
+    await page.getByTestId("sidebar-import-button").click();
   });
 
   test.afterEach(async ({ page }) => {
     await cleanupExternalRequestMocks(page);
   });
 
-  // The panel toggle sits behind the open panel, so it can only be clicked
-  // while the panel is closed. Tests importing twice open it once and then
-  // call importSelected repeatedly.
-  const openImportPanel = (page: Page) =>
-    page.getByTestId("debug-open-import-local-panel").click();
+  const importFile = async (page: Page, file: ImportedFile) => {
+    const panel = page.getByTestId("import-panel");
+    await panel.locator('input[type="file"]').setInputFiles(file);
+    await panel.getByTestId("import-submit-button").click();
+  };
 
-  const importSelected = async (page: Page, filename: string) => {
-    await page.getByTestId("file-input").setInputFiles(fixturePath(filename));
-    await page.getByTestId("file-import-button").click();
+  const importFixture = async (page: Page, filename: string) => {
+    await importFile(page, fixturePath(filename));
     await expect(
-      page.getByText(`Successfully imported ${filename}`),
+      page.getByText(`Datei erfolgreich importiert: ${filename}`).first(),
     ).toBeVisible();
   };
 
-  // Both fixtures hold a Point and a LineString.
+  // All fixtures hold a Point and a LineString.
   const EXPECTED_FEATURES = 2;
 
   for (const filename of [
     "test-drawing.kml",
+    "test-drawing.kmz",
+    "test-drawing.gpx",
     "test-drawing.geojson",
     "test-drawing-lv95.geojson",
   ]) {
@@ -93,8 +98,7 @@ test.describe("file import", () => {
     }) => {
       const before = await getLayerCount(page);
 
-      await openImportPanel(page);
-      await importSelected(page, filename);
+      await importFixture(page, filename);
 
       await page.waitForFunction(
         (count) =>
@@ -105,8 +109,10 @@ test.describe("file import", () => {
 
       expect(await getLayerCount(page)).toBe(before + 1);
 
-      const featureCounts = await getVectorFeatureCounts(page);
-      expect(featureCounts).toContain(EXPECTED_FEATURES);
+      // The map unzips a KMZ asynchronously
+      await expect
+        .poll(() => getVectorFeatureCounts(page))
+        .toContain(EXPECTED_FEATURES);
     });
   }
 
@@ -114,7 +120,7 @@ test.describe("file import", () => {
   // GeoJSON still carries it, so both fixtures must land on the same spot.
   test("honours the crs property of a GeoJSON file", async ({ page }) => {
     const extentOf = async (filename: string) => {
-      await importSelected(page, filename);
+      await importFixture(page, filename);
       await page.waitForFunction(
         (id) =>
           window.swissgeoOlMap
@@ -127,7 +133,6 @@ test.describe("file import", () => {
       return (await getVectorExtentById(page, filename))!;
     };
 
-    await openImportPanel(page);
     const wgs84Extent = await extentOf("test-drawing.geojson");
     const lv95Extent = await extentOf("test-drawing-lv95.geojson");
 
@@ -138,37 +143,25 @@ test.describe("file import", () => {
     });
   });
 
-  test("rejects a JSON file that is not GeoJSON", async ({ page }) => {
-    const before = await getLayerCount(page);
+  for (const [name, content, message] of [
+    ["broken.kml", "<kml><Document> this is & broken", UNREADABLE],
+    ["broken.kmz", "not a zip archive", UNREADABLE],
+    ["broken.gpx", "<gpx><trk> this is & broken", UNREADABLE],
+    ["plain.json", '{"title": "un JSON standard"}', UNREADABLE],
+    ["unsupported.txt", "not a spatial file", "Nicht unterstützter Dateityp"],
+  ] as const) {
+    test(`rejects ${name} with a message`, async ({ page }) => {
+      const before = await getLayerCount(page);
 
-    await page.getByTestId("debug-open-import-local-panel").click();
-    await page.getByTestId("file-input").setInputFiles({
-      name: "plain.json",
-      mimeType: "application/json",
-      buffer: Buffer.from('{"title": "un JSON standard"}'),
+      await importFile(page, {
+        name,
+        mimeType: "application/octet-stream",
+        buffer: Buffer.from(content),
+      });
+
+      await expect(page.getByText(`${message}: ${name}`).first()).toBeVisible();
+      await expect(page.getByText("Datei erfolgreich importiert")).toBeHidden();
+      expect(await getLayerCount(page)).toBe(before);
     });
-    await page.getByTestId("file-import-button").click();
-
-    await expect(
-      page.getByText("Invalid GeoJSON file: plain.json"),
-    ).toBeVisible();
-    expect(await getLayerCount(page)).toBe(before);
-  });
-
-  test("rejects an unsupported file type", async ({ page }) => {
-    const before = await getLayerCount(page);
-
-    await page.getByTestId("debug-open-import-local-panel").click();
-    await page.getByTestId("file-input").setInputFiles({
-      name: "unsupported.txt",
-      mimeType: "text/plain",
-      buffer: Buffer.from("not a spatial file"),
-    });
-    await page.getByTestId("file-import-button").click();
-
-    await expect(
-      page.getByText("Unsupported file type: unsupported.txt"),
-    ).toBeVisible();
-    expect(await getLayerCount(page)).toBe(before);
-  });
+  }
 });
