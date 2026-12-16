@@ -104,7 +104,7 @@ const globalStubs = {
   UTabs: {
     name: "UTabs",
     props: ["items", "modelValue"],
-    template: "<div><slot /></div>",
+    template: "<div />",
   },
 };
 
@@ -486,24 +486,31 @@ describe("ImportPanel.vue", () => {
         sources: (tabs.props("items") as { value: string }[]).map(
           ({ value }) => value,
         ),
+        disabled: (
+          tabs.props("items") as { value: string; disabled: boolean }[]
+        )
+          .filter(({ disabled }) => disabled)
+          .map(({ value }) => value),
       };
     }
 
-    it("offers all enabled sources", () => {
-      const { wrapper, active, sources } = mountPanel();
+    it("offers all sources, none disabled when all are enabled", () => {
+      const { wrapper, active, sources, disabled } = mountPanel();
 
       expect(sources).toEqual(["file", "link", "drawing"]);
+      expect(disabled).toEqual([]);
       expect(active).toBe("file");
       expect(wrapper.text()).toContain("toolbox.import.description");
     });
 
-    it("offers no choice with only the file import", () => {
+    it("still lists the sources that are not enabled, but disabled", () => {
       disabledFlags.add("tools.enableImportLink");
       disabledFlags.add("tools.enableImportDrawing");
-      const { wrapper, sources } = mountPanel();
+      const { wrapper, sources, disabled } = mountPanel();
 
-      expect(sources).toEqual(["file"]);
-      expect(wrapper.text()).not.toContain("toolbox.import.description");
+      expect(sources).toEqual(["file", "link", "drawing"]);
+      expect(disabled).toEqual(["link", "drawing"]);
+      expect(wrapper.text()).toContain("toolbox.import.description");
     });
 
     it("starts on the first enabled source", () => {
