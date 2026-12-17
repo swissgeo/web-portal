@@ -29,6 +29,18 @@ const activeEntry = computed(() => {
   return "map";
 });
 
+// With "Karte" active and its panel closed, the panel handle stays visible
+// above the bar, so the user sees where the layers and backgrounds are
+const isMapPanelHandleShown = computed(
+  () => !sidebarStore.currentSidebar && !isDatasetOpen.value,
+);
+
+function openMapPanel() {
+  sidebarStore.setSidebar(SidebarType.LAYER_CART);
+  // open the cart on the map page where the drawers show
+  return navigateTo(localePath("/map"));
+}
+
 function variantOf(entry: "map" | "catalog" | "tools") {
   return activeEntry.value === entry
     ? ("solid-inverted" as const)
@@ -49,9 +61,7 @@ const mobileNavButtons = computed(() => [
         sidebarStore.closeSidebar();
         return;
       }
-      // open the cart on the map page where the drawers show
-      sidebarStore.setSidebar(SidebarType.LAYER_CART);
-      return navigateTo(localePath("/map"));
+      return openMapPanel();
     },
   },
   {
@@ -100,7 +110,8 @@ const wrapperClasses = computed(() => {
   </template>
   <template v-else>
     <ClientOnly>
-      <div class="absolute bottom-18 left-4 z-10">
+      <FooterMapPanelHandle v-if="isMapPanelHandleShown" @open="openMapPanel" />
+      <div class="absolute bottom-24 left-4 z-10">
         <UDrawer
           :handle="false"
           handle-only
