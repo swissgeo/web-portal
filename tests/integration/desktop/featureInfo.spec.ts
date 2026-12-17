@@ -130,12 +130,23 @@ test.describe("desktop feature info", () => {
         (await page.screenshot({ clip: aroundObject })).equals(normalLook),
       )
       .toBe(false);
-    const row = (await popover
-      .getByTestId("feature-info-layer-page")
-      .locator("> *")
-      .boundingBox())!;
-    for (let y = row.y + 1; y < row.y + row.height - 1; y += 2) {
-      await page.mouse.move(row.x + row.width / 2, y);
+    const row = popover.getByTestId("feature-info-layer-page").locator("> *");
+    const trigger = row.locator("[data-slot='trigger']");
+    const chevron = (await trigger.locator("> *").first().boundingBox())!;
+    const title = (await popover.getByText("Bern").boundingBox())!;
+    const header = (await trigger.boundingBox())!;
+    const content = (await row.locator("[data-slot='content']").boundingBox())!;
+    const middle = header.x + header.width / 2;
+    const points = [
+      { x: chevron.x + chevron.width / 2, y: chevron.y + chevron.height / 2 },
+      { x: title.x + title.width / 2, y: title.y + title.height / 2 },
+      // The padding between title and content, where the highlight used to drop
+      { x: middle, y: header.y + header.height - 1 },
+      { x: middle, y: content.y + 1 },
+      { x: middle, y: content.y + content.height / 2 },
+    ];
+    for (const { x, y } of points) {
+      await page.mouse.move(x, y);
       await page.evaluate(
         () =>
           new Promise((resolve) =>
