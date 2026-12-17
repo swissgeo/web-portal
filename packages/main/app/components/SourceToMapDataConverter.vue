@@ -91,7 +91,9 @@ async function updateMapLayerData(index: number, mapLayerData: MapLayer) {
           locale.value,
         );
 
-        featureStore.addSelection(mapLayerData.uuid, features);
+        if (layerStore.getLayer(mapLayerData.uuid)) {
+          featureStore.addSelection(mapLayerData.uuid, features);
+        }
       }
     }
   }
@@ -179,6 +181,7 @@ function removeMapLayer(uuidToRemove: string) {
   }
   if (!layerStore.getLayer(uuidToRemove)) {
     mapViewStore.clearLayerExpansion(uuidToRemove);
+    featureStore.removeSelection(uuidToRemove);
   }
 }
 </script>

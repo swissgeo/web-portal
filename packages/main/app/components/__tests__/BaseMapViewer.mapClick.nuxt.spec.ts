@@ -11,17 +11,23 @@ import BaseMapViewer from "../BaseMapViewer.vue";
 
 const DISTRIBUTION_URL = "https://example.test/distributions";
 
-const { featureState, isDesktop, recenterAboveDrawer, toastAdd } =
-  await vi.hoisted(async () => ({
-    // Reactive, so the drawer reacts when a request ends
-    featureState: (await import("vue")).reactive({
-      hasSelectedFeatures: false,
-      isFeatureInfoEnabled: true,
-    }),
-    isDesktop: { value: true },
-    recenterAboveDrawer: vi.fn(),
-    toastAdd: vi.fn(),
-  }));
+const {
+  featureState,
+  isDesktop,
+  recenterAboveDrawer,
+  removeSelection,
+  toastAdd,
+} = await vi.hoisted(async () => ({
+  // Reactive, so the drawer reacts when a request ends
+  featureState: (await import("vue")).reactive({
+    hasSelectedFeatures: false,
+    isFeatureInfoEnabled: true,
+  }),
+  isDesktop: { value: true },
+  recenterAboveDrawer: vi.fn(),
+  removeSelection: vi.fn(),
+  toastAdd: vi.fn(),
+}));
 
 mockNuxtImport("useIsDesktop", () => () => isDesktop);
 mockNuxtImport("useToaster", () => () => ({ add: toastAdd }));
@@ -107,6 +113,7 @@ vi.mock("@swissgeo/feature", () => ({
       return featureState.hasSelectedFeatures;
     },
     $reset: vi.fn(),
+    removeSelection,
     getWmsCapability: vi.fn(() => undefined),
   }),
 }));
@@ -248,6 +255,24 @@ describe("BaseMapViewer — map click abort handling", () => {
       layerUuid: "layer-1",
       origin: { kind: "dataset", datasetId: "dat_test-dataset" },
     });
+  });
+
+  it("drops the result of a layer that is removed while its request runs", async () => {
+    const removedLayer = mockLayers[1]!;
+    selectFeaturesSpy.mockImplementationOnce(() => {
+      mockLayers.splice(1, 1);
+      return Promise.resolve();
+    });
+
+    try {
+      const wrapper = await createWrapper();
+      wrapper.getComponent(MapModuleStub).vm.$emit("map-click", clickEvent());
+      await flushPromises();
+
+      expect(removeSelection.mock.calls).toEqual([["layer-2"]]);
+    } finally {
+      mockLayers.push(removedLayer);
+    }
   });
 
   it("passes a fresh, non-aborted AbortSignal to selectFeatures", async () => {
@@ -575,6 +600,24 @@ describe("BaseMapViewer — feature info on mobile", () => {
     expect(wrapper.find("featuresinfo-feature-info-drawer-stub").exists()).toBe(
       true,
     );
+  });
+
+  it("shows nothing when the tapped layers are removed while the tap loads", async () => {
+    let removedLayers: typeof mockLayers = [];
+    selectFeaturesSpy.mockImplementation(() => {
+      removedLayers = mockLayers.splice(0);
+      featureState.hasSelectedFeatures = false;
+      return Promise.resolve();
+    });
+
+    try {
+      await tapMap();
+
+      expect(toastAdd).not.toHaveBeenCalled();
+      expect(recenterAboveDrawer).not.toHaveBeenCalled();
+    } finally {
+      mockLayers.push(...removedLayers);
+    }
   });
 
   it("shows a toast when the feature info flag is off", async () => {
