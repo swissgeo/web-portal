@@ -1,0 +1,46 @@
+publiccodeYmlVersion: 0.7.0
+name: SWISSGEO web portal
+applicationSuite: SWISSGEO
+url: https://github.com/swissgeo/web-portal.git
+landingURL: https://github.com/swissgeo/web-portal/
+platforms:
+  - web
+developmentStatus: development
+softwareType: standalone/web
+organisation:
+  uri: https://ld.admin.ch/office/IV.1.5a
+  name: Federal Office of Topography (swisstopo)
+description:
+  en:
+    localisedName: SWISSGEO web portal
+    shortDescription: A web application to explore official geospatial data from the
+      Swiss Confederation and the cantons on a map and through a catalogue.
+    longDescription: The SWISSGEO web portal is a web application for exploring a
+      wide range of official geospatial data from Switzerland, provided by the
+      Swiss Confederation and the cantons. Its interactive map viewer lets you
+      browse hundreds of layers, some with a time-travel feature. You can
+      annotate, print and share custom maps. A catalogue makes datasets, themes
+      and metadata easy to find. SWISSGEO is the collective work of both the Swiss
+      federal administration and the cantons.
+    documentation: https://info.swissgeo.ch/en
+    features:
+      - Interactive map viewer with hundreds of layers, a time-travel feature,
+        and print and share functions.
+      - Browse the complete catalogue of geodata, themes and metadata.
+legal:
+  license: BSD-3-Clause
+maintenance:
+  type: internal
+  contacts:
+    - name: Federal Office of Topography swisstopo COGIS (Coordination, Geoinformation
+        and Services)
+      email: info@swissgeo.ch
+      phone: +41 58 469 01 11
+      affiliation: Swisstopo
+localisation:
+  localisationReady: true
+  availableLanguages:
+    - de
+    - fr
+    - it
+    - rm
