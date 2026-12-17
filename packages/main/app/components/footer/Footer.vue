@@ -9,24 +9,38 @@ const isDesktop = useIsDesktop();
 const localePath = useLocalePath();
 const route = useRoute();
 const isDatasetOpen = computed(() => route.meta.datasetDetail === true);
-const isMapActive = computed(
-  () =>
-    isDatasetOpen.value ||
-    !sidebarStore.isSidebarOpen ||
-    sidebarStore.isLayerCartVisible,
+const isDatasetBackToCatalog = useDatasetBackToCatalog(() =>
+  typeof route.params.id === "string" ? route.params.id : null,
 );
-const isCatalogActive = computed(
-  () => sidebarStore.isGeocatalogTreeVisible && !isDatasetOpen.value,
-);
+// The highlighted entry of the bar. On an open dataset, it is where "back" goes.
+const activeEntry = computed(() => {
+  if (isDatasetOpen.value) {
+    return isDatasetBackToCatalog.value ? "catalog" : "map";
+  }
+  if (sidebarStore.isGeocatalogTreeVisible) {
+    return "catalog";
+  }
+  if (sidebarStore.currentSidebar === SidebarType.TOOLS) {
+    return "tools";
+  }
+  if (sidebarStore.currentSidebar === SidebarType.CONTENT) {
+    return null;
+  }
+  return "map";
+});
+
+function variantOf(entry: "map" | "catalog" | "tools") {
+  return activeEntry.value === entry
+    ? ("solid-inverted" as const)
+    : ("ghost-inverted" as const);
+}
 
 const mobileNavButtons = computed(() => [
   {
     icon: Map,
     label: t("footer.mobileNav.map"),
     "data-testid": "footer-nav-map",
-    variant: isMapActive.value
-      ? ("solid-inverted" as const)
-      : ("ghost-inverted" as const),
+    variant: variantOf("map"),
     onClick: () => {
       // sidebar store holds open mobile drawer.
       // If cart drawer is shown, close it. dataset pages hide cart
@@ -44,9 +58,7 @@ const mobileNavButtons = computed(() => [
     icon: Layers3,
     label: t("footer.mobileNav.catalog"),
     "data-testid": "footer-nav-catalog",
-    variant: isCatalogActive.value
-      ? ("solid-inverted" as const)
-      : ("ghost-inverted" as const),
+    variant: variantOf("catalog"),
     onClick: () => {
       sidebarStore.setSidebar(SidebarType.GEOCATALOG_TREE);
       // Some routes hide the sidebar, so go to the map, where the catalog always shows.
@@ -57,10 +69,7 @@ const mobileNavButtons = computed(() => [
     icon: Wrench,
     label: t("footer.mobileNav.tools"),
     "data-testid": "footer-nav-tools",
-    variant:
-      sidebarStore.currentSidebar === SidebarType.TOOLS
-        ? ("solid-inverted" as const)
-        : ("ghost-inverted" as const),
+    variant: variantOf("tools"),
     onClick: () => {
       if (sidebarStore.currentSidebar === SidebarType.TOOLS) {
         sidebarStore.closeSidebar();
@@ -76,7 +85,7 @@ const mobileNavButtons = computed(() => [
 const wrapperClasses = computed(() => {
   return isDesktop.value
     ? "text-accent absolute bottom-0 left-(--sidebar-width) right-0 z-50 flex min-h-8 items-center justify-between bg-muted px-1 text-tiny leading-small-text font-medium"
-    : "text-accent absolute bottom-0 left-0 z-50 flex h-(--ui-footer-height) w-full items-center justify-center gap-2 bg-primary-50 dark:bg-primary-800 p-1";
+    : "text-accent absolute bottom-0 left-0 z-50 flex h-(--ui-footer-height) w-full items-center justify-center gap-2 overflow-hidden bg-primary-50 dark:bg-primary-800 px-1";
 });
 </script>
 

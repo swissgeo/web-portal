@@ -254,7 +254,7 @@ useDrawerTouchGuard(scroller, {
     :content="{ onInteractOutside: keepOpenInFooter }"
     :ui="{
       // The drawer teleports to #main, so a v-show on a parent does not hide it.
-      content: `bottom-16 z-20 ${drawerHeight} ${isVisible ? '' : 'hidden'}`,
+      content: `bottom-(--ui-footer-height) z-20 ${drawerHeight} ${isVisible ? '' : 'hidden'}`,
       // vaul drags the drawer itself, so handle and header skip native swipes
       container: `min-h-0 touch-none gap-0 overflow-hidden p-0 ${slots.footer ? 'flex-none' : 'flex-1'}`,
       // The theme spaces the handle for a padded container, which this is not
