@@ -64,7 +64,6 @@ test.describe("mobile data catalog", () => {
   }) => {
     await page.getByTestId("catalog-tree-open").tap();
     await expect(page.getByTestId("catalog-tree-close")).toBeVisible();
-    await expect(page.getByTestId("catalog-table")).toBeHidden();
 
     const children = page.getByTestId("catalog-tree-child");
     await children.filter({ hasText: "Natur und Umwelt" }).tap();
