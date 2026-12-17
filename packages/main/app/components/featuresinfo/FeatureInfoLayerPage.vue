@@ -39,6 +39,8 @@ function updateHovered(event: PointerEvent) {
   if (event.pointerType !== "mouse") {
     return;
   }
+  // Nuxt UI's accordion root has exactly one child element per item, so the
+  // child index is the feature index
   const items = Array.from((event.currentTarget as HTMLElement).children);
   const index = items.findIndex((item) => item.contains(event.target as Node));
   const featureId = featuresData[index]?.featureId;
