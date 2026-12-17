@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { useEventListener } from "@vueuse/core";
+import { useEventListener, useSwipe } from "@vueuse/core";
 import { panelSnapPointKey } from "~/types/injectionKeys";
 
 import { useDrawerFooterFrame } from "./useDrawerFooterFrame";
@@ -226,11 +226,22 @@ watch(
   },
 );
 
-const { isOpen } = useDrawerSwipeToClose(drawer, {
-  mayClose: () => isCurrentlyDismissible.value && !isFullyExtended.value,
+const mayClose = () => isCurrentlyDismissible.value && !isFullyExtended.value;
+const { isOpen, close: closeDrawer } = useDrawerSwipeToClose(drawer, {
+  mayClose,
   partialSnapHeight: () =>
     contentSnapHeight.value ?? defaultPartialSnapPoint * window.innerHeight,
   onClose: () => emit("close"),
+});
+
+// The footer is outside the drawer box, so vaul does not get a swipe on it.
+// A swipe down on the footer closes the drawer, as on the rest of the drawer.
+useSwipe(footer, {
+  onSwipeEnd: (_touchEvent, direction) => {
+    if (direction === "down" && mayClose()) {
+      closeDrawer();
+    }
+  },
 });
 
 useDrawerTouchGuard(scroller, {
