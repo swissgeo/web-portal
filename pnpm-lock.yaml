@@ -352,8 +352,8 @@ catalogs:
       specifier: ^4.5.1
       version: 4.6.1
     chartjs-plugin-zoom:
-      specifier: ^2.2.0
-      version: 2.2.0
+      specifier: ^3.0.0
+      version: 3.0.2
     dompurify:
       specifier: ^3.5.0
       version: 3.5.0
@@ -1005,7 +1005,7 @@ importers:
         version: 4.6.1
       chartjs-plugin-zoom:
         specifier: 'catalog:'
-        version: 2.2.0(chart.js@4.6.1)
+        version: 3.0.2(chart.js@4.6.1)
       ol:
         specifier: 10.11.0
         version: 10.11.0
@@ -5741,9 +5741,6 @@ packages:
   '@types/geojson@7946.0.16':
     resolution: {integrity: sha512-6C8nqWur3j98U6+lXDfTUWIfgvZU+EumvpHKcYjujKH7woYyLj2sUmff0tRhrqM7BohUw7Pz3ZB1jj2gW9Fvmg==}
 
-  '@types/hammerjs@2.0.46':
-    resolution: {integrity: sha512-ynRvcq6wvqexJ9brDMS4BnBLzmr0e14d6ZJTEShTBWKymQiHwlAyGu0ZPEFI2Fh1U53F7tN9ufClWM5KvqkKOw==}
-
   '@types/hast@3.0.5':
     resolution: {integrity: sha512-rp/ezSWaD1m44dPKICGhiskI13nVr7qTloFwDa/IYkhhf5nzwP+zIQcIJh3WIFSBOy/H1PzB40jPjMDksN4F+g==}
 
@@ -6907,8 +6904,8 @@ packages:
     resolution: {integrity: sha512-hJyniucsFmq//EvXYvJ6c6mahPoI3kaxdjVH8awTaJ/fDNWeSqqqArixMJWkWNN6fcYvPU3HneSANFNYtRi61g==}
     engines: {pnpm: '>=8'}
 
-  chartjs-plugin-zoom@2.2.0:
-    resolution: {integrity: sha512-in6kcdiTlP6npIVLMd4zXZ08PDUXC52gZ4FAy5oyjk1zX3gKarXMAof7B9eFiisf9WOC3bh2saHg+J5WtLXZeA==}
+  chartjs-plugin-zoom@3.0.2:
+    resolution: {integrity: sha512-8/XCJR8zqQYm+Mqszebf0f+/iO2Y9ueuG1WysAVax7zJrkyz9cyRxnm2U0UwQF7mwqGw/+T7DdHCQYdTuXoy4Q==}
     peerDependencies:
       chart.js: '>=3.2.0'
 
@@ -8117,6 +8114,7 @@ packages:
   glob@13.0.7:
     resolution: {integrity: sha512-wfsFgXQ8A3SEI9XGf7Nl3Y9l7ffSrGh7SUCT7vU/2CzYPep9kjxAn1S40F9OPKxAMGCVl7HtNlJhrCJUeUq83g==}
     engines: {node: 18 || 20 || >=22}
+    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
 
   glob@14.0.7:
     resolution: {integrity: sha512-ob8P0VbyEjcLG2ycNYmzYhZj65kkcN5b7tt5moGhTq3rkXtuU8MB+i0GIzPtLnSHVF2DkK4M+nQRojDvsOGVJw==}
@@ -8189,10 +8187,6 @@ packages:
         optional: true
       ocache:
         optional: true
-
-  hammerjs@2.0.8:
-    resolution: {integrity: sha512-tSQXBXS/MWQOn/RKckawJ61vvsDpCom87JgxiYdGwHdOa0ht0vzUWDlfioofFCRU0L+6NGDt6XzbgoJvZkMeRQ==}
-    engines: {node: '>=0.8.0'}
 
   happy-dom@21.0.4:
     resolution: {integrity: sha512-tFm+GaLBgo6o0awHnvHaNoraVo27qJ+2tZEtZ+cIa08hXbeitrxAJajLI05hsUy/2/YTKcUjQYzHe5mCcraLBw==}
@@ -18300,8 +18294,6 @@ snapshots:
 
   '@types/geojson@7946.0.16': {}
 
-  '@types/hammerjs@2.0.46': {}
-
   '@types/hast@3.0.5':
     dependencies:
       '@types/unist': 3.0.3
@@ -19577,11 +19569,9 @@ snapshots:
     dependencies:
       '@kurkle/color': 0.3.4
 
-  chartjs-plugin-zoom@2.2.0(chart.js@4.6.1):
+  chartjs-plugin-zoom@3.0.2(chart.js@4.6.1):
     dependencies:
-      '@types/hammerjs': 2.0.46
       chart.js: 4.6.1
-      hammerjs: 2.0.8
 
   chevrotain@7.1.1:
     dependencies:
@@ -21034,8 +21024,6 @@ snapshots:
       srvx: 1.0.8
     optionalDependencies:
       crossws: 0.4.17(srvx@1.0.8)
-
-  hammerjs@2.0.8: {}
 
   happy-dom@21.0.4:
     dependencies:
