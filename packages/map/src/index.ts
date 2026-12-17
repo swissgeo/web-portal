@@ -22,6 +22,8 @@ export {
   MGRSFormat,
 } from "./utils/coordinates/coordinateFormat";
 export type { CoordinateFormat } from "./utils/coordinates/coordinateFormat";
+export { KMZ_MAX_DECOMPRESSED_SIZE_MB } from "./composables/olKMZLayer.composable";
+export { canReadGeoTIFF } from "./utils/canReadGeoTIFF";
 export { buildWmtsOptions } from "./utils/buildWmtsOptions";
 export type { BuildWmtsOptionsConfig } from "./utils/buildWmtsOptions";
 export type { FeatureCollectionWithCRS } from "./utils/geoJsonUtils";

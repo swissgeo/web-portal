@@ -3,7 +3,6 @@ import { createReusableTemplate } from "@vueuse/core";
 
 import ResponsivePanel from "@/components/sidebar/ResponsivePanel.vue";
 import Drawing from "@/components/toolbox/drawing/drawing.vue";
-import Import from "@/components/toolbox/import/Import.vue";
 import ToolboxShare from "@/components/toolbox/share/Share.vue";
 import { useToolboxStore } from "@/stores/toolbox";
 
@@ -17,7 +16,6 @@ const isDesktop = useIsDesktop();
 <template>
   <RegisterTemplate>
     <ToolboxShare v-if="toolboxStore.isPanelActive('share')" />
-    <Import v-if="toolboxStore.isPanelActive('import')" />
     <Drawing v-if="toolboxStore.isPanelActive('drawing')" />
   </RegisterTemplate>
 

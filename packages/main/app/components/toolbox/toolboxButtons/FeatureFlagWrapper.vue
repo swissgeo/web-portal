@@ -3,14 +3,19 @@ import { createReusableTemplate } from "@vueuse/core";
 import { ref, useId } from "vue";
 import { useI18n } from "vue-i18n";
 
-defineProps<{
+const props = defineProps<{
   featureFlagEnabled: boolean;
+  /** Side of the slot the message opens on (default: left on desktop, top on mobile) */
+  side?: "bottom" | "left" | "right" | "top";
 }>();
 
 const { t } = useI18n();
 const { cmsUrl } = useCmsUrl();
 
 const isDesktop = useIsDesktop();
+const popoverSide = computed(
+  () => props.side ?? (isDesktop.value ? "left" : "top"),
+);
 
 const descriptionId = useId();
 const popoverOpen = ref(false);
@@ -28,7 +33,7 @@ const [RegisterTemplate, ReuseTemplate] = createReusableTemplate();
       v-model:open="popoverOpen"
       :mode="isDesktop ? 'hover' : 'click'"
       enable-touch
-      :content="{ side: isDesktop ? 'left' : 'top', sideOffset: 12 }"
+      :content="{ side: popoverSide, sideOffset: 12 }"
       :portal="isDesktop"
     >
       <!-- On a phone, a tap opens the message:

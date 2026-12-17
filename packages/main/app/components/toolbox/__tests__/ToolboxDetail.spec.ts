@@ -68,7 +68,7 @@ describe("ToolboxDetail.vue", () => {
 
     it("closes the tool when the drawer closes", async () => {
       const toolboxStore = useToolboxStore();
-      toolboxStore.activeDetailPanel = "import";
+      toolboxStore.activeDetailPanel = "share";
 
       await mountDetail()
         .findComponent({ name: "ResponsivePanel" })
