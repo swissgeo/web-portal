@@ -53,7 +53,7 @@ export default function useOlWmtsLayer(
         // rounded up so the whole extent is covered, so the last tiles go
         // past the bounds. Without this, that extra part shows as a white bar
         // at the edge of the map.
-        extent: positionStore.projection.bounds?.flatten,
+        extent: positionStore.crs.bounds?.flatten,
       });
 
       const definitiveOptions = {

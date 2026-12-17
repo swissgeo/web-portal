@@ -29,7 +29,7 @@ export function searchCoordinate(
   }
 
   const coordinate = coordinatesUtils.reprojectAndRound(
-    extracted.coordinateSystem,
+    extracted.crs,
     LV95,
     extracted.coordinate,
   );
@@ -43,16 +43,16 @@ export function searchCoordinate(
   }
   // when the user typed something else than LV95, we tell in which system it was understood
   const title =
-    extracted.coordinateSystem.epsg === LV95.epsg
+    extracted.crs.epsg === LV95.epsg
       ? lv95Title
-      : `${lv95Title} (${extracted.coordinateSystem.label})`;
+      : `${lv95Title} (${extracted.crs.label})`;
 
   return {
     resultType: "COORDINATE",
     id: `coordinate-${coordinate.join(",")}`,
     title,
     sanitizedTitle: title,
-    description: extracted.coordinateSystem.label,
+    description: extracted.crs.label,
     coordinate,
     zoom: COORDINATE_ZOOM,
   };

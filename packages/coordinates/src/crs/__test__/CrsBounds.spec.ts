@@ -2,15 +2,15 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import type { SingleCoordinate } from "@/coordinatesUtils";
 
-import { LV95 } from "@/proj";
-import CoordinateSystemBounds from "@/proj/CoordinateSystemBounds";
+import { LV95 } from "@/crs";
+import CrsBounds from "@/crs/CrsBounds";
 
-describe("CoordinateSystemBounds", () => {
+describe("CrsBounds", () => {
   describe("splitIfOutOfBounds(coordinates, bounds)", () => {
-    let bounds: CoordinateSystemBounds;
+    let bounds: CrsBounds;
 
     beforeEach(() => {
-      bounds = new CoordinateSystemBounds({
+      bounds = new CrsBounds({
         lowerX: 0,
         upperX: 100,
         lowerY: 50,
@@ -258,7 +258,7 @@ describe("CoordinateSystemBounds", () => {
     });
   });
   describe("isInBounds(x, y)", () => {
-    const testInstance = new CoordinateSystemBounds({
+    const testInstance = new CrsBounds({
       lowerX: -1,
       upperX: 1,
       lowerY: -1,
@@ -289,7 +289,7 @@ describe("CoordinateSystemBounds", () => {
     const upperX = 456;
     const lowerY = 345;
     const upperY = 678;
-    const testInstance = new CoordinateSystemBounds({
+    const testInstance = new CrsBounds({
       lowerX,
       upperX,
       lowerY,

@@ -69,7 +69,7 @@ export default function useOlWmsLayer(
       FORMAT: `image/${format.value}`,
       LANG: lang.value,
       VERSION: version.value,
-      CRS: positionStore.projection.epsg,
+      CRS: positionStore.crs.epsg,
     };
     if (timestamp === ALL_YEARS_TIMESTAMP) {
       // To request all timestamp we need to set the TIME to undefined which will force openlayer
@@ -87,7 +87,7 @@ export default function useOlWmsLayer(
   function createImageWMSSource(): ImageWMS {
     const config = {
       url: url.value,
-      projection: positionStore.projection.epsg,
+      projection: positionStore.crs.epsg,
       params: createUrlParams(initialTimestamp.value),
       // Limiting image request to exactly the size of the map viewport.
       // We have a couple layers that state when they have lastly been updated at the bottom
@@ -110,17 +110,17 @@ export default function useOlWmsLayer(
 
   function createTileWMSSource(): TileWMS {
     const config = {
-      projection: positionStore.projection.epsg,
+      projection: positionStore.crs.epsg,
       url: url.value,
       gutter: gutter.value,
       params: createUrlParams(initialTimestamp.value),
-      tileGrid: !positionStore.projection.usesMercatorPyramid
+      tileGrid: !positionStore.tileMatrixSet.usesMercatorPyramid
         ? new TileGrid({
-            resolutions: positionStore.projection
+            resolutions: positionStore.tileMatrixSet
               .getResolutionSteps()
               .map((step: ResolutionStep) => step.resolution),
-            extent: positionStore.projection.bounds?.flatten,
-            origin: positionStore.projection.getTileOrigin(),
+            extent: positionStore.crs.bounds?.flatten,
+            origin: positionStore.tileMatrixSet.getTileOrigin(),
             tileSize: WMS_TILE_SIZE,
           })
         : undefined,
@@ -146,7 +146,7 @@ export default function useOlWmsLayer(
     // up so the whole extent is covered, so the last tiles go past the
     // bounds. Without this, that extra part shows as a white bar at the edge
     // of the map.
-    const extent = positionStore.projection.bounds?.flatten;
+    const extent = positionStore.crs.bounds?.flatten;
     if (gutter.value !== -1) {
       source.value = createTileWMSSource();
       olLayer.value = new TileLayer<TileWMS>({
