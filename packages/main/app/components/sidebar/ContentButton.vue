@@ -36,7 +36,7 @@ const open = () => {
   if (
     isActive.value &&
     uiStore.currentSidebar === SidebarType.CONTENT &&
-    isCurrentMenuActive
+    isCurrentMenuActive.value
   ) {
     // closing it
     uiStore.closeSidebar();
