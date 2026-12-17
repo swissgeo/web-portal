@@ -347,7 +347,10 @@ async function handleMapClickEvent(mapClickEvent: MapClickEvent) {
       featureStore.removeSelection(layerUuid);
     }
   }
-  if (isFeatureInfoInDrawer.value && layersSources.length > 0) {
+  const hasRemainingLayer = layersSources.some(({ layerUuid }) =>
+    sourceLayers.value.some((layer) => layer.uuid === layerUuid),
+  );
+  if (isFeatureInfoInDrawer.value && hasRemainingLayer) {
     showDrawerResult(mapClickEvent);
   }
 }

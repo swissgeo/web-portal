@@ -602,6 +602,24 @@ describe("BaseMapViewer — feature info on mobile", () => {
     );
   });
 
+  it("shows nothing when the tapped layers are removed while the tap loads", async () => {
+    let removedLayers: typeof mockLayers = [];
+    selectFeaturesSpy.mockImplementation(() => {
+      removedLayers = mockLayers.splice(0);
+      featureState.hasSelectedFeatures = false;
+      return Promise.resolve();
+    });
+
+    try {
+      await tapMap();
+
+      expect(toastAdd).not.toHaveBeenCalled();
+      expect(recenterAboveDrawer).not.toHaveBeenCalled();
+    } finally {
+      mockLayers.push(...removedLayers);
+    }
+  });
+
   it("shows a toast when the feature info flag is off", async () => {
     featureState.isFeatureInfoEnabled = false;
 
