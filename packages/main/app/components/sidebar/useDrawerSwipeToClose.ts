@@ -63,13 +63,17 @@ export function useDrawerSwipeToClose(
     return projectedHeight < heights.partial / 2;
   }
 
+  function close() {
+    isOpen.value = false;
+    // vaul reports no close it did not start, so close after its slide out
+    drawer.value?.addEventListener("transitionend", options.onClose, {
+      once: true,
+    });
+  }
+
   function release() {
     if (isOpen.value && shouldCloseOnRelease()) {
-      isOpen.value = false;
-      // vaul reports no close it did not start, so close after its slide out
-      drawer.value?.addEventListener("transitionend", options.onClose, {
-        once: true,
-      });
+      close();
     }
     isPressed = false;
     swipeSamples = [];
@@ -88,5 +92,5 @@ export function useDrawerSwipeToClose(
   useEventListener(drawer, "pointerup", release);
   useEventListener(drawer, "pointercancel", release);
 
-  return { isOpen };
+  return { isOpen, close };
 }
