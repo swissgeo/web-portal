@@ -24,6 +24,7 @@ import type { KMZLayer } from "@/types";
 
 import useAddLayerToMap from "@/composables/useAddLayerToMap.composable";
 import usePositionStore from "@/stores/position";
+import { safeKmlIconUrl } from "@/utils/kmlIconUrl";
 
 export const KMZ_MAX_DECOMPRESSED_SIZE_MB = 250;
 
@@ -134,6 +135,7 @@ export default function useOlKMZLayer(
   ): FeatureLike[] {
     const format = new KML({
       extractStyles: true,
+      iconUrlFunction: safeKmlIconUrl,
     });
     register(proj4);
 
