@@ -401,6 +401,7 @@
         "unsupportedUrlType": "Nicht unterstützter Dateityp. Die URL muss auf {types} enden",
         "fetchFailed": "Datei konnte nicht von der URL geladen werden (HTTP {status})",
         "adminRequired": "Zum Importieren dieser Zeichnung sind Administratorrechte erforderlich"
+        "urlNotReachable": "Die Datei konnte nicht von {host} geladen werden. Der Server ist nicht erreichbar oder erlaubt anderen Websites nicht, seine Dateien zu laden (CORS).",
       },
       "close": "Schliessen",
       "drawingReplaceConfirmTitle": "Aktuelle Zeichnung ersetzen?",

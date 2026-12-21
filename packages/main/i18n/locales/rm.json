@@ -401,6 +401,7 @@
         "unsupportedUrlType": "Tip da datoteca betg sustegnì. L'URL sto finir cun {types}",
         "fetchFailed": "La datoteca n'ha betg pudì vegnir chargiada da l'URL (HTTP {status})",
         "adminRequired": "Per importar quest dissegn dovri dretgs d'administratur"
+        "urlNotReachable": "La datoteca n'ha betg pudì vegnir chargiada da {host}. Il server n'è betg cuntanschibel u na permetta betg ad autras websites da chargiar sias datotecas (CORS).",
       },
       "close": "Serrar",
       "drawingReplaceConfirmTitle": "Remplazzar il dissegn actual?",

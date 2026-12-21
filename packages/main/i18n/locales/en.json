@@ -401,6 +401,7 @@
         "unsupportedUrlType": "Unsupported file type. URL must end with {types}",
         "fetchFailed": "Failed to fetch file from URL (HTTP {status})",
         "adminRequired": "Admin privileges are required to import this drawing"
+        "urlNotReachable": "The file could not be loaded from {host}. The server cannot be reached or does not let other websites load its files (CORS).",
       },
       "close": "Close",
       "drawingReplaceConfirmTitle": "Replace current drawing?",

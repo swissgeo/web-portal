@@ -20,6 +20,9 @@ vi.mock("vue-i18n", () => ({
       if (key === "toolbox.import.errorMessages.unsupportedUrlType") {
         return `Unsupported file type. URL must end with ${String(params?.types)}`;
       }
+      if (key === "toolbox.import.errorMessages.urlNotReachable") {
+        return `Not reachable or no CORS: ${String(params?.host)}`;
+      }
       if (key === "toolbox.import.errorMessages.fetchFailed") {
         return `Failed to fetch file from URL (HTTP ${String(params?.status)})`;
       }
@@ -306,13 +309,16 @@ describe("useFileImport - importFileUrl", () => {
     expect(store.layers[0]!.data).toBeInstanceOf(Uint8Array);
   });
 
-  it("stores URL as sourceUrl for COG (.tif) without fetching", async () => {
+  it("stores URL as sourceUrl for COG (.tif) without downloading it", async () => {
     const { importFileUrl } = useFileImport();
     const store = useLayerStore();
 
     await importFileUrl("https://example.com/satellite.tif");
 
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://example.com/satellite.tif",
+      { method: "HEAD" },
+    );
     expect(store.layers).toHaveLength(1);
     expect(store.layers[0]!.type).toBe("cog");
     expect(store.layers[0]!.sourceUrl).toBe(
@@ -321,13 +327,12 @@ describe("useFileImport - importFileUrl", () => {
     expect(store.layers[0]!.data).toBeUndefined();
   });
 
-  it("stores URL directly for COG (.tiff) without fetching", async () => {
+  it("stores URL directly for COG (.tiff)", async () => {
     const { importFileUrl } = useFileImport();
     const store = useLayerStore();
 
     await importFileUrl("https://example.com/satellite.tiff");
 
-    expect(fetchMock).not.toHaveBeenCalled();
     expect(store.layers).toHaveLength(1);
     expect(store.layers[0]!.type).toBe("cog");
   });
@@ -360,6 +365,26 @@ describe("useFileImport - importFileUrl", () => {
       "Unsupported file type",
     );
     expect(store.layers).toHaveLength(0);
+  });
+
+  // The browser rejects a response without CORS headers like a network error
+  it("explains a URL the browser may not load", async () => {
+    fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
+
+    await expect(
+      useFileImport().importFileUrl("https://no-cors.example.com/data.kml"),
+    ).rejects.toThrow("Not reachable or no CORS: no-cors.example.com");
+    expect(useLayerStore().layers).toHaveLength(0);
+  });
+
+  it("explains a COG URL the browser may not load", async () => {
+    fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
+
+    await expect(
+      useFileImport().importFileUrl("https://no-cors.example.com/image.tif"),
+    ).rejects.toThrow("Not reachable or no CORS: no-cors.example.com");
+    expect(canReadGeoTIFF).not.toHaveBeenCalled();
+    expect(useLayerStore().layers).toHaveLength(0);
   });
 
   it("throws on HTTP error response", async () => {
@@ -417,5 +442,18 @@ describe("useFileImport - importFileUrl", () => {
     await importFileUrl("https://example.com/path/to/my-map.kml");
 
     expect(store.layers[0]!.info?.displayName).toBe("my-map.kml");
+  });
+
+  it("names the layer after the file, without the query", async () => {
+    fetchMock.mockResolvedValue({
+      ok: true,
+      text: () => Promise.resolve("<kml/>"),
+    });
+
+    await useFileImport().importFileUrl(
+      "https://example.com/my%20map.kml?token=abc",
+    );
+
+    expect(useLayerStore().layers[0]!.info?.displayName).toBe("my map.kml");
   });
 });

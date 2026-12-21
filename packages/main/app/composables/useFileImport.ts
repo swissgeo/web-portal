@@ -7,6 +7,7 @@ import { findFileContentProblem } from "~/utils/fileContent";
 import {
   getLayerTypeForExtension,
   getUrlExtension,
+  getUrlFileName,
   SUPPORTED_URL_EXTENSIONS,
 } from "~/utils/urlDetection";
 import { useI18n } from "vue-i18n";
@@ -57,6 +58,22 @@ export function useFileImport() {
     if (problem === "invalid") {
       throw new Error(
         t("toolbox.import.errorMessages.invalidFile", { fileName }),
+      );
+    }
+  }
+
+  /**
+   * The browser loads the file itself, so the provider must allow it (CORS).
+   * A refused or unreachable server rejects the same way, without any detail.
+   */
+  async function fetchFromProvider(url: string, init?: RequestInit) {
+    try {
+      return await fetch(url, init);
+    } catch {
+      throw new Error(
+        t("toolbox.import.errorMessages.urlNotReachable", {
+          host: new URL(url).host,
+        }),
       );
     }
   }
@@ -126,12 +143,14 @@ export function useFileImport() {
     }
 
     const layerType = getLayerTypeForExtension(ext);
-    const displayName = url.split("/").pop() ?? url;
+    const displayName = getUrlFileName(url);
 
     log.debug(`Importing file from URL: ${url} (type: ${layerType})`);
 
     // For COG, store the URL as sourceUrl — OpenLayers streams tiles on demand
     if (layerType === "cog") {
+      // The map would only tell that the file cannot be opened
+      await fetchFromProvider(url, { method: "HEAD" });
       await assertReadable(layerType, url, displayName);
       addLayer(
         layerType,
@@ -146,7 +165,7 @@ export function useFileImport() {
     }
 
     // For all other types, fetch the content
-    const response = await fetch(url);
+    const response = await fetchFromProvider(url);
     if (!response.ok) {
       throw new Error(
         t("toolbox.import.errorMessages.fetchFailed", {

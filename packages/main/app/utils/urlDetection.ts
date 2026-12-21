@@ -43,6 +43,21 @@ export function getUrlExtension(url: string): FileUrlExtension | null {
 }
 
 /**
+ * The name of the file a URL points to, without its query, or the URL itself.
+ */
+export function getUrlFileName(url: string): string {
+  try {
+    const name = new URL(url).pathname.split("/").pop();
+    if (name) {
+      return decodeURIComponent(name);
+    }
+  } catch {
+    // Invalid URL
+  }
+  return url;
+}
+
+/**
  * Get the LayerType for a given URL extension.
  */
 export function getLayerTypeForExtension(ext: FileUrlExtension): LayerType {

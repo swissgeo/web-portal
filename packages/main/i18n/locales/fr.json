@@ -401,6 +401,7 @@
         "unsupportedUrlType": "Type de fichier non supporté. L'URL doit se terminer par {types}",
         "fetchFailed": "Impossible de charger le fichier depuis l'URL (HTTP {status})",
         "adminRequired": "Des droits d'administrateur sont nécessaires pour importer ce dessin"
+        "urlNotReachable": "Le fichier n'a pas pu être chargé depuis {host}. Le serveur est injoignable ou n'autorise pas d'autres sites à charger ses fichiers (CORS).",
       },
       "close": "Fermer",
       "drawingReplaceConfirmTitle": "Remplacer le dessin actuel?",
