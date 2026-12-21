@@ -1,4 +1,3 @@
-import type { SingleCoordinate } from "@/coordinatesUtils";
 import type Crs from "@/crs/Crs";
 import type CrsBounds from "@/crs/CrsBounds";
 import type { TileMatrixSetProps } from "@/tilematrixset/TileMatrixSet";
@@ -14,15 +13,6 @@ export default abstract class CustomTileMatrixSet extends TileMatrixSet {
 
   protected constructor(args: CustomTileMatrixSetProps) {
     super(args);
-  }
-
-  /**
-   * The origin to use as anchor for tile coordinate calculations. It will return the bound's
-   * [lowerX, upperY] as default value (meaning the top-left corner of bounds). If this is not the
-   * behavior you want, you have to override this function.
-   */
-  getTileOrigin(): SingleCoordinate {
-    return this.crs.bounds.topLeft;
   }
 
   /**
