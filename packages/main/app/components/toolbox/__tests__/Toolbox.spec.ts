@@ -49,7 +49,7 @@ const stubs = {
   UCard: { template: "<div><slot /></div>" },
   ResponsivePanel: {
     name: "ResponsivePanel",
-    props: { title: String, fitsContent: Boolean },
+    props: { title: String, fitsContent: Boolean, hasLargeTitle: Boolean },
     template: '<div data-stub="ResponsivePanel"><slot /></div>',
   },
   FullScreenButton: stub("FullScreenButton", ["iconOnly"]),
@@ -173,6 +173,16 @@ describe("Toolbox.vue", () => {
         mountToolbox()
           .findComponent({ name: "ResponsivePanel" })
           .props("fitsContent"),
+      ).toBe(true);
+    });
+
+    it("shows the large drawer title of the Figma design", () => {
+      useSidebarStore().setSidebar(SidebarType.TOOLS);
+
+      expect(
+        mountToolbox()
+          .findComponent({ name: "ResponsivePanel" })
+          .props("hasLargeTitle"),
       ).toBe(true);
     });
 

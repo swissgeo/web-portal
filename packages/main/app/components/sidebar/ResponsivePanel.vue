@@ -32,8 +32,9 @@ const {
   hasCloseButton?: boolean;
   // Opens only as high as its content, as with a footer
   fitsContent?: boolean;
-  // Title size of the feature info drawer in Figma. The other drawers keep the
-  // small title, so their first rows stay above the footer when half open.
+  // Title size of the feature info and tools drawers in Figma. The other
+  // drawers keep the small title, so their first rows stay above the footer
+  // when half open.
   hasLargeTitle?: boolean;
   // A change measures the content height again, opening an item does not
   itemCount?: number;
