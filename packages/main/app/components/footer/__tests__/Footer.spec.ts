@@ -36,7 +36,11 @@ const stubs = {
   ClientOnly: { template: "<div><slot /></div>" },
   FooterMapInfos: { name: "FooterMapInfos", template: "<div />" },
   FooterLinks: { name: "FooterLinks", template: "<div />" },
-  UDrawer: { template: "<div><slot /></div>" },
+  UDrawer: {
+    name: "UDrawer",
+    props: ["portal"],
+    template: "<div><slot /></div>",
+  },
   UButton: {
     name: "UButton",
     props: ["label", "variant"],
@@ -131,6 +135,12 @@ describe("Footer.vue", () => {
         "solid-inverted",
       );
       expect(navButton(wrapper, "map").props("variant")).toBe("ghost-inverted");
+    });
+
+    it("opens the map info drawer behind the navigation bar", () => {
+      expect(
+        mountFooter().findComponent({ name: "UDrawer" }).props("portal"),
+      ).toBe("#main");
     });
 
     it("goes to the map to show the catalog", async () => {

@@ -118,8 +118,9 @@ const wrapperClasses = computed(() => {
           :overlay="false"
           inset
           close
+          portal="#main"
           :ui="{
-            content: 'bottom-(--ui-footer-height) inset-x-0 rounded-none',
+            content: 'bottom-(--ui-footer-height) inset-x-0 z-20 rounded-none',
             title: 'text-base font-semibold',
           }"
           :title="t('footer.mobileNav.mapInfo')"
