@@ -4,7 +4,7 @@ import proj4 from "proj4";
 import type Crs from "@/crs/Crs";
 import type TileMatrixSet from "@/tilematrixset/TileMatrixSet";
 
-import { allCrs, WGS84 } from "@/crs";
+import { getCrsByEpsg, WGS84 } from "@/crs";
 
 export type SingleCoordinate = [number, number];
 export type Single3DCoordinate = [number, number, number];
@@ -173,7 +173,7 @@ function parseCrs(crs?: string): Crs | undefined {
   if (epsgNumber === "WGS84") {
     return WGS84;
   }
-  return allCrs.find((system) => system.epsg === `EPSG:${epsgNumber}`);
+  return getCrsByEpsg(`EPSG:${epsgNumber}`);
 }
 
 export interface CoordinatesUtils {

@@ -16,7 +16,7 @@ export type * from "@/crs/types";
 
 export const allCrs: Crs[] = [LV95, LV03, WGS84, WEBMERCATOR];
 
-export function getCrsByEpsg(epsg: string): Crs | undefined {
+export function getCrsByEpsg(epsg?: string): Crs | undefined {
   return allCrs.find((crs) => crs.epsg === epsg);
 }
 

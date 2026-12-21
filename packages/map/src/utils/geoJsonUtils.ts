@@ -2,7 +2,7 @@ import type { Crs } from "@swissgeo/coordinates";
 import type { NormalizedExtent } from "@swissgeo/shared";
 import type { Feature, FeatureCollection, Geometry } from "geojson";
 
-import { allCrs, extentUtils, WGS84 } from "@swissgeo/coordinates";
+import { extentUtils, getCrsByEpsg, WGS84 } from "@swissgeo/coordinates";
 import log from "@swissgeo/log";
 import {
   bbox,
@@ -60,7 +60,7 @@ export function reprojectGeoJsonData(
   const matchingCrs: Crs =
     // if the GeoJSON describes a CRS we grab it so that we can reproject on the fly if needed
 
-    allCrs.find((crs: Crs) => crs.epsg === geoJsonData.crs?.properties?.name) ??
+    getCrsByEpsg(geoJsonData.crs?.properties?.name) ??
     // if no CRS is given by the GeoJSON we use the one given as param
     // GeoJSONs don't give CRS anymore, since some later revision (see https://datatracker.ietf.org/doc/html/rfc7946#appendix-B.1)
     fromCrs ??
