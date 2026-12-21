@@ -25,3 +25,14 @@ export function buildCatalogItemsUrl(
   }
   return parts.join("/");
 }
+
+/**
+ * Build a record URL in one spelling (`lang` set, no `f`), so the browser
+ * cache can serve the same record again.
+ */
+export function buildRecordUrl(href: string, lang: string): string {
+  const url = new URL(href);
+  url.searchParams.delete("f");
+  url.searchParams.set("lang", lang);
+  return url.toString();
+}

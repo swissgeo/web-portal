@@ -1,6 +1,7 @@
 import type { Dataset, DistributionCollection } from "@swissgeo/ogc";
 import type { MaybeRefOrGetter } from "vue";
 
+import { buildRecordUrl } from "@swissgeo/ogc";
 import { toValue } from "vue";
 
 export interface DatasetRecord {
@@ -21,10 +22,9 @@ export function useDatasetRecord(id: MaybeRefOrGetter<string | null>) {
         return { dataset: null, distributionCollection: null };
       }
 
-      const url = new URL(catalogItemsUrl(resolvedId));
-      url.searchParams.set("lang", locale.value);
-
-      const dataset = await $fetch<Dataset>(url.toString());
+      const dataset = await $fetch<Dataset>(
+        buildRecordUrl(catalogItemsUrl(resolvedId), locale.value),
+      );
 
       const distributionsLink = dataset.links?.find(
         (l) => l.rel?.toLowerCase() === "distributions",
@@ -34,10 +34,8 @@ export function useDatasetRecord(id: MaybeRefOrGetter<string | null>) {
       }
 
       try {
-        const distributionsUrl = new URL(distributionsLink.href);
-        distributionsUrl.searchParams.set("lang", locale.value);
         const distributionCollection = await $fetch<DistributionCollection>(
-          distributionsUrl.toString(),
+          buildRecordUrl(distributionsLink.href, locale.value),
         );
 
         return { dataset, distributionCollection };
