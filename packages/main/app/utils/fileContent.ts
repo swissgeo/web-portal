@@ -55,13 +55,13 @@ export async function findFileContentProblem(
   data: string | Uint8Array | File,
 ): Promise<FileContentProblem | undefined> {
   if (layerType === "cog") {
-    const source =
-      data instanceof File
-        ? { blob: data }
-        : typeof data === "string"
-          ? { url: data }
-          : undefined;
-    return source && (await canReadGeoTIFF(source)) ? undefined : "invalid";
+    if (data instanceof File) {
+      return (await canReadGeoTIFF({ blob: data })) ? undefined : "invalid";
+    }
+    if (typeof data === "string") {
+      return (await canReadGeoTIFF({ url: data })) ? undefined : "invalid";
+    }
+    return "invalid";
   }
   if (layerType === "kmz") {
     return data instanceof Uint8Array ? findKmzProblem(data) : "invalid";
