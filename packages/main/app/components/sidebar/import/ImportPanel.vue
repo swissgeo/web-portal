@@ -3,7 +3,10 @@ import type { ImportSource } from "~/composables/useImportSources";
 
 import { createReusableTemplate } from "@vueuse/core";
 import { useFileImport } from "~/composables/useFileImport";
-import { ALL_IMPORT_SOURCES } from "~/composables/useImportSources";
+import {
+  ALL_IMPORT_SOURCES,
+  isImportSource,
+} from "~/composables/useImportSources";
 import { SUPPORTED_URL_EXTENSIONS } from "~/utils/urlDetection";
 import { useI18n } from "vue-i18n";
 
@@ -58,8 +61,8 @@ const activeTab = ref<ImportSource>(sources.value[0] ?? "file");
 const selectedTab = computed({
   get: () => activeTab.value,
   set: (tab: string | number) => {
-    if (sources.value.includes(tab as ImportSource)) {
-      activeTab.value = tab as ImportSource;
+    if (isImportSource(tab) && sources.value.includes(tab)) {
+      activeTab.value = tab;
     }
   },
 });
