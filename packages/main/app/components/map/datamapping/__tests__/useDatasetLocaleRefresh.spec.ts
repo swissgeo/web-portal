@@ -4,24 +4,24 @@ import { describe, expect, it, vi } from "vitest";
 
 import useDatasetLocaleRefresh from "../useDatasetLocaleRefresh";
 
-const { locale, newDataset } = await vi.hoisted(async () => {
+const { locale, fetchMock } = await vi.hoisted(async () => {
   const { ref } = await import("vue");
 
   return {
     locale: ref("de"),
-    newDataset: ref("new data"),
+    fetchMock: vi.fn(() => Promise.resolve({ id: "reloaded" })),
   };
 });
+
+mockNuxtImport("$fetch", () => fetchMock);
+
+vi.mock("@swissgeo/layers", () => ({
+  getInfoFromDataset: vi.fn(() => Promise.resolve({})),
+}));
 
 mockNuxtImport("useI18n", () => {
   return () => ({
     locale,
-  });
-});
-
-mockNuxtImport("useFetch", () => {
-  return () => ({
-    data: newDataset,
   });
 });
 
@@ -147,10 +147,33 @@ describe("useDatasetRefresh", () => {
     useDatasetLocaleRefresh(partialLayer, updateCallback, updateInfoCallback);
 
     locale.value = "fr";
-    // mocking the behaviour that a new dataset is returned from useFetch
-    newDataset.value = "dataset was reloaded";
     await flushPromises();
-    expect(updateCallback).toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalledWith("http://swissgeo.ch/?lang=fr");
+    expect(updateCallback).toHaveBeenCalledWith("uuid", { id: "reloaded" });
     expect(updateInfoCallback).toHaveBeenCalled();
+  });
+
+  it("does not load the record again when it is in the current language", async () => {
+    locale.value = "de";
+    await flushPromises();
+    fetchMock.mockClear();
+    const layerInGerman = {
+      ...partialLayer,
+      data: {
+        ...partialLayer.data,
+        properties: {
+          ...partialLayer.data.properties,
+          language: { code: "de", dir: "ltr", name: "Deutsch" },
+        },
+      },
+    };
+    const { newUrlString } = useDatasetLocaleRefresh(
+      layerInGerman,
+      vi.fn(),
+      vi.fn(),
+    );
+    await flushPromises();
+    expect(newUrlString.value).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
