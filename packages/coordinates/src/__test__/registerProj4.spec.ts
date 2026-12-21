@@ -1,8 +1,7 @@
-import type proj4 from "proj4";
-
+import proj4 from "proj4";
 import { describe, expect, it, vi } from "vitest";
 
-import { LV03, LV95 } from "@/crs";
+import { LV03, LV95, WEBMERCATOR, WGS84 } from "@/crs";
 import CustomCrs from "@/crs/CustomCrs";
 import { registerProj4 } from "@/registerProj4";
 
@@ -67,5 +66,12 @@ describe("registerProj4", () => {
       throw undefined;
     });
     expect(() => registerProj4(mockProj4, [LV95])).toThrow("Unknown error");
+  });
+
+  it("transforms EPSG:3857 without registering it, proj4 ships it", () => {
+    // Bern, Federal Palace
+    const [x, y] = proj4(WGS84.epsg, WEBMERCATOR.epsg, [7.4441, 46.9466]);
+    expect(x).toBeCloseTo(828673.42, 2);
+    expect(y).toBeCloseTo(5933362.18, 2);
   });
 });
