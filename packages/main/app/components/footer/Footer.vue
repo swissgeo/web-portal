@@ -151,7 +151,7 @@ const wrapperClasses = computed(() => {
         :key="btn.label"
         v-bind="btn"
         color="primary"
-        class="h-14 w-28"
+        class="h-14 w-28 transition-none"
         :ui="{
           base: 'flex flex-col justify-center gap-1 px-0 py-0',
           label: 'text-center text-tiny whitespace-normal!',
