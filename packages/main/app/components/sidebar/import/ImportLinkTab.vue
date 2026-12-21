@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useFileImport } from "~/composables/useFileImport";
-import { SUPPORTED_URL_EXTENSIONS } from "~/utils/urlDetection";
+import { getUrlFileName } from "~/utils/urlDetection";
 import { useI18n } from "vue-i18n";
 
 import { useImportFeedback } from "./useImportFeedback";
@@ -8,6 +8,9 @@ import { useImportFeedback } from "./useImportFeedback";
 const { t } = useI18n();
 const { importFileUrl } = useFileImport();
 const { isImporting, runImport, showToast } = useImportFeedback();
+
+// The formats of SUPPORTED_URL_EXTENSIONS, by the names users know them
+const urlFormats = "GPX, KML, KMZ, GeoJSON, COG";
 
 const fileUrl = ref("");
 
@@ -19,7 +22,7 @@ async function submit() {
     showToast("error", t("toolbox.import.errorMessages.noUrlEntered"));
     return;
   }
-  if (await runImport(() => importFileUrl(url), url.split("/").pop() ?? url)) {
+  if (await runImport(() => importFileUrl(url), getUrlFileName(url))) {
     fileUrl.value = "";
   }
 }
@@ -30,7 +33,8 @@ defineExpose({ canImport, isImporting, submit });
 <template>
   <UFormField
     :label="t('toolbox.import.fileUrlLabel')"
-    :help="`${t('toolbox.import.acceptedFormats')}: ${SUPPORTED_URL_EXTENSIONS.join(', ')}`"
+    :description="t('toolbox.import.fileUrlFormats', { formats: urlFormats })"
+    :ui="{ container: 'mt-1' }"
   >
     <UInput
       v-model="fileUrl"

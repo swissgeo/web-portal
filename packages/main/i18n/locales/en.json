@@ -370,7 +370,8 @@
       "removeFile": "Remove file",
       "back": "Back",
       "acceptedFormats": "Accepted formats",
-      "fileUrlLabel": "Link to the file",
+      "fileUrlLabel": "URL / Link",
+      "fileUrlFormats": "Formats {formats}",
       "drawingUrlLabel": "Link to the drawing",
       "tabDrawing": "Drawing",
       "tabUrl": "URL",
@@ -400,8 +401,8 @@
         "unsupportedFileType": "Unsupported file type: {fileName}",
         "unsupportedUrlType": "Unsupported file type. URL must end with {types}",
         "fetchFailed": "Failed to fetch file from URL (HTTP {status})",
-        "adminRequired": "Admin privileges are required to import this drawing"
         "urlNotReachable": "The file could not be loaded from {host}. The server cannot be reached or does not let other websites load its files (CORS).",
+        "adminRequired": "Admin privileges are required to import this drawing"
       },
       "close": "Close",
       "drawingReplaceConfirmTitle": "Replace current drawing?",
