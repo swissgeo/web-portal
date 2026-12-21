@@ -79,6 +79,18 @@ const toastAdd = vi.fn();
 mockNuxtImport("useToaster", () => () => ({ add: toastAdd }));
 
 const globalStubs = {
+  // The content is shared by the card and the drawer through a reusable template
+  DefineContent: false,
+  Content: false,
+  DefineActions: false,
+  Actions: false,
+  ResponsivePanel: {
+    name: "ResponsivePanel",
+    props: ["title", "hasHeader"],
+    emits: ["close"],
+    template:
+      '<div data-stub="ResponsivePanel"><slot /><footer><slot name="footer" /></footer></div>',
+  },
   ConfirmDialog: {
     name: "ConfirmDialog",
     props: [
@@ -486,31 +498,52 @@ describe("ImportPanel.vue", () => {
         sources: (tabs.props("items") as { value: string }[]).map(
           ({ value }) => value,
         ),
-        disabled: (
-          tabs.props("items") as { value: string; disabled: boolean }[]
+        unavailable: (
+          tabs.props("items") as {
+            value: string;
+            disabled?: boolean;
+            isUnavailable: boolean;
+          }[]
         )
-          .filter(({ disabled }) => disabled)
+          .filter(({ isUnavailable }) => isUnavailable)
           .map(({ value }) => value),
+        // A disabled tab would swallow the tap that shows why it is unavailable
+        disabled: (tabs.props("items") as { disabled?: boolean }[]).filter(
+          ({ disabled }) => disabled,
+        ),
+        tabs,
       };
     }
 
     it("offers all sources, none disabled when all are enabled", () => {
-      const { wrapper, active, sources, disabled } = mountPanel();
+      const { wrapper, active, sources, unavailable } = mountPanel();
 
       expect(sources).toEqual(["file", "link", "drawing"]);
-      expect(disabled).toEqual([]);
+      expect(unavailable).toEqual([]);
       expect(active).toBe("file");
       expect(wrapper.text()).toContain("toolbox.import.description");
     });
 
-    it("still lists the sources that are not enabled, but disabled", () => {
+    it("still lists the sources that are not enabled, but unavailable", () => {
       disabledFlags.add("tools.enableImportLink");
       disabledFlags.add("tools.enableImportDrawing");
-      const { wrapper, sources, disabled } = mountPanel();
+      const { wrapper, sources, unavailable, disabled } = mountPanel();
 
       expect(sources).toEqual(["file", "link", "drawing"]);
-      expect(disabled).toEqual(["link", "drawing"]);
+      expect(unavailable).toEqual(["link", "drawing"]);
+      expect(disabled).toEqual([]);
       expect(wrapper.text()).toContain("toolbox.import.description");
+    });
+
+    it("does not switch to an unavailable source", async () => {
+      disabledFlags.add("tools.enableImportLink");
+      const { tabs } = mountPanel();
+
+      await tabs.vm.$emit("update:modelValue", "link");
+      expect(tabs.props("modelValue")).toBe("file");
+
+      await tabs.vm.$emit("update:modelValue", "drawing");
+      expect(tabs.props("modelValue")).toBe("drawing");
     });
 
     it("starts on the first enabled source", () => {
@@ -705,5 +738,93 @@ describe("ImportPanel.vue", () => {
     wrapper.getComponent({ name: "UAlert" }).vm.$emit("update:open", false);
 
     expect(wrapper.emitted("close")).toHaveLength(2);
+  });
+
+  describe("in the mobile drawer", () => {
+    function mountInDrawer() {
+      return shallowMount(ImportPanel, {
+        props: { inDrawer: true },
+        global: { stubs: globalStubs },
+      });
+    }
+
+    it("opens in a drawer of its own, with the buttons in its footer", () => {
+      const wrapper = mountInDrawer();
+
+      expect(wrapper.findComponent({ name: "UAlert" }).exists()).toBe(false);
+      const drawer = wrapper.getComponent({ name: "ResponsivePanel" });
+      expect(drawer.props("hasHeader")).toBe(false);
+      for (const id of ["import-cancel-button", "import-submit-button"]) {
+        expect(drawer.find(`footer [data-testid="${id}"]`).exists()).toBe(true);
+      }
+      expect(wrapper.get('[data-testid="import-panel"]').text()).toContain(
+        "toolbox.import.title",
+      );
+    });
+
+    it("goes back to the tools, closes from cancel and from the drawer", async () => {
+      const wrapper = mountInDrawer();
+
+      await wrapper.get('[data-testid="import-back-button"]').trigger("click");
+      await wrapper
+        .get('[data-testid="import-cancel-button"]')
+        .trigger("click");
+
+      expect(wrapper.emitted("back")).toHaveLength(1);
+      expect(wrapper.emitted("close")).toHaveLength(1);
+    });
+
+    it("picks the file from a button and names the chosen file", async () => {
+      const open = vi.fn();
+      const removeFile = vi.fn();
+      const wrapper = shallowMount(ImportPanel, {
+        props: { inDrawer: true },
+        global: {
+          stubs: {
+            ...globalStubs,
+            FeatureFlagWrapper: { template: "<div><slot /></div>" },
+            UButton: {
+              emits: ["click"],
+              template: "<button @click=\"$emit('click')\"><slot /></button>",
+            },
+            UFormField: {
+              props: ["label", "help"],
+              template: "<div>{{ help }}<slot /></div>",
+            },
+            UFileUpload: {
+              name: "UFileUpload",
+              setup: () => ({ open, removeFile }),
+              template:
+                '<div><slot :open="open" :remove-file="removeFile" /></div>',
+            },
+            UTabs: {
+              props: ["items"],
+              template:
+                '<div><template v-for="item in items" :key="item.value"><slot :name="item.slot" /></template></div>',
+            },
+          },
+        },
+      });
+      const fileTab = wrapper.getComponent({ name: "UFileUpload" });
+
+      expect(wrapper.text()).toContain(
+        "toolbox.import.acceptedFormats: .kml, .kmz, .gpx, .geojson, .json, .tif, .tiff",
+      );
+      await fileTab
+        .get('[data-testid="import-file-choose-button"]')
+        .trigger("click");
+      expect(open).toHaveBeenCalled();
+      expect(
+        wrapper.find('[data-testid="import-selected-file"]').exists(),
+      ).toBe(false);
+
+      (wrapper.vm as ImportPanelVm).selectedFile = new File(["x"], "a.kml");
+      await nextTick();
+
+      const selected = wrapper.get('[data-testid="import-selected-file"]');
+      expect(selected.text()).toBe("a.kml");
+      await selected.get("button").trigger("click");
+      expect(removeFile).toHaveBeenCalled();
+    });
   });
 });

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { createReusableTemplate } from "@vueuse/core";
-import { ref, useId } from "vue";
+import { computed, ref, useId, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 const props = defineProps<{
@@ -20,6 +20,20 @@ const popoverSide = computed(
 const descriptionId = useId();
 const popoverOpen = ref(false);
 
+// On a phone the message stays in the drawer, which would close when the focus
+// leaves it. It opens at the drawer level rather than next to the trigger,
+// which may sit inside a button, e.g. a tab, and below the content after it.
+// The drawer is looked up on opening, as drawer content moves in after mounting.
+const trigger = useTemplateRef<HTMLElement>("trigger");
+const drawer = ref<HTMLElement | false>(false);
+watch(popoverOpen, (open) => {
+  if (open) {
+    drawer.value =
+      trigger.value?.closest<HTMLElement>('[role="dialog"]') ?? false;
+  }
+});
+const popoverPortal = computed(() => isDesktop.value || drawer.value);
+
 const [RegisterTemplate, ReuseTemplate] = createReusableTemplate();
 </script>
 
@@ -34,15 +48,15 @@ const [RegisterTemplate, ReuseTemplate] = createReusableTemplate();
       :mode="isDesktop ? 'hover' : 'click'"
       enable-touch
       :content="{ side: popoverSide, sideOffset: 12 }"
-      :portal="isDesktop"
+      :portal="popoverPortal"
     >
       <!-- On a phone, a tap opens the message:
            - a disabled button swallows the tap, so the wrapper takes it
            - focus would open it before the click toggles it, so only the
              click counts
-           - the popover stays inside the tools drawer, which would close
-             when the focus leaves it -->
+           - the popover stays inside the drawer, see popoverPortal -->
       <div
+        ref="trigger"
         :class="{ '*:pointer-events-none': !isDesktop }"
         data-testid="feature-flag-trigger"
         tabindex="0"

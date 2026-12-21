@@ -1,10 +1,14 @@
 import { expect, test } from "@playwright/test";
+import { fileURLToPath } from "url";
 
 import {
   cleanupExternalRequestMocks,
   HYDRATION_TIMEOUT,
   mockExternalRequests,
 } from "../setup";
+
+const fixturePath = (filename: string) =>
+  fileURLToPath(new URL(`../../fixtures/${filename}`, import.meta.url));
 
 test.describe("file import", () => {
   test.beforeEach(async ({ page }) => {
@@ -14,21 +18,92 @@ test.describe("file import", () => {
     await page.waitForFunction(() => window.swissgeoOlMap !== undefined, null, {
       timeout: HYDRATION_TIMEOUT,
     });
+    await page.getByTestId("footer-nav-tools").tap();
+    await page.getByTestId("toolbox-import-button").tap();
   });
 
   test.afterEach(async ({ page }) => {
     await cleanupExternalRequestMocks(page);
   });
 
-  // The mobile design of the import is not ready yet
-  for (const drawer of ["map", "tools"]) {
-    test(`does not offer the import in the ${drawer} drawer`, async ({
-      page,
-    }) => {
-      await page.getByTestId(`footer-nav-${drawer}`).tap();
+  test("imports a file from the tools drawer", async ({ page }) => {
+    const panel = page.getByTestId("import-panel");
+    await expect(panel).toBeVisible();
+    // The desktop import stays in the sidebar
+    await expect(page.getByTestId("sidebar-import-button")).toBeHidden();
 
-      await expect(page.getByRole("dialog")).toBeVisible();
-      await expect(page.getByTestId("sidebar-import-button")).toBeHidden();
+    await panel
+      .locator('input[type="file"]')
+      .setInputFiles(fixturePath("test-drawing.kml"));
+    await expect(panel.getByTestId("import-selected-file")).toHaveText(
+      "test-drawing.kml",
+    );
+    // The buttons are pinned below the drawer content
+    await page.getByTestId("import-submit-button").tap();
+
+    await expect(
+      page.getByText("Datei erfolgreich importiert: test-drawing.kml").first(),
+    ).toBeVisible();
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () =>
+            window.swissgeoOlMap
+              ?.getLayers()
+              .getArray()
+              .some((layer) => layer.get("id") === "test-drawing.kml") ?? false,
+        ),
+      )
+      .toBe(true);
+  });
+
+  test("rejects a broken file", async ({ page }) => {
+    const panel = page.getByTestId("import-panel");
+    await panel.locator('input[type="file"]').setInputFiles({
+      name: "broken.kml",
+      mimeType: "application/vnd.google-earth.kml+xml",
+      buffer: Buffer.from("<kml><Document>"),
     });
-  }
+    await page.getByTestId("import-submit-button").tap();
+
+    await expect(
+      page
+        .getByText(
+          "Die Datei ist beschädigt oder kann nicht gelesen werden: broken.kml",
+        )
+        .first(),
+    ).toBeVisible();
+  });
+
+  test("tells on a tap why a source is not available yet", async ({ page }) => {
+    const panel = page.getByTestId("import-panel");
+    await panel.getByRole("tab", { name: "Link" }).tap();
+
+    const message = page
+      .locator("p")
+      .filter({ hasText: "Dieses Werkzeug ist noch nicht verfügbar." });
+    await expect(message).toBeVisible();
+    // Not inside the tab button, which would dim it
+    await expect(page.locator("button").filter({ has: message })).toHaveCount(
+      0,
+    );
+    await expect(
+      panel.getByRole("tab", { name: "Dateiupload" }),
+    ).toHaveAttribute("aria-selected", "true");
+    await expect(panel).toBeVisible();
+  });
+
+  test("goes back to the tools drawer", async ({ page }) => {
+    await page.getByTestId("import-back-button").tap();
+
+    await expect(page.getByTestId("import-panel")).toBeHidden();
+    await expect(page.getByTestId("toolbox-import-button")).toBeVisible();
+  });
+
+  test("closes from the cancel button", async ({ page }) => {
+    await page.getByTestId("import-cancel-button").tap();
+
+    await expect(page.getByTestId("import-panel")).toBeHidden();
+    await expect(page.getByTestId("toolbox-import-button")).toBeHidden();
+  });
 });
