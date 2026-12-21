@@ -72,6 +72,7 @@ mockNuxtImport("useRuntimeConfig", () => () => runtimeConfigMock);
 
 mockNuxtImport("useNuxtApp", () => () => ({
   $i18n: {
+    locale: { value: "de" },
     t: (key: string, params?: Record<string, string>) =>
       params?.id ? `${key}:${params.id}` : key,
   },
@@ -603,6 +604,38 @@ describe("useStateConfig manages to import a State with importState", () => {
     expect(
       dimensionsStore.getDimensions(mockedLayer.uuid)?.time,
     ).toBeUndefined();
+  });
+
+  it("loads each layer record in the current language, also from a relative URL", async () => {
+    fetchMock.mockClear();
+    const payload: AppStatePayload = {
+      version: APP_STATE_CONFIG_VERSION,
+      state: {
+        layers: [
+          {
+            layerUrl: "https://perdu.com/items/dat_a?f=json",
+            type: "dataset",
+            isVisible: true,
+            opacity: 1,
+          },
+          {
+            layerUrl: "/api/wpa/v1/layers/external/dataset/abc/my-layer",
+            type: "dataset",
+            isVisible: true,
+            opacity: 1,
+          },
+        ],
+      },
+    };
+
+    await useStateConfig().importState(payload);
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://perdu.com/items/dat_a?lang=de",
+    );
+    expect(fetchMock).toHaveBeenCalledWith(
+      `${window.location.origin}/api/wpa/v1/layers/external/dataset/abc/my-layer?lang=de`,
+    );
   });
 
   it("drops incoming layers that have no layerUrl", async () => {
