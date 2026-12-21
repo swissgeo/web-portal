@@ -123,7 +123,7 @@ vi.mock("@swissgeo/map", async (importOriginal) => {
   return {
     ...actual,
     usePositionStore: () => ({
-      projection: { epsgNumber: 2056 },
+      crs: { epsgNumber: 2056 },
     }),
   };
 });

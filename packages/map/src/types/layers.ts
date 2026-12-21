@@ -1,7 +1,7 @@
 import type { Options as WMTSOptions } from "ol/source/WMTS";
 import type { Component } from "vue";
 
-import type { FeatureCollectionWithCRS } from "@/utils/geoJsonUtils";
+import type { FeatureCollectionWithCrs } from "@/utils/geoJsonUtils";
 import type { ShapeIconSpec } from "@/utils/maplibreShapeIcons";
 
 export type { ShapeIconSpec };
@@ -75,7 +75,7 @@ export interface GPXLayer extends Layer {
 
 export interface GeoJSONLayer extends Layer {
   format: "GeoJSON";
-  geoJsonData: FeatureCollectionWithCRS;
+  geoJsonData: FeatureCollectionWithCrs;
   mapLibreStyle?: MapLibreStyleDocument;
   mapLibreIcons?: ShapeIconSpec[];
 }

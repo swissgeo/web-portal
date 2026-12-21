@@ -11,14 +11,14 @@ const DRAWER_MARGIN = 48;
 /**
  * Moves the map so that a tapped point below the top of the feature info
  * drawer goes to the middle of the map part above the drawer. Near the border
- * of the projection, the map moves only as far as its bounds let it.
+ * of the CRS, the map moves only as far as its bounds let it.
  */
 export function useRecenterAboveDrawer() {
   const positionStore = usePositionStore();
 
   function recenterAboveDrawer(mapClickEvent: MapClickEvent, mapTop: number) {
     const { center, resolution, rotation } = positionStore;
-    const { bounds } = positionStore.projection;
+    const { bounds } = positionStore.crs;
     if (!center || !resolution || !bounds) {
       return;
     }

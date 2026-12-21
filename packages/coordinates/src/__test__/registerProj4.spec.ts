@@ -1,45 +1,17 @@
-import type proj4 from "proj4";
-
+import proj4 from "proj4";
 import { describe, expect, it, vi } from "vitest";
 
-import { LV03, LV95, WEBMERCATOR } from "@/proj";
-import StandardCoordinateSystem from "@/proj/StandardCoordinateSystem";
+import { LV03, LV95, WEBMERCATOR, WGS84 } from "@/crs";
+import CustomCrs from "@/crs/CustomCrs";
 import { registerProj4 } from "@/registerProj4";
 
-class TestCoordinateSystem extends StandardCoordinateSystem {
+class TestCrs extends CustomCrs {
   constructor() {
     super({
-      usesMercatorPyramid: false,
-      proj4transformationMatrix: "+proj=test",
+      proj4Definition: "+proj=test",
       label: "test",
       epsgNumber: 9999,
     });
-  }
-  getResolutionForZoom(): number {
-    return 0;
-  }
-  getZoomForResolution(): number {
-    return 0;
-  }
-  roundCoordinateValue(): number {
-    return 0;
-  }
-}
-
-class NoMatrixCoordinateSystem extends StandardCoordinateSystem {
-  constructor() {
-    super({
-      usesMercatorPyramid: false,
-      proj4transformationMatrix: "",
-      label: "no-matrix",
-      epsgNumber: 9998,
-    });
-  }
-  getResolutionForZoom(): number {
-    return 0;
-  }
-  getZoomForResolution(): number {
-    return 0;
   }
   roundCoordinateValue(): number {
     return 0;
@@ -53,47 +25,29 @@ function createMockProj4() {
 }
 
 describe("registerProj4", () => {
-  it("registers default projections (WEBMERCATOR, LV95, LV03)", () => {
+  it("registers default CRS (LV95, LV03)", () => {
     const mockProj4 = createMockProj4();
     registerProj4(mockProj4);
-    expect(mockProj4.defs).toHaveBeenCalledWith(
-      WEBMERCATOR.epsg,
-      WEBMERCATOR.proj4transformationMatrix,
-    );
+    expect(mockProj4.defs).toHaveBeenCalledTimes(2);
     expect(mockProj4.defs).toHaveBeenCalledWith(
       LV95.epsg,
-      LV95.proj4transformationMatrix,
+      LV95.proj4Definition,
     );
     expect(mockProj4.defs).toHaveBeenCalledWith(
       LV03.epsg,
-      LV03.proj4transformationMatrix,
+      LV03.proj4Definition,
     );
   });
 
-  it("registers only projections with a transformation matrix", () => {
+  it("registers the given CRS", () => {
     const mockProj4 = createMockProj4();
-    const test = new TestCoordinateSystem();
-    const noMatrix = new NoMatrixCoordinateSystem();
-    registerProj4(mockProj4, [test, noMatrix]);
-    expect(mockProj4.defs).toHaveBeenCalledTimes(1);
+    const test = new TestCrs();
+    registerProj4(mockProj4, [LV95, test]);
+    expect(mockProj4.defs).toHaveBeenCalledTimes(2);
     expect(mockProj4.defs).toHaveBeenCalledWith(
       test.epsg,
-      test.proj4transformationMatrix,
+      test.proj4Definition,
     );
-  });
-
-  it("registers custom projections alongside defaults", () => {
-    const mockProj4 = createMockProj4();
-    const test = new TestCoordinateSystem();
-    registerProj4(mockProj4, [WEBMERCATOR, test]);
-    expect(mockProj4.defs).toHaveBeenCalledTimes(2);
-  });
-
-  it("skips projections without a transformation matrix", () => {
-    const mockProj4 = createMockProj4();
-    const noMatrix = new NoMatrixCoordinateSystem();
-    registerProj4(mockProj4, [noMatrix]);
-    expect(mockProj4.defs).not.toHaveBeenCalled();
   });
 
   it("rethrows errors thrown by proj4.defs()", () => {
@@ -112,5 +66,12 @@ describe("registerProj4", () => {
       throw undefined;
     });
     expect(() => registerProj4(mockProj4, [LV95])).toThrow("Unknown error");
+  });
+
+  it("transforms EPSG:3857 without registering it, proj4 ships it", () => {
+    // Bern, Federal Palace
+    const [x, y] = proj4(WGS84.epsg, WEBMERCATOR.epsg, [7.4441, 46.9466]);
+    expect(x).toBeCloseTo(828673.42, 2);
+    expect(y).toBeCloseTo(5933362.18, 2);
   });
 });

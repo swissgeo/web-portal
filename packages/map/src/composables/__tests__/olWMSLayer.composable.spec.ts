@@ -67,9 +67,13 @@ vi.mock("ol/layer/Image", () => ({
   },
 }));
 
+const createdTileGridConfigs = vi.hoisted((): unknown[] => []);
+
 vi.mock("ol/tilegrid", () => ({
   TileGrid: class MockTileGrid {
-    constructor(_config: unknown) {}
+    constructor(config: unknown) {
+      createdTileGridConfigs.push(config);
+    }
   },
 }));
 
@@ -79,17 +83,30 @@ vi.mock("@/composables/useAddLayerToMap.composable", () => ({
   })),
 }));
 
-vi.mock("@/stores/position", () => ({
-  default: vi.fn(() => ({
-    projection: {
-      epsg: "EPSG:2056",
-      usesMercatorPyramid: true,
-      getResolutionSteps: (): number[] => [],
-      bounds: { flatten: [2420000, 1030000, 2900000, 1350000] },
-      getTileOrigin: () => [0, 0],
-    },
-  })),
-}));
+const tileMatrixSetState = vi.hoisted(() => ({ usesMercatorPyramid: false }));
+
+vi.mock("@/stores/position", () => {
+  const crs = {
+    epsg: "EPSG:2056",
+    bounds: { flatten: [2420000, 1030000, 2900000, 1350000] },
+  };
+  return {
+    default: vi.fn(() => ({
+      crs,
+      tileMatrixSet: {
+        crs,
+        get usesMercatorPyramid() {
+          return tileMatrixSetState.usesMercatorPyramid;
+        },
+        getResolutionSteps: () => [
+          { resolution: 4000, zoom: 0 },
+          { resolution: 250, zoom: 1 },
+        ],
+        getTileOrigin: () => [2420000, 1350000],
+      },
+    })),
+  };
+});
 
 vi.mock("@swissgeo/log", () => ({
   default: { debug: vi.fn(), error: vi.fn(), warn: vi.fn() },
@@ -122,6 +139,28 @@ describe("useOlWmsLayer", () => {
     imageUpdateParamsSpy.mockClear();
     createdTileSources.length = 0;
     createdLayerConfigs.length = 0;
+    createdTileGridConfigs.length = 0;
+    tileMatrixSetState.usesMercatorPyramid = false;
+  });
+
+  it("builds the TileWMS tile grid from the tile matrix set", async () => {
+    useOlWmsLayer(ref(makeWMSLayer({ gutter: 0 })), ref(undefined));
+    await nextTick();
+
+    expect(createdTileGridConfigs.at(-1)).toEqual({
+      resolutions: [4000, 250],
+      extent: [2420000, 1030000, 2900000, 1350000],
+      origin: [2420000, 1350000],
+      tileSize: 512,
+    });
+  });
+
+  it("keeps the default OpenLayers tile grid for a Mercator pyramid", async () => {
+    tileMatrixSetState.usesMercatorPyramid = true;
+    useOlWmsLayer(ref(makeWMSLayer({ gutter: 0 })), ref(undefined));
+    await nextTick();
+
+    expect(createdTileGridConfigs).toHaveLength(0);
   });
 
   it("clips the TileLayer to the tile grid bounds", async () => {

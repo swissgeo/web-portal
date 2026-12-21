@@ -1,10 +1,15 @@
 import { describe, expect, it } from "vitest";
 
 import type { Single3DCoordinate, SingleCoordinate } from "@/coordinatesUtils";
-import type { CoordinateSystem } from "@/proj";
+import type { TileMatrixSet } from "@/tilematrixset";
 
 import coordinatesUtils from "@/coordinatesUtils";
-import { LV95, WEBMERCATOR, WGS84 } from "@/proj";
+import { LV95, WEBMERCATOR, WGS84 } from "@/crs";
+import {
+  LV95_TILE_MATRIX_SET,
+  WEBMERCATOR_TILE_MATRIX_SET,
+  WGS84_TILE_MATRIX_SET,
+} from "@/tilematrixset";
 
 describe("Unit test for coordinatesUtils", () => {
   describe("toRoundedString", () => {
@@ -41,44 +46,47 @@ describe("Unit test for coordinatesUtils", () => {
 
   describe("wrapXCoordinates()", () => {
     it("can wrap a single coordinate", () => {
-      function testLowerWrap(projection: CoordinateSystem): void {
-        const bounds = projection.bounds;
+      function testLowerWrap(tileMatrixSet: TileMatrixSet): void {
+        const bounds = tileMatrixSet.crs.bounds;
         expect(bounds).to.be.an("Object");
         expect(
           coordinatesUtils.wrapXCoordinates(
             [bounds.lowerX - 1, bounds.center[1]],
-            projection,
+            tileMatrixSet,
           ),
         ).to.deep.equal([bounds.upperX - 1, bounds.center[1]]);
       }
-      testLowerWrap(WGS84);
-      testLowerWrap(WEBMERCATOR);
+      testLowerWrap(WGS84_TILE_MATRIX_SET);
+      testLowerWrap(WEBMERCATOR_TILE_MATRIX_SET);
 
-      function testUpperWrap(projection: CoordinateSystem) {
-        const bounds = projection.bounds;
+      function testUpperWrap(tileMatrixSet: TileMatrixSet) {
+        const bounds = tileMatrixSet.crs.bounds;
         expect(bounds).to.be.an("Object");
         expect(
           coordinatesUtils.wrapXCoordinates(
             [bounds.upperX + 1, bounds.center[1]],
-            projection,
+            tileMatrixSet,
           ),
         ).to.deep.equal([bounds.lowerX + 1, bounds.center[1]]);
       }
-      testUpperWrap(WGS84);
-      testUpperWrap(WEBMERCATOR);
+      testUpperWrap(WGS84_TILE_MATRIX_SET);
+      testUpperWrap(WEBMERCATOR_TILE_MATRIX_SET);
     });
-    it("do not wrap if projection is not global (world-wide)", () => {
+    it("do not wrap if CRS is not global (world-wide)", () => {
       const justOffBoundCoordinate: SingleCoordinate = [
         LV95.bounds.lowerX - 1,
         LV95.bounds.center[1],
       ];
       expect(
-        coordinatesUtils.wrapXCoordinates(justOffBoundCoordinate, LV95),
+        coordinatesUtils.wrapXCoordinates(
+          justOffBoundCoordinate,
+          LV95_TILE_MATRIX_SET,
+        ),
       ).to.deep.equal(justOffBoundCoordinate);
     });
     it("can wrap every coordinates of an array of coordinates", () => {
-      function testMultipleWrap(projection: CoordinateSystem) {
-        const bounds = projection.bounds;
+      function testMultipleWrap(tileMatrixSet: TileMatrixSet) {
+        const bounds = tileMatrixSet.crs.bounds;
         expect(bounds).to.be.an("Object");
         const lowOutOfBoundCoordinate: SingleCoordinate = [
           bounds.lowerX - 1,
@@ -107,7 +115,10 @@ describe("Unit test for coordinatesUtils", () => {
           inBoundCoordinate3,
           upOutOfBoundCoordinate,
         ];
-        const result = coordinatesUtils.wrapXCoordinates(original, projection);
+        const result = coordinatesUtils.wrapXCoordinates(
+          original,
+          tileMatrixSet,
+        );
         expect(result).to.be.an("Array").lengthOf(original.length);
         const [first, second, third, fourth, fifth] = result;
         expect(first).to.deep.equal([
@@ -131,8 +142,8 @@ describe("Unit test for coordinatesUtils", () => {
           upOutOfBoundCoordinate[1],
         ]);
       }
-      testMultipleWrap(WGS84);
-      testMultipleWrap(WEBMERCATOR);
+      testMultipleWrap(WGS84_TILE_MATRIX_SET);
+      testMultipleWrap(WEBMERCATOR_TILE_MATRIX_SET);
     });
   });
 
@@ -208,19 +219,19 @@ describe("Unit test for coordinatesUtils", () => {
     });
   });
 
-  describe("parseCRS", () => {
+  describe("parseCrs", () => {
     it("returns undefined if no CRS is given", () => {
-      expect(coordinatesUtils.parseCRS()).toBe(undefined);
+      expect(coordinatesUtils.parseCrs()).toBe(undefined);
     });
 
     it("returns undefined if an invalid CRS is given", () => {
-      expect(coordinatesUtils.parseCRS("EPSG:123456789")).toBe(undefined);
+      expect(coordinatesUtils.parseCrs("EPSG:123456789")).toBe(undefined);
     });
 
-    it("returns a CoordinateSystem if a valid CRS is given", () => {
-      expect(coordinatesUtils.parseCRS("EPSG:4326")).toEqual(WGS84);
-      expect(coordinatesUtils.parseCRS("EPSG:3857")).toEqual(WEBMERCATOR);
-      expect(coordinatesUtils.parseCRS("EPSG:2056")).toEqual(LV95);
+    it("returns a Crs if a valid CRS is given", () => {
+      expect(coordinatesUtils.parseCrs("EPSG:4326")).toEqual(WGS84);
+      expect(coordinatesUtils.parseCrs("EPSG:3857")).toEqual(WEBMERCATOR);
+      expect(coordinatesUtils.parseCrs("EPSG:2056")).toEqual(LV95);
     });
   });
 });

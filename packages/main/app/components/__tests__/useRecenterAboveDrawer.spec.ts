@@ -9,7 +9,7 @@ const { positionStore } = vi.hoisted(() => ({
     center: [2600000, 1200000],
     resolution: 2,
     rotation: 0,
-    projection: {
+    crs: {
       bounds: {
         lowerX: 2420000,
         upperX: 2900000,

@@ -75,7 +75,7 @@ const tabs = computed(() => [
     <template #position>
       <MapContextMenuPopupPosition
         :coordinate="coordinate"
-        :projection="positionStore.projection"
+        :crs="positionStore.crs"
       />
     </template>
     <template #share>
