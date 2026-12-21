@@ -6,11 +6,18 @@ import {
   HYDRATION_TIMEOUT,
   mockExternalRequests,
 } from "../setup";
+import { startFileProvider } from "../utils";
 
 const fixturePath = (filename: string) =>
   fileURLToPath(new URL(`../../fixtures/${filename}`, import.meta.url));
 
 test.describe("file import", () => {
+  let provider: Awaited<ReturnType<typeof startFileProvider>>;
+  test.beforeAll(async () => {
+    provider = await startFileProvider(fixturePath(""));
+  });
+  test.afterAll(() => provider.close());
+
   test.beforeEach(async ({ page }) => {
     test.setTimeout(HYDRATION_TIMEOUT + 30_000);
     await mockExternalRequests(page).mockAll();
@@ -91,9 +98,50 @@ test.describe("file import", () => {
     ).toBeVisible();
   });
 
-  test("tells on a tap why a source is not available yet", async ({ page }) => {
+  test("imports a file from a link", async ({ page }) => {
+    const url = `${provider.origin}/cors/test-drawing.gpx`;
     const panel = page.getByTestId("import-panel");
     await panel.getByRole("tab", { name: "Link" }).tap();
+    await panel.getByTestId("file-url-input").fill(url);
+    await page.getByTestId("import-submit-button").tap();
+
+    await expect(
+      page.getByText("Datei erfolgreich importiert: test-drawing.gpx").first(),
+    ).toBeVisible();
+    await expect
+      .poll(() =>
+        page.evaluate(
+          (id) =>
+            window.swissgeoOlMap
+              ?.getLayers()
+              .getArray()
+              .some((layer) => layer.get("id") === id) ?? false,
+          url,
+        ),
+      )
+      .toBe(true);
+  });
+
+  test("explains a link the browser may not load", async ({ page }) => {
+    const url = `${provider.origin}/no-cors/test-drawing.gpx`;
+    const panel = page.getByTestId("import-panel");
+    await panel.getByRole("tab", { name: "Link" }).tap();
+    await panel.getByTestId("file-url-input").fill(url);
+    await page.getByTestId("import-submit-button").tap();
+
+    await expect(
+      page
+        .getByText(
+          `Die Datei konnte nicht von ${new URL(url).host} geladen werden.`,
+          { exact: false },
+        )
+        .first(),
+    ).toBeVisible();
+  });
+
+  test("tells on a tap why a source is not available yet", async ({ page }) => {
+    const panel = page.getByTestId("import-panel");
+    await panel.getByRole("tab", { name: "Zeichnung" }).tap();
 
     const message = page
       .locator("p")
