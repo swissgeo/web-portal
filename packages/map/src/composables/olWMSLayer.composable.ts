@@ -119,7 +119,7 @@ export default function useOlWmsLayer(
             resolutions: positionStore.tileMatrixSet
               .getResolutionSteps()
               .map((step: ResolutionStep) => step.resolution),
-            extent: positionStore.crs.bounds?.flatten,
+            extent: positionStore.tileMatrixSet.crs.bounds?.flatten,
             origin: positionStore.tileMatrixSet.getTileOrigin(),
             tileSize: WMS_TILE_SIZE,
           })

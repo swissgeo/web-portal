@@ -13,7 +13,6 @@ import {
   SwissTileMatrixSet,
   WGS84,
   constants,
-  getCrsByEpsg,
   getTileMatrixSetByEpsg,
 } from "@swissgeo/coordinates";
 import log, { LogPreDefinedColor } from "@swissgeo/log";
@@ -53,10 +52,11 @@ const usePositionStore = defineStore("position", () => {
     () => getFormatById(displayFormatId.value) ?? DEFAULT_FORMAT,
   );
   const autoRotation = ref(false);
-  const crs = computed(() => getCrsByEpsg(crsEpsg.value) ?? DEFAULT_CRS);
   const tileMatrixSet = computed(
     () => getTileMatrixSetByEpsg(crsEpsg.value) ?? DEFAULT_TILE_MATRIX_SET,
   );
+  // The tile matrix set holds its CRS. Read the CRS from it, so the two always match.
+  const crs = computed(() => tileMatrixSet.value.crs);
 
   // when importing a state, the view might not be initialized yet
   // so we store the values here and then apply them as soon as the
