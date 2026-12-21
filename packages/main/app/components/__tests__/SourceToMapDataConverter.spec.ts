@@ -847,6 +847,47 @@ describe("state import feature selection", () => {
     );
   });
 
+  it("does not select when the layer is removed while its popups load", async () => {
+    const layerStore = useLayerStore();
+    const featureStore = useFeaturesStore();
+    const layer = makeDatasetLayerWithFeatureInfo("test-uuid");
+    layerStore.addLayer(layer);
+    featureStore.addFeaturePreselection("test-uuid", identifyFeatures);
+    getPopupFromIdentifyFeatureMock.mockImplementation(() => {
+      layerStore.removeLayer("test-uuid");
+      return Promise.resolve(popupFeatures);
+    });
+
+    await emitLayerUpdate(mountConverter([layer]));
+
+    expect(getPopupFromIdentifyFeatureMock).toHaveBeenCalledOnce();
+    expect(featureStore.selectedFeaturesByUuid).toEqual({});
+  });
+
+  it("drops the selected features of a removed layer, not of one that only unmounts", () => {
+    const layerStore = useLayerStore();
+    const featureStore = useFeaturesStore();
+    const layer = makeDatasetLayer("test-uuid");
+    layerStore.addLayer(layer);
+    featureStore.setSelection({
+      "test-uuid": popupFeatures,
+      "other-uuid": popupFeatures,
+    });
+    const converter = mountConverter([layer]).findComponent(OgcConverterStub);
+
+    converter.vm.$emit("remove", "test-uuid");
+    expect(Object.keys(featureStore.selectedFeaturesByUuid)).toEqual([
+      "test-uuid",
+      "other-uuid",
+    ]);
+
+    layerStore.removeLayer("test-uuid");
+    converter.vm.$emit("remove", "test-uuid");
+    expect(Object.keys(featureStore.selectedFeaturesByUuid)).toEqual([
+      "other-uuid",
+    ]);
+  });
+
   it("does not fetch anything when no preselection is stored for the layer", async () => {
     const layerStore = useLayerStore();
     const layer = makeDatasetLayerWithFeatureInfo("test-uuid");

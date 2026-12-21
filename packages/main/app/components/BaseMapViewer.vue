@@ -342,7 +342,15 @@ async function handleMapClickEvent(mapClickEvent: MapClickEvent) {
   if (signal.aborted) {
     return;
   }
-  if (isFeatureInfoInDrawer.value && layersSources.length > 0) {
+  for (const { layerUuid } of layersSources) {
+    if (!sourceLayers.value.some((layer) => layer.uuid === layerUuid)) {
+      featureStore.removeSelection(layerUuid);
+    }
+  }
+  const hasRemainingLayer = layersSources.some(({ layerUuid }) =>
+    sourceLayers.value.some((layer) => layer.uuid === layerUuid),
+  );
+  if (isFeatureInfoInDrawer.value && hasRemainingLayer) {
     showDrawerResult(mapClickEvent);
   }
 }

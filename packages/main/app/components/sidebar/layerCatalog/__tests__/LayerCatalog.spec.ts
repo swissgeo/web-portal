@@ -134,14 +134,14 @@ describe("LayerCatalog.vue", () => {
     expect(wrapper.find("button").exists()).toBe(false);
   });
 
-  it("on mobile, switches from the table to the tree and back, keeping the table mounted", async () => {
+  it("on mobile, opens the tree over the table and closes it, keeping the table mounted", async () => {
     isDesktop.value = false;
     const wrapper = mountCatalog();
     const table = wrapper.getComponent(LayerCatalogTable);
 
     await wrapper.get("button").trigger("click");
     expect(wrapper.findComponent(LayerCatalogTreeMobile).exists()).toBe(true);
-    expect(wrapper.get("[data-testid='table-stub']").isVisible()).toBe(false);
+    expect(wrapper.get("[data-testid='table-stub']").isVisible()).toBe(true);
 
     const tree = wrapper.getComponent(LayerCatalogTreeMobile);
     tree.vm.$emit("update:conceptId", "planning");
@@ -154,6 +154,16 @@ describe("LayerCatalog.vue", () => {
     expect(wrapper.getComponent(LayerCatalogTable).vm).toBe(table.vm);
     expect(tableConceptIds(wrapper)).toEqual(["planning", "zoning"]);
     expect(wrapper.get("button").text()).toBe("Planung");
+  });
+
+  it("on mobile, closes the tree with a tap next to it", async () => {
+    isDesktop.value = false;
+    const wrapper = mountCatalog();
+    await wrapper.get("button").trigger("click");
+
+    await wrapper.get("[data-testid='catalog-tree-backdrop']").trigger("click");
+
+    expect(wrapper.findComponent(LayerCatalogTreeMobile).exists()).toBe(false);
   });
 
   it("shows the table of all layers", () => {

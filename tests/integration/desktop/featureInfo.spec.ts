@@ -130,12 +130,53 @@ test.describe("desktop feature info", () => {
         (await page.screenshot({ clip: aroundObject })).equals(normalLook),
       )
       .toBe(false);
+    const row = popover.getByTestId("feature-info-layer-page").locator("> *");
+    const trigger = row.locator("[data-slot='trigger']");
+    const chevron = (await trigger.locator("> *").first().boundingBox())!;
+    const title = (await popover.getByText("Bern").boundingBox())!;
+    const header = (await trigger.boundingBox())!;
+    const content = (await row.locator("[data-slot='content']").boundingBox())!;
+    const middle = header.x + header.width / 2;
+    const points = [
+      { x: chevron.x + chevron.width / 2, y: chevron.y + chevron.height / 2 },
+      { x: title.x + title.width / 2, y: title.y + title.height / 2 },
+      // The padding between title and content, where the highlight used to drop
+      { x: middle, y: header.y + header.height - 1 },
+      { x: middle, y: content.y + 1 },
+      { x: middle, y: content.y + content.height / 2 },
+    ];
+    for (const { x, y } of points) {
+      await page.mouse.move(x, y);
+      await page.evaluate(
+        () =>
+          new Promise((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(resolve)),
+          ),
+      );
+      expect(
+        (await page.screenshot({ clip: aroundObject })).equals(normalLook),
+      ).toBe(false);
+    }
     await page.mouse.move(object.x - 100, object.y);
     await expect
       .poll(async () =>
         (await page.screenshot({ clip: aroundObject })).equals(normalLook),
       )
       .toBe(true);
+  });
+
+  test("removes the information of a layer together with the layer", async ({
+    page,
+  }) => {
+    await page.getByTestId("ol-map").click();
+    const popover = page.getByTestId("feature-info-popover");
+    await expect(popover.getByText("Feature content")).toBeVisible({
+      timeout: 15_000,
+    });
+
+    await page.getByRole("button", { name: "Ebene entfernen" }).click();
+
+    await expect(popover).toBeHidden();
   });
 
   test("does not render information that contains JavaScript", async ({

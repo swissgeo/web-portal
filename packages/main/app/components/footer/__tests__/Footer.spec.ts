@@ -4,6 +4,7 @@ import { mount } from "@vue/test-utils";
 import Footer from "~/components/footer/Footer.vue";
 import { createPinia, setActivePinia } from "pinia";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { nextTick } from "vue";
 
 const { isDesktop, navigateTo, route } = await vi.hoisted(async () => {
   const { reactive, ref } = await import("vue");
@@ -221,6 +222,40 @@ describe("Footer.vue", () => {
 
       expect(sidebarStore.isSidebarOpen).toBe(false);
       expect(navigateTo).not.toHaveBeenCalled();
+    });
+
+    it("shows the map panel handle only while no panel is shown", async () => {
+      const sidebarStore = useSidebarStore();
+      const wrapper = mountFooter();
+      const handle = () => wrapper.find('[data-testid="map-panel-handle"]');
+
+      expect(handle().exists()).toBe(true);
+
+      sidebarStore.setSidebar(SidebarType.LAYER_CART);
+      await nextTick();
+      expect(handle().exists()).toBe(false);
+
+      sidebarStore.closeSidebar();
+      route.meta.datasetDetail = true;
+      await nextTick();
+      expect(handle().exists()).toBe(false);
+    });
+
+    it("opens the layer cart on the map by a swipe up on the map panel handle", async () => {
+      const handle = mountFooter().find('[data-testid="map-panel-handle"]');
+      const touch = (y: number) => ({
+        touches: [{ clientX: 100, clientY: y }],
+      });
+
+      // the swipe listener is added once the handle is rendered
+      await nextTick();
+
+      await handle.trigger("touchstart", touch(300));
+      await handle.trigger("touchmove", touch(200));
+      await handle.trigger("touchend", touch(200));
+
+      expect(useSidebarStore().currentSidebar).toBe(SidebarType.LAYER_CART);
+      expect(navigateTo).toHaveBeenCalledWith("/de/map");
     });
 
     it("highlights neither map nor catalog when another sidebar is shown", () => {

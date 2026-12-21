@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import { useScrollLock } from "@vueuse/core";
+
 import LayerCatalogBreadcrumb from "./LayerCatalogBreadcrumb.vue";
 import LayerCatalogTable from "./LayerCatalogTable.vue";
 import LayerCatalogTree from "./LayerCatalogTree.vue";
@@ -26,14 +28,16 @@ const filterConceptIds = computed<string[]>((previous) => {
 
 const isDesktop = useIsDesktop();
 
-// On mobile there is only room for either the tree or the table. On desktop
-// both are shown and this is ignored.
-const mobileView = ref<"table" | "tree">("table");
-const isTableVisible = computed(
-  () => isDesktop.value || mobileView.value === "table",
-);
+// On mobile the tree opens as a dropdown over the table. On desktop the tree
+// is always shown next to the table and this is ignored.
+const isMobileTreeOpen = ref(false);
 
 const panelScroller = usePanelScroller();
+// The table behind the open dropdown does not scroll
+const isPanelScrollLocked = useScrollLock(panelScroller);
+watch(isMobileTreeOpen, (isOpen) => {
+  isPanelScrollLocked.value = isOpen;
+});
 const tableColumn = useTemplateRef<HTMLElement>("tableColumn");
 provide(
   panelScrollerKey,
@@ -42,22 +46,14 @@ provide(
 </script>
 
 <template>
-  <div class="flex min-h-full flex-col md:h-full md:flex-row">
+  <div class="relative flex min-h-full flex-col md:h-full md:flex-row">
     <div
       v-if="isDesktop"
       class="relative w-75 shrink-0 [scrollbar-gutter:stable] overflow-y-auto border-r border-default p-4"
     >
       <LayerCatalogTree v-model:concept-id="conceptId" :concepts :status />
     </div>
-    <LayerCatalogTreeMobile
-      v-else-if="mobileView === 'tree'"
-      v-model:concept-id="conceptId"
-      :concepts
-      :status
-      @close="mobileView = 'table'"
-    />
     <div
-      v-show="isTableVisible"
       ref="tableColumn"
       data-testid="catalog-scroller"
       class="group/catalog relative flex min-w-0 flex-1 [scrollbar-gutter:stable] flex-col gap-4 px-4 py-3 md:gap-8 md:overflow-y-auto md:p-8"
@@ -79,7 +75,7 @@ provide(
               block
               trailing-icon="i-lucide-chevron-right"
               data-testid="catalog-tree-open"
-              @click="mobileView = 'tree'"
+              @click="isMobileTreeOpen = true"
             >
               {{ currentLabel }}
             </UButton>
@@ -88,6 +84,20 @@ provide(
         </div>
       </div>
       <LayerCatalogTable :conceptIds="filterConceptIds" />
+    </div>
+    <div
+      v-if="!isDesktop && isMobileTreeOpen"
+      data-testid="catalog-tree-backdrop"
+      class="absolute inset-0 z-10 bg-neutral-700/85"
+      @click.self="isMobileTreeOpen = false"
+    >
+      <LayerCatalogTreeMobile
+        v-model:concept-id="conceptId"
+        :concepts
+        :status
+        class="border-b border-default bg-default"
+        @close="isMobileTreeOpen = false"
+      />
     </div>
   </div>
 </template>

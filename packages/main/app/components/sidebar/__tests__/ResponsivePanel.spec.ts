@@ -520,6 +520,22 @@ describe("ResponsivePanel.vue", () => {
         expect(wrapper.emitted("close")).toHaveLength(1);
       });
 
+      it("closes after a swipe down on the footer, which vaul does not get", async () => {
+        const wrapper = mountPanelWithFooter();
+        await flushPromises();
+        const { drawer } = layOut(wrapper, 2000);
+        const footer = footerBar()!;
+
+        touch(footer, "touchstart", 0);
+        touch(footer, "touchmove", 100);
+        touch(footer, "touchend", 100);
+        await nextTick();
+        expect(footerBar()!.style.display).toBe("none");
+        drawer.dispatchEvent(new Event("transitionend"));
+
+        expect(wrapper.emitted("close")).toHaveLength(1);
+      });
+
       it("measures a hidden drawer once it shows again", async () => {
         const wrapper = mountPanelWithFooter(1, false);
         await flushPromises();

@@ -92,10 +92,10 @@ describe("AttributionList.vue", () => {
     const wrapper = mount(AttributionList, { props: { sources } });
     const list = () => wrapper.find('[data-testid="layers-copyrights"]');
 
-    expect(list().classes()).toContain("bottom-16");
+    expect(list().classes()).toContain("bottom-22");
 
     await wrapper.setProps({ isFullscreen: true });
     expect(list().classes()).toContain("bottom-0");
-    expect(list().classes()).not.toContain("bottom-16");
+    expect(list().classes()).not.toContain("bottom-22");
   });
 });

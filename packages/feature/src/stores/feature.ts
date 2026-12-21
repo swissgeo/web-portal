@@ -93,6 +93,13 @@ export const useFeaturesStore = defineStore("features", () => {
     );
   }
 
+  function removeSelection(layerUuid: string): void {
+    if (hoveredFeature.value?.layerUuid === layerUuid) {
+      hoveredFeature.value = undefined;
+    }
+    delete selectedFeaturesByUuid.value[layerUuid];
+  }
+
   function getWmsCapability(
     uuid: string,
   ): WmsFeatureInfoCapability | undefined {
@@ -153,6 +160,7 @@ export const useFeaturesStore = defineStore("features", () => {
     addFeaturePreselection,
     consumeFeaturePreselection,
     setSelection,
+    removeSelection,
     setHoveredFeature,
     $reset,
     getWmsCapability,

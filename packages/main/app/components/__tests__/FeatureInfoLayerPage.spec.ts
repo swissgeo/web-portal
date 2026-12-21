@@ -34,14 +34,6 @@ const UAccordionStub = defineComponent({
     return () => {
       itemsSeen = props.items as ItemWithPayload[];
       return h("div", { class: "accordion-stub" }, [
-        h(
-          "div",
-          {
-            class: "accordion-type",
-            "data-testid": "feature-info-accordion-type",
-          },
-          String(props.type),
-        ),
         ...(props.items as Array<{ label?: string; value?: string }>).map(
           (item, index) =>
             h(
@@ -115,24 +107,37 @@ function mountPage(featuresData: FeatureData[]) {
 describe("FeatureInfoLayerPage.vue", () => {
   beforeEach(() => setActivePinia(createPinia()));
 
-  it("marks the feature under the mouse as hovered, in its title and in its content", async () => {
+  it("marks the feature under the mouse as hovered, anywhere in its item", async () => {
     const featureStore = useFeaturesStore();
     const wrapper = mountPage([makeFeatureData("a"), makeFeatureData("b")]);
-    const title = wrapper.findAll("span")[1]!;
-    const content = wrapper.findAll(".content-stub")[1]!.element.parentElement!;
+    const item = wrapper.findAll(".accordion-item")[1]!;
+    const hovered = { layerUuid: "layer-1", featureId: "b" };
 
-    await title.trigger("pointerenter", { pointerType: "mouse" });
-    expect(featureStore.hoveredFeature).toEqual({
-      layerUuid: "layer-1",
-      featureId: "b",
-    });
-    await title.trigger("pointerleave");
+    // The item itself stands for its padding, between title and content
+    for (const part of [
+      item.get("[data-testid='chevron']"),
+      item,
+      item.get(".content-stub"),
+    ]) {
+      featureStore.setHoveredFeature(undefined);
+      await part.trigger("pointerover", { pointerType: "mouse" });
+      expect(featureStore.hoveredFeature).toEqual(hovered);
+    }
+
+    await wrapper.get(".accordion-stub").trigger("pointerleave");
     expect(featureStore.hoveredFeature).toBeUndefined();
+  });
 
-    content.dispatchEvent(
-      new PointerEvent("pointerenter", { pointerType: "mouse" }),
-    );
-    expect(featureStore.hoveredFeature?.featureId).toBe("b");
+  it("marks nothing in the gap between two features", async () => {
+    const featureStore = useFeaturesStore();
+    const wrapper = mountPage([makeFeatureData("a"), makeFeatureData("b")]);
+    featureStore.setHoveredFeature({ layerUuid: "layer-1", featureId: "a" });
+
+    await wrapper
+      .get(".accordion-stub")
+      .trigger("pointerover", { pointerType: "mouse" });
+
+    expect(featureStore.hoveredFeature).toBeUndefined();
   });
 
   it("marks nothing on a tap", async () => {
@@ -140,8 +145,8 @@ describe("FeatureInfoLayerPage.vue", () => {
     const wrapper = mountPage([makeFeatureData("a")]);
 
     await wrapper
-      .find("span")
-      .trigger("pointerenter", { pointerType: "touch" });
+      .get(".accordion-item")
+      .trigger("pointerover", { pointerType: "touch" });
 
     expect(featureStore.hoveredFeature).toBeUndefined();
   });
@@ -210,9 +215,9 @@ describe("FeatureInfoLayerPage.vue", () => {
   it("allows multiple items open at once (type=multiple)", () => {
     const wrapper = mountPage([makeFeatureData("a")]);
 
-    expect(
-      wrapper.find("[data-testid='feature-info-accordion-type']").text(),
-    ).toBe("multiple");
+    expect(wrapper.findComponent({ name: "UAccordion" }).props("type")).toBe(
+      "multiple",
+    );
   });
 
   it("renders one FeatureInfoContent per item, fed with the right feature", () => {
