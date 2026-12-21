@@ -15,11 +15,27 @@ test.describe("file import", () => {
     test.setTimeout(HYDRATION_TIMEOUT + 30_000);
     await mockExternalRequests(page).mockAll();
     await page.goto("/de/map");
+    await expect(page.getByTestId("ol-map")).toBeVisible({
+      timeout: HYDRATION_TIMEOUT,
+    });
     await page.waitForFunction(() => window.swissgeoOlMap !== undefined, null, {
       timeout: HYDRATION_TIMEOUT,
     });
-    await page.getByTestId("footer-nav-tools").tap();
-    await page.getByTestId("toolbox-import-button").tap();
+    // On a cold start the dev server can reload the page once it has bundled the
+    // dependencies, even after the map is up. The drawer then goes mid-tap.
+    await expect(async () => {
+      // The button toggles the panel, so a slow first try must not close it
+      if (await page.getByTestId("import-panel").isVisible()) {
+        return;
+      }
+      if (!(await page.getByTestId("toolbox-import-button").isVisible())) {
+        await page.getByTestId("footer-nav-tools").tap({ timeout: 5_000 });
+      }
+      await page.getByTestId("toolbox-import-button").tap({ timeout: 5_000 });
+      await expect(page.getByTestId("import-panel")).toBeVisible({
+        timeout: 2_000,
+      });
+    }).toPass({ timeout: HYDRATION_TIMEOUT });
   });
 
   test.afterEach(async ({ page }) => {
