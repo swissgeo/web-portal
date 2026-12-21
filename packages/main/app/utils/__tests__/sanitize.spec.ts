@@ -65,6 +65,34 @@ describe("sanitizeHtml", () => {
     });
   });
 
+  describe("malicious KML descriptions", () => {
+    it("strips the onerror attribute of an image", () => {
+      const result = sanitizeHtml('<img src="x" onerror="alert(1)">', MESSAGE);
+      expect(result).toContain("<img");
+      expect(result).not.toContain("onerror");
+      expect(result).not.toContain("alert");
+    });
+
+    it("strips an inline style that covers the whole page", () => {
+      const result = sanitizeHtml(
+        '<div style="position:fixed;top:0;left:0;width:100%;height:100%;z-index:999999"><h1>Fake</h1></div>',
+        MESSAGE,
+      );
+      expect(result).toBe("<div><h1>Fake</h1></div>");
+    });
+
+    it("strips an iframe and a javascript: link from a CDATA description", () => {
+      const result = sanitizeHtml(
+        '<iframe src="https://example.com/xss.svg"></iframe><br/><a href="javascript:alert(document.cookie)">XSS</a><script>alert(1)</script>',
+        MESSAGE,
+      );
+      expect(result).not.toContain("iframe");
+      expect(result).not.toContain("javascript:");
+      expect(result).not.toContain("script");
+      expect(result).toContain(">XSS</a>");
+    });
+  });
+
   describe("link hardening", () => {
     it("forces target=_blank and rel=noopener noreferrer on anchors", () => {
       const result = sanitizeHtml(

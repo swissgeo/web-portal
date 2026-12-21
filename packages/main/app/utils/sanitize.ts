@@ -18,6 +18,8 @@ const SANITIZE_CONFIG: Config = {
   ALLOWED_URI_REGEXP: /^(https?|mailto|tel|sms):/i,
   // A style tag in the content changes the styles of the whole page
   FORBID_TAGS: ["style"],
+  // An inline style can cover the whole page (e.g. position: fixed)
+  FORBID_ATTR: ["style"],
 };
 
 let blockedContentMessage = "";
