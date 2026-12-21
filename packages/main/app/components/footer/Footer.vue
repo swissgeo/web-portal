@@ -153,8 +153,8 @@ const wrapperClasses = computed(() => {
         color="primary"
         class="h-14 w-28"
         :ui="{
-          base: 'flex flex-col justify-center gap-0 px-0 py-0',
-          label: 'text-center leading-tight whitespace-normal!',
+          base: 'flex flex-col justify-center gap-1 px-0 py-0',
+          label: 'text-center text-tiny whitespace-normal!',
         }"
       />
     </div>
