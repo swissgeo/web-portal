@@ -4,24 +4,24 @@ import { describe, expect, it, vi } from "vitest";
 
 import useDatasetLocaleRefresh from "../useDatasetLocaleRefresh";
 
-const { locale, newDataset } = await vi.hoisted(async () => {
+const { locale, fetchMock } = await vi.hoisted(async () => {
   const { ref } = await import("vue");
 
   return {
     locale: ref("de"),
-    newDataset: ref("new data"),
+    fetchMock: vi.fn((_url: string) => Promise.resolve({ id: "reloaded" })),
   };
 });
+
+mockNuxtImport("$fetch", () => fetchMock);
+
+vi.mock("@swissgeo/layers", () => ({
+  getInfoFromDataset: vi.fn(() => Promise.resolve({})),
+}));
 
 mockNuxtImport("useI18n", () => {
   return () => ({
     locale,
-  });
-});
-
-mockNuxtImport("useFetch", () => {
-  return () => ({
-    data: newDataset,
   });
 });
 
@@ -147,10 +147,73 @@ describe("useDatasetRefresh", () => {
     useDatasetLocaleRefresh(partialLayer, updateCallback, updateInfoCallback);
 
     locale.value = "fr";
-    // mocking the behaviour that a new dataset is returned from useFetch
-    newDataset.value = "dataset was reloaded";
     await flushPromises();
-    expect(updateCallback).toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalledWith("http://swissgeo.ch/?lang=fr", {
+      signal: expect.any(AbortSignal),
+    });
+    expect(updateCallback).toHaveBeenCalledWith("uuid", { id: "reloaded" });
     expect(updateInfoCallback).toHaveBeenCalled();
+  });
+
+  it("does not load the record again when it is in the current language", async () => {
+    locale.value = "de";
+    await flushPromises();
+    fetchMock.mockClear();
+    const layerInGerman = {
+      ...partialLayer,
+      data: {
+        ...partialLayer.data,
+        properties: {
+          ...partialLayer.data.properties,
+          language: { code: "de", dir: "ltr", name: "Deutsch" },
+        },
+      },
+    };
+    const { newUrlString } = useDatasetLocaleRefresh(
+      layerInGerman,
+      vi.fn(),
+      vi.fn(),
+    );
+    await flushPromises();
+    expect(newUrlString.value).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("drops the answer for an old language when the language changes again", async () => {
+    locale.value = "de";
+    await flushPromises();
+    const raceLayer = {
+      ...partialLayer,
+      data: {
+        ...partialLayer.data,
+        links: [{ rel: "self", href: "http://swissgeo.ch/race" }],
+      },
+    };
+    let resolveFrench: (_dataset: { id: string }) => void = () => {};
+    fetchMock.mockImplementation((url: string) => {
+      if (url === "http://swissgeo.ch/race?lang=fr") {
+        return new Promise<{ id: string }>((resolve) => {
+          resolveFrench = resolve;
+        });
+      }
+      if (url === "http://swissgeo.ch/race?lang=it") {
+        return Promise.resolve({ id: "italian" });
+      }
+      return Promise.resolve({ id: "reloaded" });
+    });
+    const updateCallback = vi.fn();
+    useDatasetLocaleRefresh(raceLayer, updateCallback, vi.fn());
+    await flushPromises();
+    updateCallback.mockClear();
+
+    locale.value = "fr";
+    await flushPromises();
+    locale.value = "it";
+    await flushPromises();
+    resolveFrench({ id: "french" });
+    await flushPromises();
+
+    expect(updateCallback).toHaveBeenCalledTimes(1);
+    expect(updateCallback).toHaveBeenCalledWith("uuid", { id: "italian" });
   });
 });

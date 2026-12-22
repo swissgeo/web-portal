@@ -243,7 +243,7 @@ test.describe("import external layers", () => {
         },
       }),
     );
-    await page.route(failedLayerUrl, (route) =>
+    await page.route(`${failedLayerUrl}?**`, (route) =>
       route.fulfill({
         status: 200,
         json: {

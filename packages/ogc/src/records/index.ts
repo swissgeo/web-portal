@@ -1,4 +1,4 @@
-export { buildCatalogItemsUrl } from "./catalogUrl";
+export { buildCatalogItemsUrl, buildRecordUrl } from "./catalogUrl";
 export { fetchCatalogItems } from "./catalogItems";
 export type { CatalogItemsOptions } from "./catalogItems";
 export { useDistribution } from "./useDistribution";

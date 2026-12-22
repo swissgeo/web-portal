@@ -20,6 +20,7 @@ import {
 } from "@swissgeo/layers";
 import log, { LogPreDefinedColor } from "@swissgeo/log";
 import { useMap, usePositionStore } from "@swissgeo/map";
+import { buildRecordUrl } from "@swissgeo/ogc";
 import { DRAWING_LAYER_ID, describeLayerOrigin } from "@swissgeo/shared";
 import { APP_STATE_CONFIG_VERSION } from "@swissgeo/statesharing";
 
@@ -137,13 +138,16 @@ export function layerToStateConfig(
 
 async function stateConfigToLayer(
   config: LayerState | DrawingLayerState | null,
+  lang: string,
 ): Promise<Layer | null> {
   if (!config || isDrawingLayerState(config)) {
     return null;
   }
 
   if (config.layerUrl) {
-    const data = await $fetch<Dataset>(config.layerUrl);
+    // Imported layers have a relative URL.
+    const layerUrl = new URL(config.layerUrl, useRequestURL().href).href;
+    const data = await $fetch<Dataset>(buildRecordUrl(layerUrl, lang));
     const layer = await makeServerLayer(data);
     if (isDatasetLayer(layer) && config.selectedDistributionId) {
       layer.selectedDistributionId = config.selectedDistributionId;
@@ -289,10 +293,11 @@ export function useStateConfig() {
 
     const stateLayers = payload.state.layers ?? [];
     const layers = await Promise.all(
-      stateLayers.map((lc) => stateConfigToLayer(lc)),
+      stateLayers.map((lc) => stateConfigToLayer(lc, $i18n.locale.value)),
     );
     const bgLayer: Layer | null = await stateConfigToLayer(
       payload.state.bg_layer ?? null,
+      $i18n.locale.value,
     );
 
     layerStore.setBackground(bgLayer);

@@ -18,6 +18,7 @@ import type {
 import { useLayerStore, makeServerLayer } from "@swissgeo/layers";
 import log from "@swissgeo/log";
 import { usePositionStore } from "@swissgeo/map";
+import { buildRecordUrl } from "@swissgeo/ogc";
 import {
   SidebarType,
   useSearchStore,
@@ -115,11 +116,10 @@ export function useSearchSelection() {
       return;
     }
 
-    const url = new URL(catalogItemsUrl(result.layerId));
-    url.searchParams.set("lang", locale.value);
-
     try {
-      const dataset = await $fetch<Dataset>(url.toString());
+      const dataset = await $fetch<Dataset>(
+        buildRecordUrl(catalogItemsUrl(result.layerId), locale.value),
+      );
       layerStore.addLayer(await makeServerLayer(dataset));
       closeLayerCatalog();
       await closeDatasetDetail();

@@ -3,6 +3,7 @@ import type { Layer } from "@swissgeo/layers";
 import type { Dataset } from "@swissgeo/ogc";
 
 import { useLayerStore, makeServerLayer } from "@swissgeo/layers";
+import { buildRecordUrl } from "@swissgeo/ogc";
 import { computedAsync } from "@vueuse/core";
 
 import BackgroundSelectorEntry from "./BackgroundSelectorEntry.vue";
@@ -25,11 +26,9 @@ const catalogItemsUrl = useCatalogItemsUrl();
 const backgroundRecords = computed(async () => {
   const promises: Promise<Dataset>[] = [];
   for (const backgroundId of Object.values(AVAILABLE_BACKGROUNDS)) {
-    const url = new URL(catalogItemsUrl(backgroundId));
-
-    url.searchParams.set("lang", locale.value);
-
-    promises.push($fetch(url.toString()));
+    promises.push(
+      $fetch(buildRecordUrl(catalogItemsUrl(backgroundId), locale.value)),
+    );
   }
 
   const values = await Promise.all(promises);

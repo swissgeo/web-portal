@@ -3,10 +3,11 @@ import type { Dataset, Link } from "@swissgeo/ogc";
 
 import { getInfoFromDataset } from "@swissgeo/layers";
 import log, { LogPreDefinedColor } from "@swissgeo/log";
+import { buildRecordUrl } from "@swissgeo/ogc";
 
 /**
- * Helper function that listens to the local change and re-fetches a layer's
- * dataset
+ * Loads the dataset of a layer again when the UI language is not the language
+ * of the dataset in the store
  * @param layer
  * @param updateDatasetCallback
  * @param updateLayerInfoCallback
@@ -28,29 +29,54 @@ export default function useDatasetLocaleRefresh(
 
   const selfHref = selfLink.href;
   const requestUrl = useRequestURL();
-  const newUrlString = computed((): string => {
-    const datasetUrl = new URL(selfHref, requestUrl.href);
-    datasetUrl.searchParams.set("lang", locale.value);
-    return datasetUrl.toString();
-  });
-
-  const { data: dataset } = useFetch<Dataset>(newUrlString);
-
-  watch(dataset, async () => {
-    if (dataset.value) {
-      log.debug({
-        title: "DatasetLayer",
-        titleColor: LogPreDefinedColor.Red,
-        messages: ["Refreshing the dataset for", layer.humanId],
-      });
-
-      updateDatasetCallback(layer.uuid, dataset.value);
-      updateLayerInfoCallback(
-        layer.uuid,
-        await getInfoFromDataset(dataset.value),
-      );
+  // The store holds the record in one language. Load it again only when the
+  // UI language is different, so a new layer does not load its record twice.
+  const newUrlString = computed((): string | null => {
+    if (layer.data.properties.language?.code === locale.value) {
+      return null;
     }
+    return buildRecordUrl(
+      new URL(selfHref, requestUrl.href).href,
+      locale.value,
+    );
   });
+
+  watch(
+    newUrlString,
+    async (url, _oldUrl, onCleanup) => {
+      if (!url) {
+        return;
+      }
+      // A new language cancels the request for the old language.
+      const controller = new AbortController();
+      onCleanup(() => controller.abort());
+      try {
+        const dataset = await $fetch<Dataset>(url, {
+          signal: controller.signal,
+        });
+        const info = await getInfoFromDataset(dataset);
+        if (controller.signal.aborted) {
+          return;
+        }
+        log.debug({
+          title: "DatasetLayer",
+          titleColor: LogPreDefinedColor.Red,
+          messages: ["Refreshing the dataset for", layer.humanId],
+        });
+
+        updateDatasetCallback(layer.uuid, dataset);
+        updateLayerInfoCallback(layer.uuid, info);
+      } catch (error) {
+        if (controller.signal.aborted) {
+          return;
+        }
+        log.error(
+          `Could not refresh the dataset "${layer.humanId}": ${String(error)}`,
+        );
+      }
+    },
+    { immediate: true },
+  );
 
   return {
     // mostly used for testing
