@@ -10,7 +10,7 @@ import CompassButton from "@/components/toolbox/toolboxButtons/CompassButton.vue
 import DrawButton from "@/components/toolbox/toolboxButtons/DrawButton.vue";
 import FullScreenButton from "@/components/toolbox/toolboxButtons/FullScreenButton.vue";
 import GeolocButton from "@/components/toolbox/toolboxButtons/GeolocButton.vue";
-import ImportButton from "@/components/toolbox/toolboxButtons/ImportButton.vue";
+import ImportToolButton from "@/components/toolbox/toolboxButtons/ImportToolButton.vue";
 import MeasureButton from "@/components/toolbox/toolboxButtons/MeasureButton.vue";
 import PrintButton from "@/components/toolbox/toolboxButtons/PrintButton.vue";
 import ShareButton from "@/components/toolbox/toolboxButtons/ShareButton.vue";
@@ -25,6 +25,7 @@ const { t } = useI18n();
 const isDesktop = useIsDesktop();
 const { isEnabled } = useFeatureFlags();
 const { cmsUrl } = useCmsUrl();
+const importSources = useImportSources();
 
 const displayMode = inject(displayModeKey, "web");
 
@@ -51,17 +52,19 @@ watch(
   },
 );
 
-// The tools drawer says once that some of its tools follow later. Import and
-// print are left out on a phone.
-const hasUnavailableTools = computed(() =>
-  (
-    [
-      [toolboxStore.showDrawButton, "tools.enableDrawing"],
-      [toolboxStore.showMeasureButton, "tools.enableMeasure"],
-      [toolboxStore.showCompareSliderButton, "tools.enableCompare"],
-      [toolboxStore.showShareButton, "tools.enableShare"],
-    ] as const
-  ).some(([isShown, flag]) => isShown && !isEnabled(flag)),
+// The tools drawer says once that some of its tools follow later. Print is
+// left out on a phone.
+const hasUnavailableTools = computed(
+  () =>
+    importSources.value.length === 0 ||
+    (
+      [
+        [toolboxStore.showDrawButton, "tools.enableDrawing"],
+        [toolboxStore.showMeasureButton, "tools.enableMeasure"],
+        [toolboxStore.showCompareSliderButton, "tools.enableCompare"],
+        [toolboxStore.showShareButton, "tools.enableShare"],
+      ] as const
+    ).some(([isShown, flag]) => isShown && !isEnabled(flag)),
 );
 
 const [DefineMapControls, MapControls] = createReusableTemplate();
@@ -86,8 +89,8 @@ const [DefineTools, Tools] = createReusableTemplate();
     <DrawButton v-if="toolboxStore.showDrawButton" />
     <MeasureButton v-if="toolboxStore.showMeasureButton" />
     <CompareSliderButton v-if="toolboxStore.showCompareSliderButton" />
-    <ImportButton v-if="toolboxStore.showImportButton && !isMobileLayout" />
     <ShareButton v-if="toolboxStore.showShareButton" />
+    <ImportToolButton v-if="isMobileLayout" />
     <PrintButton v-if="toolboxStore.showPrintButton && !isMobileLayout" />
   </DefineTools>
 

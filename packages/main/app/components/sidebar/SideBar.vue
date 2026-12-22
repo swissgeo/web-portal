@@ -9,6 +9,8 @@ import { useI18n } from "vue-i18n";
 import BackgroundSelector from "@/components/sidebar/backgroundSelector/BackgroundSelector.vue";
 import LayerCart from "@/components/sidebar/LayerCart.vue";
 
+import ImportButton from "./import/ImportButton.vue";
+import ImportPanel from "./import/ImportPanel.vue";
 import LayerCatalog from "./layerCatalog/LayerCatalog.vue";
 import ResponsivePanel from "./ResponsivePanel.vue";
 
@@ -19,6 +21,7 @@ const panelSnapPoint = inject(panelSnapPointKey, ref(null));
 // On mobile the open background list takes the whole drawer, the cart comes back
 // when the panel closes or shows another sidebar.
 const isBackgroundListOpen = ref(false);
+const isImportOpen = ref(false);
 watch(
   () => uiStore.currentSidebar,
   (sidebar) => {
@@ -135,9 +138,24 @@ watch(
       >
         <USeparator class="px-2" />
         <div class="my-4">
+          <div class="p-2">
+            <ImportButton v-model:open="isImportOpen" />
+          </div>
           <BackgroundSelector />
         </div>
       </div>
+    </div>
+    <!--
+      Outside the column, because the column clips what overflows it. Hidden
+      rather than removed next to the catalog, so the input is kept.
+    -->
+    <div
+      v-if="isImportOpen"
+      v-show="isDesktop && uiStore.currentSidebar === SidebarType.LAYER_CART"
+      data-testid="sidebar-import-panel"
+      class="absolute bottom-24 left-full ml-4 max-h-[calc(100%-7rem)] w-110 max-w-[calc(100vw-var(--sidebar-width)-2rem)] overflow-y-auto"
+    >
+      <ImportPanel @close="isImportOpen = false" />
     </div>
     <!--
       The catalog floats above the column and the map instead of widening the

@@ -5,7 +5,7 @@ import { useMapViewStore } from "~/stores/mapView";
 import { defineStore } from "pinia";
 import { computed, ref, watch } from "vue";
 
-export type ToolboxPanelIds = "import" | "share" | "drawing";
+export type ToolboxPanelIds = "share" | "drawing" | "import";
 
 export const useToolboxStore = defineStore("toolbox", () => {
   const { focusMode } = useDrawing();
@@ -21,7 +21,6 @@ export const useToolboxStore = defineStore("toolbox", () => {
   const show3dButton = ref(false);
   const showDrawButton = ref(true);
   const showMeasureButton = ref(true);
-  const showImportButton = ref(true);
   const showShareButton = ref(true);
   const showPrintButton = ref(true);
 
@@ -71,7 +70,6 @@ export const useToolboxStore = defineStore("toolbox", () => {
     show3dButton,
     showDrawButton,
     showMeasureButton,
-    showImportButton,
     showShareButton,
     showPrintButton,
     showTimeSliderButton,

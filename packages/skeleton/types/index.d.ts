@@ -38,7 +38,9 @@ declare global {
           enableMeasure: boolean;
           enableCompare: boolean;
           enableDrawing: boolean;
-          enableImport: boolean;
+          enableImportFile: boolean;
+          enableImportLink: boolean;
+          enableImportDrawing: boolean;
           enablePrint: boolean;
           enableShare: boolean;
           enableTimeSlider: boolean;

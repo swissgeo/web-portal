@@ -7,33 +7,35 @@ import { nextTick } from "vue";
 
 import Toolbox from "@/components/toolbox/Toolbox.vue";
 
-const { isDesktop, enabledFlags, toolboxStore } = await vi.hoisted(async () => {
-  const { reactive, ref } = await import("vue");
-  return {
-    isDesktop: ref(true),
-    enabledFlags: ref<string[]>([]),
-    toolboxStore: reactive({
-      showFullScreenButton: true,
-      showGeolocationButton: true,
-      show3dButton: false,
-      showCompassButton: false,
-      showDrawButton: true,
-      showMeasureButton: true,
-      showCompareSliderButton: true,
-      showImportButton: true,
-      showShareButton: true,
-      showPrintButton: true,
-      showZoomButtons: true,
-      activeDetailPanel: null as string | null,
-    }),
-  };
-});
+const { isDesktop, enabledFlags, importSources, toolboxStore } =
+  await vi.hoisted(async () => {
+    const { reactive, ref } = await import("vue");
+    return {
+      isDesktop: ref(true),
+      enabledFlags: ref<string[]>([]),
+      importSources: ref<string[]>(["file"]),
+      toolboxStore: reactive({
+        showFullScreenButton: true,
+        showGeolocationButton: true,
+        show3dButton: false,
+        showCompassButton: false,
+        showDrawButton: true,
+        showMeasureButton: true,
+        showCompareSliderButton: true,
+        showShareButton: true,
+        showPrintButton: true,
+        showZoomButtons: true,
+        activeDetailPanel: null as string | null,
+      }),
+    };
+  });
 
 mockNuxtImport("useIsDesktop", () => () => isDesktop);
 mockNuxtImport("useI18n", () => () => ({ t: (key: string) => key }));
 mockNuxtImport("useFeatureFlags", () => () => ({
   isEnabled: (flag: string) => enabledFlags.value.includes(flag),
 }));
+mockNuxtImport("useImportSources", () => () => importSources);
 mockNuxtImport("useCmsUrl", () => () => ({
   cmsUrl: (path: string) => `https://cms.test/de/${path}`,
 }));
@@ -57,8 +59,8 @@ const stubs = {
   DrawButton: stub("DrawButton"),
   MeasureButton: stub("MeasureButton"),
   CompareSliderButton: stub("CompareSliderButton"),
-  ImportButton: stub("ImportButton"),
   ShareButton: stub("ShareButton"),
+  ImportToolButton: stub("ImportToolButton"),
   PrintButton: stub("PrintButton"),
   ZoomButtons: stub("ZoomButtons"),
   ToolboxDetail: stub("ToolboxDetail"),
@@ -73,6 +75,7 @@ describe("Toolbox.vue", () => {
     setActivePinia(createPinia());
     isDesktop.value = true;
     enabledFlags.value = [];
+    importSources.value = ["file"];
     toolboxStore.activeDetailPanel = null;
   });
 
@@ -83,6 +86,8 @@ describe("Toolbox.vue", () => {
     for (const name of ["FullScreenButton", "DrawButton", "ZoomButtons"]) {
       expect(right.find(`[data-stub='${name}']`).exists()).toBe(true);
     }
+    // The desktop import sits in the sidebar
+    expect(right.find("[data-stub='ImportToolButton']").exists()).toBe(false);
     expect(
       wrapper.findComponent({ name: "FullScreenButton" }).props("iconOnly"),
     ).toBe(false);
@@ -141,7 +146,7 @@ describe("Toolbox.vue", () => {
       );
     });
 
-    it("shows the tools only in the tools drawer, without import and print", async () => {
+    it("shows the tools only in the tools drawer, without print", async () => {
       const wrapper = mountToolbox();
       expect(wrapper.find("[data-stub='DrawButton']").exists()).toBe(false);
 
@@ -154,12 +159,11 @@ describe("Toolbox.vue", () => {
         "MeasureButton",
         "CompareSliderButton",
         "ShareButton",
+        "ImportToolButton",
       ]) {
         expect(tools.find(`[data-stub='${name}']`).exists()).toBe(true);
       }
-      for (const name of ["ImportButton", "PrintButton"]) {
-        expect(wrapper.find(`[data-stub='${name}']`).exists()).toBe(false);
-      }
+      expect(wrapper.find("[data-stub='PrintButton']").exists()).toBe(false);
     });
 
     it("opens the tools drawer only as high as its content", () => {
@@ -200,6 +204,24 @@ describe("Toolbox.vue", () => {
           .find("[data-testid='toolbox-mobile-unavailable']")
           .exists(),
       ).toBe(false);
+    });
+
+    it("counts the import among the tools that follow later without a source", () => {
+      enabledFlags.value = [
+        "enableMobileUi",
+        "tools.enableDrawing",
+        "tools.enableMeasure",
+        "tools.enableCompare",
+        "tools.enableShare",
+      ];
+      importSources.value = [];
+      useSidebarStore().setSidebar(SidebarType.TOOLS);
+
+      expect(
+        mountToolbox()
+          .find("[data-testid='toolbox-mobile-unavailable']")
+          .exists(),
+      ).toBe(true);
     });
 
     it("closes the tools drawer when a tool opens its panel", async () => {

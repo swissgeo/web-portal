@@ -1,8 +1,10 @@
 import { mockNuxtImport } from "@nuxt/test-utils/runtime";
+import { SidebarType, useSidebarStore } from "@swissgeo/skeleton";
 import { mount } from "@vue/test-utils";
 import { useToolboxStore } from "~/stores/toolbox";
 import { createPinia, setActivePinia } from "pinia";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { nextTick } from "vue";
 
 import ToolboxDetail from "@/components/toolbox/ToolboxDetail.vue";
 
@@ -23,6 +25,16 @@ describe("ToolboxDetail.vue", () => {
   function mountDetail() {
     return mount(ToolboxDetail, {
       shallow: true,
+      global: {
+        stubs: {
+          ResponsivePanel: {
+            name: "ResponsivePanel",
+            props: ["title", "hasHeader", "hasOwnScroller"],
+            emits: ["close"],
+            template: "<div><slot /></div>",
+          },
+        },
+      },
     });
   }
 
@@ -68,7 +80,7 @@ describe("ToolboxDetail.vue", () => {
 
     it("closes the tool when the drawer closes", async () => {
       const toolboxStore = useToolboxStore();
-      toolboxStore.activeDetailPanel = "import";
+      toolboxStore.activeDetailPanel = "share";
 
       await mountDetail()
         .findComponent({ name: "ResponsivePanel" })
@@ -83,6 +95,48 @@ describe("ToolboxDetail.vue", () => {
       const panel = mountDetail().findComponent({ name: "ResponsivePanel" });
 
       expect(panel.props("hasOwnScroller")).toBe(true);
+    });
+
+    it("shows the import in the drawer, with a way back to the tools", async () => {
+      const toolboxStore = useToolboxStore();
+      toolboxStore.activeDetailPanel = "import";
+
+      const wrapper = mountDetail();
+      // The import brings its own drawer, with its buttons pinned at the bottom
+      expect(wrapper.findComponent({ name: "ResponsivePanel" }).exists()).toBe(
+        false,
+      );
+      const importPanel = wrapper.findComponent({ name: "ImportPanel" });
+      expect(importPanel.props("inDrawer")).toBe(true);
+
+      importPanel.vm.$emit("back");
+      await nextTick();
+
+      expect(toolboxStore.activeDetailPanel).toBeNull();
+      expect(useSidebarStore().currentSidebar).toBe(SidebarType.TOOLS);
+    });
+
+    it("closes the import from its cancel button", () => {
+      const toolboxStore = useToolboxStore();
+      toolboxStore.activeDetailPanel = "import";
+
+      mountDetail().findComponent({ name: "ImportPanel" }).vm.$emit("close");
+
+      expect(toolboxStore.activeDetailPanel).toBeNull();
+    });
+
+    it("closes the import when the window becomes a desktop", async () => {
+      const toolboxStore = useToolboxStore();
+      toolboxStore.activeDetailPanel = "import";
+      const wrapper = mountDetail();
+
+      isDesktop.value = true;
+      await nextTick();
+
+      expect(toolboxStore.activeDetailPanel).toBeNull();
+      expect(wrapper.findComponent({ name: "ImportPanel" }).exists()).toBe(
+        false,
+      );
     });
   });
 });

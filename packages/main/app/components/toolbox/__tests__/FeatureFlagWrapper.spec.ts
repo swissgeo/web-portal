@@ -116,6 +116,28 @@ describe("FeatureFlagWrapper.vue", () => {
       expect(popover.props("portal")).toBe(false);
     });
 
+    it("opens the message at the drawer level, outside a button around it", async () => {
+      const host = document.createElement("div");
+      host.innerHTML = '<div role="dialog"><button id="tab"></button></div>';
+      document.body.append(host);
+
+      const wrapper = mount(FeatureFlagWrapper, {
+        props: { featureFlagEnabled: false },
+        slots: { default: "<span>Link</span>" },
+        global: { stubs },
+        attachTo: host.querySelector("#tab")!,
+      });
+      await wrapper
+        .find("[data-testid='feature-flag-trigger']")
+        .trigger("click");
+
+      expect(wrapper.findComponent({ name: "UPopover" }).props("portal")).toBe(
+        host.querySelector('[role="dialog"]'),
+      );
+      wrapper.unmount();
+      host.remove();
+    });
+
     it("keeps the message open after the tap focused the tool", async () => {
       const wrapper = mountWrapper();
       const trigger = wrapper.find("[data-testid='feature-flag-trigger']");

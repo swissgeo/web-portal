@@ -7,13 +7,13 @@ import { useToolboxStore } from "@/stores/toolbox";
 import FeatureFlagWrapper from "./FeatureFlagWrapper.vue";
 
 const { t } = useI18n();
-const { isEnabled } = useFeatureFlags();
+const sources = useImportSources();
 const toolboxStore = useToolboxStore();
 </script>
 
 <template>
   <FeatureFlagWrapper
-    :feature-flag-enabled="isEnabled('tools.enableImport')"
+    :feature-flag-enabled="sources.length > 0"
     v-slot="{ isDisabled }"
   >
     <ToolBoxButton
