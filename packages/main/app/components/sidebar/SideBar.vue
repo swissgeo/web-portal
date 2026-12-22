@@ -173,6 +173,7 @@ watch(
         :expandLabel="t('layerCatalog.expand')"
         :collapseLabel="t('layerCatalog.collapse')"
         :isVisible="isVisible"
+        hasLargeTitle
         @close="closeLayerCatalog"
       >
         <LayerCatalog />

@@ -56,6 +56,7 @@ function mountSideBar(
             "isVisible",
             "hasHeader",
             "isFooterExpanded",
+            "hasLargeTitle",
           ],
           emits: ["close"],
           template: "<section><slot /><slot name='footer' /></section>",
@@ -220,6 +221,7 @@ describe("SideBar", () => {
 
     expect(panel.props("title")).toBe("layerCatalog.title");
     expect(panel.props("closeLabel")).toBe("layerCatalog.close");
+    expect(panel.props("hasLargeTitle")).toBe(true);
     expect(panel.findComponent({ name: "LayerCatalog" }).exists()).toBe(true);
   });
 
