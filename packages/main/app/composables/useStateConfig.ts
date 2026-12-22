@@ -143,13 +143,24 @@ async function stateConfigToLayer(
   }
 
   if (config.layerUrl) {
-    const data = await $fetch<Dataset>(config.layerUrl);
-    const layer = await makeServerLayer(data);
-    if (isDatasetLayer(layer) && config.selectedDistributionId) {
-      layer.selectedDistributionId = config.selectedDistributionId;
-    }
+    // A layer that no longer exists (or cannot be resolved) is skipped
+    // instead of failing the whole state import
+    try {
+      const data = await $fetch<Dataset>(config.layerUrl);
+      const layer = await makeServerLayer(data);
+      if (isDatasetLayer(layer) && config.selectedDistributionId) {
+        layer.selectedDistributionId = config.selectedDistributionId;
+      }
 
-    return layer;
+      return layer;
+    } catch (error) {
+      log.warn({
+        title: "useStateConfig",
+        titleColor: LogPreDefinedColor.Sky,
+        messages: ["Skipping layer that could not be loaded", config, error],
+      });
+      return null;
+    }
   }
   return null;
 }
@@ -296,6 +307,15 @@ export function useStateConfig() {
     );
 
     layerStore.setBackground(bgLayer);
+
+    const skippedCount = stateLayers.filter(
+      (stateLayer, i) => !isDrawingLayerState(stateLayer) && !layers[i],
+    ).length;
+    if (skippedCount > 0) {
+      toaster.showWarning(
+        `${skippedCount} layer(s) from this link no longer exist and were skipped.`,
+      );
+    }
 
     for (let i = 0; i < layers.length; i++) {
       if (layers[i]) {
