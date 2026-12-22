@@ -43,12 +43,21 @@ export default function useDatasetLocaleRefresh(
 
   watch(
     newUrlString,
-    async (url) => {
+    async (url, _oldUrl, onCleanup) => {
       if (!url) {
         return;
       }
+      // A new language cancels the request for the old language.
+      const controller = new AbortController();
+      onCleanup(() => controller.abort());
       try {
-        const dataset = await $fetch<Dataset>(url);
+        const dataset = await $fetch<Dataset>(url, {
+          signal: controller.signal,
+        });
+        const info = await getInfoFromDataset(dataset);
+        if (controller.signal.aborted) {
+          return;
+        }
         log.debug({
           title: "DatasetLayer",
           titleColor: LogPreDefinedColor.Red,
@@ -56,8 +65,11 @@ export default function useDatasetLocaleRefresh(
         });
 
         updateDatasetCallback(layer.uuid, dataset);
-        updateLayerInfoCallback(layer.uuid, await getInfoFromDataset(dataset));
+        updateLayerInfoCallback(layer.uuid, info);
       } catch (error) {
+        if (controller.signal.aborted) {
+          return;
+        }
         log.error(
           `Could not refresh the dataset "${layer.humanId}": ${String(error)}`,
         );

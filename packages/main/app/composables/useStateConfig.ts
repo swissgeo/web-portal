@@ -145,8 +145,8 @@ async function stateConfigToLayer(
   }
 
   if (config.layerUrl) {
-    // Imported layers have a relative URL. State restore runs only in the browser.
-    const layerUrl = new URL(config.layerUrl, window.location.href).href;
+    // Imported layers have a relative URL.
+    const layerUrl = new URL(config.layerUrl, useRequestURL().href).href;
     const data = await $fetch<Dataset>(buildRecordUrl(layerUrl, lang));
     const layer = await makeServerLayer(data);
     if (isDatasetLayer(layer) && config.selectedDistributionId) {

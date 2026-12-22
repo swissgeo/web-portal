@@ -9,7 +9,7 @@ const { locale, fetchMock } = await vi.hoisted(async () => {
 
   return {
     locale: ref("de"),
-    fetchMock: vi.fn(() => Promise.resolve({ id: "reloaded" })),
+    fetchMock: vi.fn((_url: string) => Promise.resolve({ id: "reloaded" })),
   };
 });
 
@@ -148,7 +148,9 @@ describe("useDatasetRefresh", () => {
 
     locale.value = "fr";
     await flushPromises();
-    expect(fetchMock).toHaveBeenCalledWith("http://swissgeo.ch/?lang=fr");
+    expect(fetchMock).toHaveBeenCalledWith("http://swissgeo.ch/?lang=fr", {
+      signal: expect.any(AbortSignal),
+    });
     expect(updateCallback).toHaveBeenCalledWith("uuid", { id: "reloaded" });
     expect(updateInfoCallback).toHaveBeenCalled();
   });
@@ -175,5 +177,43 @@ describe("useDatasetRefresh", () => {
     await flushPromises();
     expect(newUrlString.value).toBeNull();
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("drops the answer for an old language when the language changes again", async () => {
+    locale.value = "de";
+    await flushPromises();
+    const raceLayer = {
+      ...partialLayer,
+      data: {
+        ...partialLayer.data,
+        links: [{ rel: "self", href: "http://swissgeo.ch/race" }],
+      },
+    };
+    let resolveFrench: (_dataset: { id: string }) => void = () => {};
+    fetchMock.mockImplementation((url: string) => {
+      if (url === "http://swissgeo.ch/race?lang=fr") {
+        return new Promise<{ id: string }>((resolve) => {
+          resolveFrench = resolve;
+        });
+      }
+      if (url === "http://swissgeo.ch/race?lang=it") {
+        return Promise.resolve({ id: "italian" });
+      }
+      return Promise.resolve({ id: "reloaded" });
+    });
+    const updateCallback = vi.fn();
+    useDatasetLocaleRefresh(raceLayer, updateCallback, vi.fn());
+    await flushPromises();
+    updateCallback.mockClear();
+
+    locale.value = "fr";
+    await flushPromises();
+    locale.value = "it";
+    await flushPromises();
+    resolveFrench({ id: "french" });
+    await flushPromises();
+
+    expect(updateCallback).toHaveBeenCalledTimes(1);
+    expect(updateCallback).toHaveBeenCalledWith("uuid", { id: "italian" });
   });
 });
