@@ -50,14 +50,14 @@ function mountSideBar(
         LayerCatalog: true,
         ResponsivePanel: {
           name: "ResponsivePanel",
-          props: [
-            "title",
-            "closeLabel",
-            "isVisible",
-            "hasHeader",
-            "isFooterExpanded",
-            "hasLargeTitle",
-          ],
+          props: {
+            title: null,
+            closeLabel: null,
+            isVisible: null,
+            hasHeader: null,
+            isFooterExpanded: null,
+            hasLargeTitle: Boolean,
+          },
           emits: ["close"],
           template: "<section><slot /><slot name='footer' /></section>",
         },
