@@ -17,7 +17,7 @@ const { title } = defineProps<{
     color="primary"
     variant="ghost"
     :size="iconOnly ? 'sm' : 'md'"
-    class="text-accent hover:bg-accent-50 dark:hover:bg-accent-800 hover:text-accent-hover dark:disabled:text-dimmed"
+    class="text-accent hover:bg-accent-50 dark:hover:bg-accent-800 hover:text-accent-hover disabled:text-accent-disabled disabled:opacity-100 dark:disabled:text-dimmed"
     :class="{
       'w-14 flex-col gap-0.5 px-1 py-1.5': !iconOnly,
       'max-md:size-11 max-md:justify-center': iconOnly,

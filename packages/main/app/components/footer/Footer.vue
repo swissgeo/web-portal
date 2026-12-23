@@ -118,8 +118,9 @@ const wrapperClasses = computed(() => {
           :overlay="false"
           inset
           close
+          portal="#main"
           :ui="{
-            content: 'bottom-(--ui-footer-height) inset-x-0 rounded-none',
+            content: 'bottom-(--ui-footer-height) inset-x-0 z-20 rounded-none',
             title: 'text-base font-semibold',
           }"
           :title="t('footer.mobileNav.mapInfo')"
@@ -150,10 +151,10 @@ const wrapperClasses = computed(() => {
         :key="btn.label"
         v-bind="btn"
         color="primary"
-        class="h-14 w-28"
+        class="h-14 w-28 transition-none"
         :ui="{
-          base: 'flex flex-col justify-center gap-0 px-0 py-0',
-          label: 'text-center leading-tight whitespace-normal!',
+          base: 'flex flex-col justify-center gap-1 px-0 py-0',
+          label: 'text-center text-tiny whitespace-normal!',
         }"
       />
     </div>

@@ -42,4 +42,11 @@ describe("ToolBoxButton.vue", () => {
     expect(button.attributes("disabled")).toBeDefined();
     expect(button.classes()).toContain("dark:disabled:text-dimmed");
   });
+
+  // The Figma design shows a disabled tool in gray, not in faded blue.
+  it("shows a disabled button in the disabled gray", () => {
+    const classes = mountButton({ isDisabled: true }).get("button").classes();
+    expect(classes).toContain("disabled:text-accent-disabled");
+    expect(classes).toContain("disabled:opacity-100");
+  });
 });

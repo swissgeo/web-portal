@@ -36,7 +36,11 @@ const stubs = {
   ClientOnly: { template: "<div><slot /></div>" },
   FooterMapInfos: { name: "FooterMapInfos", template: "<div />" },
   FooterLinks: { name: "FooterLinks", template: "<div />" },
-  UDrawer: { template: "<div><slot /></div>" },
+  UDrawer: {
+    name: "UDrawer",
+    props: ["portal"],
+    template: "<div><slot /></div>",
+  },
   UButton: {
     name: "UButton",
     props: ["label", "variant"],
@@ -131,6 +135,24 @@ describe("Footer.vue", () => {
         "solid-inverted",
       );
       expect(navButton(wrapper, "map").props("variant")).toBe("ghost-inverted");
+    });
+
+    // The catalog renders while the highlight changes, which stalls a color
+    // transition halfway, with dark text on the dark background.
+    it("switches the highlight without a color transition", async () => {
+      const wrapper = mountFooter();
+
+      await navButton(wrapper, "catalog").trigger("click");
+
+      expect(navButton(wrapper, "catalog").classes()).toContain(
+        "transition-none",
+      );
+    });
+
+    it("opens the map info drawer behind the navigation bar", () => {
+      expect(
+        mountFooter().findComponent({ name: "UDrawer" }).props("portal"),
+      ).toBe("#main");
     });
 
     it("goes to the map to show the catalog", async () => {

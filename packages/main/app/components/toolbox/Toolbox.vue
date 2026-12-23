@@ -110,6 +110,7 @@ const [DefineTools, Tools] = createReusableTemplate();
       :expandLabel="t('toolbox.mobileDrawer.expand')"
       :collapseLabel="t('toolbox.mobileDrawer.collapse')"
       fitsContent
+      hasLargeTitle
       @close="sidebarStore.closeSidebar()"
     >
       <div class="mx-4 flex flex-col gap-4 border-t border-default py-4">

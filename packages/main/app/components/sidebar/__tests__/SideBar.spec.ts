@@ -50,13 +50,14 @@ function mountSideBar(
         LayerCatalog: true,
         ResponsivePanel: {
           name: "ResponsivePanel",
-          props: [
-            "title",
-            "closeLabel",
-            "isVisible",
-            "hasHeader",
-            "isFooterExpanded",
-          ],
+          props: {
+            title: null,
+            closeLabel: null,
+            isVisible: null,
+            hasHeader: null,
+            isFooterExpanded: null,
+            hasLargeTitle: Boolean,
+          },
           emits: ["close"],
           template: "<section><slot /><slot name='footer' /></section>",
         },
@@ -220,6 +221,7 @@ describe("SideBar", () => {
 
     expect(panel.props("title")).toBe("layerCatalog.title");
     expect(panel.props("closeLabel")).toBe("layerCatalog.close");
+    expect(panel.props("hasLargeTitle")).toBe(true);
     expect(panel.findComponent({ name: "LayerCatalog" }).exists()).toBe(true);
   });
 
