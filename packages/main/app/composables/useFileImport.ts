@@ -2,7 +2,7 @@ import type { LayerType } from "@swissgeo/layers";
 
 import { useLayerStore } from "@swissgeo/layers";
 import log from "@swissgeo/log";
-import { KMZ_MAX_DECOMPRESSED_SIZE_MB } from "@swissgeo/map";
+import { KMZ_MAX_DECOMPRESSED_SIZE_MB, MAX_KMZ_ENTRIES } from "@swissgeo/map";
 import { findFileContentProblem } from "~/utils/fileContent";
 import {
   getLayerTypeForExtension,
@@ -52,6 +52,14 @@ export function useFileImport() {
         t("toolbox.import.errorMessages.fileTooLarge", {
           fileName,
           maxSize: KMZ_MAX_DECOMPRESSED_SIZE_MB,
+        }),
+      );
+    }
+    if (problem === "tooManyFiles") {
+      throw new Error(
+        t("toolbox.import.errorMessages.tooManyFiles", {
+          fileName,
+          max: MAX_KMZ_ENTRIES,
         }),
       );
     }

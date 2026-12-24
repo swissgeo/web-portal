@@ -1,4 +1,7 @@
+import type * as fflate from "fflate";
+
 import { mount } from "@vue/test-utils";
+import { zipSync } from "fflate";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, nextTick, ref } from "vue";
 
@@ -29,21 +32,10 @@ vi.mock("@swissgeo/shared", async (importOriginal) => ({
   parseBoolean: vi.fn((val: unknown) => val === "true" || val === true),
 }));
 
-vi.mock("fflate", () => ({
-  unzip: vi.fn(
-    (
-      _data: Uint8Array,
-      callback: (
-        _err: Error | null,
-        _result: Record<string, Uint8Array>,
-      ) => void,
-    ) => {
-      callback(null, {
-        "doc.kml": new TextEncoder().encode("<kml></kml>"),
-      });
-    },
-  ),
-}));
+vi.mock("fflate", async (importOriginal) => {
+  const actual = await importOriginal<typeof fflate>();
+  return { ...actual, unzip: vi.fn(actual.unzip) };
+});
 
 vi.mock("ol/proj/proj4", () => ({
   register: vi.fn(),
@@ -83,12 +75,11 @@ vi.mock("ol/source/Vector", () => ({
   }),
 }));
 
-import useOlKMZLayer from "../olKMZLayer.composable";
+import useOlKMZLayer, { MAX_KMZ_ENTRIES } from "../olKMZLayer.composable";
 
 const onError = vi.fn();
 
 function makeKMZLayer(overrides: Partial<KMZLayer> = {}): KMZLayer {
-  // Simple binary placeholder; unzip is mocked in these tests.
   return {
     format: "KMZ",
     layerId: "test-kmz",
@@ -96,7 +87,7 @@ function makeKMZLayer(overrides: Partial<KMZLayer> = {}): KMZLayer {
     opacity: 1,
     isVisible: true,
     zIndex: 5,
-    data: new TextEncoder().encode("PK"),
+    data: zipSync({ "doc.kml": new TextEncoder().encode("<kml></kml>") }),
     ...overrides,
   };
 }
@@ -153,9 +144,9 @@ describe("useOlKMZLayer", () => {
     });
 
     mount(TestComponent);
-    await nextTick();
-
-    expect(register).toHaveBeenCalled();
+    await vi.waitFor(() => {
+      expect(register).toHaveBeenCalled();
+    });
   });
 
   it("replaces icon references with blob URLs", async () => {
@@ -164,21 +155,14 @@ describe("useOlKMZLayer", () => {
 
     const mockKmlContent =
       "<kml><Placemark><styleUrl>icons/test.png</styleUrl></Placemark></kml>";
-    const { unzip } = await import("fflate");
-    vi.mocked(unzip).mockImplementationOnce(((
-      _data: Uint8Array,
-      callback: (..._args: never[]) => void,
-    ) => {
-      (callback as (_err: null, _result: Record<string, Uint8Array>) => void)(
-        null,
-        {
+    const layer = ref(
+      makeKMZLayer({
+        data: zipSync({
           "doc.kml": new TextEncoder().encode(mockKmlContent),
           "icons/test.png": new Uint8Array([1, 2, 3]),
-        },
-      );
-    }) as never);
-
-    const layer = ref(makeKMZLayer());
+        }),
+      }),
+    );
 
     const TestComponent = defineComponent({
       setup() {
@@ -188,9 +172,9 @@ describe("useOlKMZLayer", () => {
     });
 
     mount(TestComponent);
-    await nextTick();
-
-    expect(createObjectURLSpy).toHaveBeenCalled();
+    await vi.waitFor(() => {
+      expect(createObjectURLSpy).toHaveBeenCalled();
+    });
 
     createObjectURLSpy.mockRestore();
   });
@@ -215,23 +199,13 @@ describe("useOlKMZLayer", () => {
     });
   });
 
-  it("rejects KMZ exceeding decompression limit", async () => {
-    const { unzip } = await import("fflate");
-    const maxBytes = 1 * 1024 * 1024;
-    const oversized = "<kml>" + "x".repeat(maxBytes + 1) + "</kml>";
-    vi.mocked(unzip).mockImplementationOnce(((
-      _data: Uint8Array,
-      callback: (..._args: never[]) => void,
-    ) => {
-      (callback as (_err: null, _result: Record<string, Uint8Array>) => void)(
-        null,
-        {
-          "doc.kml": new TextEncoder().encode(oversized),
-        },
-      );
-    }) as never);
-
-    const layer = ref(makeKMZLayer());
+  it("refuses a zip bomb before unzipping it", async () => {
+    // 2MB of zeros compress to a few KB
+    const layer = ref(
+      makeKMZLayer({
+        data: zipSync({ "doc.kml": new Uint8Array(2 * 1024 * 1024) }),
+      }),
+    );
     const TestComponent = defineComponent({
       setup() {
         useOlKMZLayer(layer, ref(undefined), onError, 1);
@@ -240,13 +214,39 @@ describe("useOlKMZLayer", () => {
     });
 
     mount(TestComponent);
-    await nextTick();
-
+    await vi.waitFor(() => {
+      expect(onError).toHaveBeenCalledWith(
+        expect.objectContaining({
+          message: expect.stringContaining("KMZ archive too large"),
+        }),
+      );
+    });
     expect(mockReadFeatures).not.toHaveBeenCalled();
-    expect(onError).toHaveBeenCalledWith(
-      expect.objectContaining({
-        message: expect.stringContaining("KMZ archive too large"),
-      }),
-    );
+  });
+
+  it("refuses a KMZ with too many files", async () => {
+    const files: Record<string, Uint8Array> = {
+      "doc.kml": new TextEncoder().encode("<kml></kml>"),
+    };
+    for (let i = 0; i < MAX_KMZ_ENTRIES; i++) {
+      files[`icons/${i}.png`] = new Uint8Array([1]);
+    }
+    const layer = ref(makeKMZLayer({ data: zipSync(files) }));
+    const TestComponent = defineComponent({
+      setup() {
+        useOlKMZLayer(layer, ref(undefined), onError);
+      },
+      template: "<div />",
+    });
+
+    mount(TestComponent);
+    await vi.waitFor(() => {
+      expect(onError).toHaveBeenCalledWith(
+        expect.objectContaining({
+          message: expect.stringContaining("KMZ archive has too many files"),
+        }),
+      );
+    });
+    expect(mockReadFeatures).not.toHaveBeenCalled();
   });
 });

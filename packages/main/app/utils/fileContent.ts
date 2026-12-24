@@ -1,10 +1,14 @@
 import type { LayerType } from "@swissgeo/layers";
 
-import { canReadGeoTIFF, KMZ_MAX_DECOMPRESSED_SIZE_MB } from "@swissgeo/map";
+import {
+  canReadGeoTIFF,
+  KMZ_MAX_DECOMPRESSED_SIZE_MB,
+  MAX_KMZ_ENTRIES,
+} from "@swissgeo/map";
 import { parseGeoJson } from "~/utils/geoJson";
 import { strFromU8, unzip } from "fflate";
 
-export type FileContentProblem = "invalid" | "tooLarge";
+export type FileContentProblem = "invalid" | "tooLarge" | "tooManyFiles";
 
 /** OpenLayers returns no or only some features for broken XML, without an error */
 function isXmlWithRoot(text: string, rootName: string): boolean {
@@ -19,6 +23,7 @@ async function findKmzProblem(
   data: Uint8Array,
 ): Promise<FileContentProblem | undefined> {
   let decompressedSize = 0;
+  let entryCount = 0;
   const entries = await new Promise<Record<string, Uint8Array> | undefined>(
     (resolve) => {
       unzip(
@@ -26,6 +31,7 @@ async function findKmzProblem(
         {
           filter: ({ name, originalSize }) => {
             decompressedSize += originalSize;
+            entryCount += 1;
             return (
               name.toLowerCase().endsWith(".kml") &&
               decompressedSize <= KMZ_MAX_DECOMPRESSED_SIZE_MB * 1024 * 1024
@@ -39,6 +45,9 @@ async function findKmzProblem(
 
   if (decompressedSize > KMZ_MAX_DECOMPRESSED_SIZE_MB * 1024 * 1024) {
     return "tooLarge";
+  }
+  if (entryCount > MAX_KMZ_ENTRIES) {
+    return "tooManyFiles";
   }
   // The map renders the last KML of the archive
   const kml = Object.values(entries ?? {}).at(-1);

@@ -1,3 +1,4 @@
+import type { UnzipFileInfo } from "fflate";
 import type { Map } from "ol";
 import type { FeatureLike } from "ol/Feature";
 import type Feature from "ol/Feature";
@@ -24,8 +25,11 @@ import type { KMZLayer } from "@/types";
 
 import useAddLayerToMap from "@/composables/useAddLayerToMap.composable";
 import usePositionStore from "@/stores/position";
+import { safeKmlIconUrl } from "@/utils/kmlIconUrl";
 
 export const KMZ_MAX_DECOMPRESSED_SIZE_MB = 250;
+
+export const MAX_KMZ_ENTRIES = 1000;
 
 export default function useOlKMZLayer(
   layer: Ref<KMZLayer>,
@@ -59,26 +63,35 @@ export default function useOlKMZLayer(
   );
 
   async function unzipKMZ(): Promise<Record<string, Uint8Array>> {
+    let entryCount = 0;
+    let totalSize = 0;
+    // The sizes are read from the archive headers, before anything is unzipped
+    const filter = (file: UnzipFileInfo): boolean => {
+      entryCount += 1;
+      totalSize += file.originalSize;
+      return entryCount <= MAX_KMZ_ENTRIES && totalSize <= maxDecompressedSize;
+    };
     return await new Promise<Record<string, Uint8Array>>((resolve, reject) => {
       unzip(
         kmzDataBuffer.value,
+        { filter },
         (err: Error | null, data: Record<string, Uint8Array>) => {
           if (err) {
             reject(new Error(err.message));
-          } else {
-            const totalSize = Object.values(data).reduce(
-              (sum, chunk) => sum + chunk.length,
-              0,
+          } else if (entryCount > MAX_KMZ_ENTRIES) {
+            reject(
+              new Error(
+                `KMZ archive has too many files: ${entryCount} (max ${MAX_KMZ_ENTRIES})`,
+              ),
             );
-            if (totalSize > maxDecompressedSize) {
-              reject(
-                new Error(
-                  `KMZ archive too large after decompression: ${(totalSize / 1024 / 1024).toFixed(1)}MB (max ${maxDecompressedSizeMB}MB)`,
-                ),
-              );
-            } else {
-              resolve(data);
-            }
+          } else if (totalSize > maxDecompressedSize) {
+            reject(
+              new Error(
+                `KMZ archive too large after decompression: ${(totalSize / 1024 / 1024).toFixed(1)}MB (max ${maxDecompressedSizeMB}MB)`,
+              ),
+            );
+          } else {
+            resolve(data);
           }
         },
       );
@@ -134,6 +147,7 @@ export default function useOlKMZLayer(
   ): FeatureLike[] {
     const format = new KML({
       extractStyles: true,
+      iconUrlFunction: safeKmlIconUrl,
     });
     register(proj4);
 

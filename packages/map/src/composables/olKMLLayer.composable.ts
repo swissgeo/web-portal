@@ -25,6 +25,7 @@ import type { KMLLayer } from "@/types";
 
 import useAddLayerToMap from "@/composables/useAddLayerToMap.composable";
 import usePositionStore from "@/stores/position";
+import { safeKmlIconUrl } from "@/utils/kmlIconUrl";
 
 export default function useOlKMLLayer(
   layer: Ref<KMLLayer>,
@@ -81,6 +82,7 @@ export default function useOlKMLLayer(
 
     const format = new KML({
       extractStyles: true, // Extract styles from KML for non-text features
+      iconUrlFunction: safeKmlIconUrl,
     });
     register(proj4);
     const features = format.readFeatures(kmlData.value, {
