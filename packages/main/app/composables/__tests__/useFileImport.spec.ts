@@ -338,12 +338,36 @@ describe("useFileImport - importFileUrl", () => {
   });
 
   it("throws on a COG URL the map cannot open and adds no layer", async () => {
+    fetchMock.mockResolvedValue({ ok: true, status: 200 });
     canReadGeoTIFF.mockResolvedValue(false);
 
     await expect(
       useFileImport().importFileUrl("https://example.com/broken.tif"),
     ).rejects.toThrow("Invalid file: broken.tif");
     expect(useLayerStore().layers).toHaveLength(0);
+  });
+
+  it("tells the HTTP error of a COG URL and adds no layer", async () => {
+    fetchMock.mockResolvedValue({ ok: false, status: 404 });
+    canReadGeoTIFF.mockResolvedValue(false);
+
+    await expect(
+      useFileImport().importFileUrl("https://example.com/missing.tif"),
+    ).rejects.toThrow("Failed to fetch file from URL (HTTP 404)");
+    expect(useLayerStore().layers).toHaveLength(0);
+  });
+
+  it("imports a COG from a server that refuses HEAD requests", async () => {
+    fetchMock.mockResolvedValue({ ok: false, status: 403 });
+
+    await useFileImport().importFileUrl("https://example.com/satellite.tif");
+
+    expect(useLayerStore().layers).toEqual([
+      expect.objectContaining({
+        type: "cog",
+        sourceUrl: "https://example.com/satellite.tif",
+      }),
+    ]);
   });
 
   it("throws for URL with no recognized extension", async () => {

@@ -78,6 +78,10 @@ export function useFileImport() {
     }
   }
 
+  function createFetchFailedError(status: number) {
+    return new Error(t("toolbox.import.errorMessages.fetchFailed", { status }));
+  }
+
   /**
    * Import a local file and add it to the layer store
    */
@@ -150,8 +154,14 @@ export function useFileImport() {
     // For COG, store the URL as sourceUrl — OpenLayers streams tiles on demand
     if (layerType === "cog") {
       // The map would only tell that the file cannot be opened
-      await fetchFromProvider(url, { method: "HEAD" });
-      await assertReadable(layerType, url, displayName);
+      const response = await fetchFromProvider(url, { method: "HEAD" });
+      try {
+        await assertReadable(layerType, url, displayName);
+      } catch (error) {
+        // Some servers refuse HEAD but serve the file, so its status only
+        // explains a failure
+        throw response.ok ? error : createFetchFailedError(response.status);
+      }
       addLayer(
         layerType,
         url,
@@ -167,11 +177,7 @@ export function useFileImport() {
     // For all other types, fetch the content
     const response = await fetchFromProvider(url);
     if (!response.ok) {
-      throw new Error(
-        t("toolbox.import.errorMessages.fetchFailed", {
-          status: response.status,
-        }),
-      );
+      throw createFetchFailedError(response.status);
     }
 
     let fileData: string | Uint8Array;
