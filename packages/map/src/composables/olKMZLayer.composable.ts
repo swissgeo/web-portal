@@ -65,10 +65,11 @@ export default function useOlKMZLayer(
   async function unzipKMZ(): Promise<Record<string, Uint8Array>> {
     let entryCount = 0;
     let totalSize = 0;
-    // The sizes are read from the archive headers, before anything is unzipped
+    // The sizes are read from the archive headers, before anything is unzipped.
+    // An uncompressed entry is copied whatever size it declares, hence its stored size.
     const filter = (file: UnzipFileInfo): boolean => {
       entryCount += 1;
-      totalSize += file.originalSize;
+      totalSize += Math.max(file.size, file.originalSize);
       return entryCount <= MAX_KMZ_ENTRIES && totalSize <= maxDecompressedSize;
     };
     return await new Promise<Record<string, Uint8Array>>((resolve, reject) => {

@@ -224,6 +224,33 @@ describe("useOlKMZLayer", () => {
     expect(mockReadFeatures).not.toHaveBeenCalled();
   });
 
+  it("refuses an uncompressed entry that declares a size of 0", async () => {
+    const data = zipSync(
+      { "doc.kml": new Uint8Array(2 * 1024 * 1024) },
+      { level: 0 },
+    );
+    // The declared size in the central directory of the archive
+    const view = new DataView(data.buffer);
+    view.setUint32(view.getUint32(data.length - 6, true) + 24, 0, true);
+    const layer = ref(makeKMZLayer({ data }));
+    const TestComponent = defineComponent({
+      setup() {
+        useOlKMZLayer(layer, ref(undefined), onError, 1);
+      },
+      template: "<div />",
+    });
+
+    mount(TestComponent);
+    await vi.waitFor(() => {
+      expect(onError).toHaveBeenCalledWith(
+        expect.objectContaining({
+          message: expect.stringContaining("KMZ archive too large"),
+        }),
+      );
+    });
+    expect(mockReadFeatures).not.toHaveBeenCalled();
+  });
+
   it("refuses a KMZ with too many files", async () => {
     const files: Record<string, Uint8Array> = {
       "doc.kml": new TextEncoder().encode("<kml></kml>"),
