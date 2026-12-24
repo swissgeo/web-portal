@@ -22,7 +22,31 @@ const SANITIZE_CONFIG: Config = {
   FORBID_ATTR: ["style"],
 };
 
+// Our own CSS (Tailwind) has classes such as "fixed inset-0", so only the classes
+// the popups are styled with are kept
+const ALLOWED_CLASSES = new Set([
+  "htmlpopup-container",
+  "htmlpopup-header",
+  "htmlpopup-content",
+  "t_list",
+  "cell-left",
+]);
+
 let blockedContentMessage = "";
+
+DOMPurify.addHook?.("afterSanitizeAttributes", (node) => {
+  if (!(node instanceof Element) || !node.hasAttribute("class")) {
+    return;
+  }
+  const classes = [...node.classList].filter((name) =>
+    ALLOWED_CLASSES.has(name),
+  );
+  if (classes.length > 0) {
+    node.setAttribute("class", classes.join(" "));
+  } else {
+    node.removeAttribute("class");
+  }
+});
 
 // We register this hook once, and it will apply to each call in this file.
 // On the server DOMPurify has no DOM and no addHook, so loading this file there must not fail.
