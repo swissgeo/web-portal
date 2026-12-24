@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useFileImport } from "~/composables/useFileImport";
-import { getUrlFileName } from "~/utils/urlDetection";
+import { getUrlFileName, SUPPORTED_FILE_FORMATS } from "~/utils/urlDetection";
 import { useI18n } from "vue-i18n";
 
 import { useImportFeedback } from "./useImportFeedback";
@@ -9,8 +9,7 @@ const { t } = useI18n();
 const { importFileUrl } = useFileImport();
 const { isImporting, runImport, showToast } = useImportFeedback();
 
-// The formats of SUPPORTED_URL_EXTENSIONS, by the names users know them
-const urlFormats = "GPX, KML, KMZ, GeoJSON, COG";
+const urlFormats = SUPPORTED_FILE_FORMATS.join(", ");
 
 const fileUrl = ref("");
 

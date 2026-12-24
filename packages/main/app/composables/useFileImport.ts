@@ -8,7 +8,7 @@ import {
   getLayerTypeForExtension,
   getUrlExtension,
   getUrlFileName,
-  SUPPORTED_URL_EXTENSIONS,
+  SUPPORTED_FILE_EXTENSIONS,
 } from "~/utils/urlDetection";
 import { useI18n } from "vue-i18n";
 
@@ -137,7 +137,7 @@ export function useFileImport() {
     if (!ext) {
       throw new Error(
         t("toolbox.import.errorMessages.unsupportedUrlType", {
-          types: SUPPORTED_URL_EXTENSIONS.join(", "),
+          types: SUPPORTED_FILE_EXTENSIONS.join(", "),
         }),
       );
     }

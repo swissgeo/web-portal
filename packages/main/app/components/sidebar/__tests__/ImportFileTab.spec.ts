@@ -55,10 +55,10 @@ describe("ImportFileTab.vue", () => {
     const upload = mountTab().getComponent({ name: "UFileUpload" });
 
     expect(upload.props("accept")).toBe(
-      ".kml,.kmz,.gpx,.geojson,.json,.tif,.tiff",
+      ".gpx,.kml,.kmz,.geojson,.json,.tif,.tiff",
     );
     expect(upload.text()).toContain(
-      ".kml, .kmz, .gpx, .geojson, .json, .tif, .tiff",
+      ".gpx, .kml, .kmz, .geojson, .json, .tif, .tiff",
     );
   });
 
@@ -161,7 +161,7 @@ describe("ImportFileTab.vue", () => {
     });
 
     expect(wrapper.text()).toContain(
-      "toolbox.import.acceptedFormats: .kml, .kmz, .gpx, .geojson, .json, .tif, .tiff",
+      "toolbox.import.acceptedFormats: .gpx, .kml, .kmz, .geojson, .json, .tif, .tiff",
     );
     await wrapper
       .get('[data-testid="import-file-choose-button"]')
