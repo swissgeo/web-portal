@@ -10,5 +10,6 @@ export type {
 export { isMapLibreStyleDocument } from "./mapLibreStyle";
 export * from "./language";
 export * from "./drawingStyle";
+export { DEFAULT_KML_ICON_URL, safeKmlIconUrl } from "./kmlIconUrl";
 export { createTextFeatureStyle, createTextStyle } from "./textFeatureStyle";
 export * from "./utils";

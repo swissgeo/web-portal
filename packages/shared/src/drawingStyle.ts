@@ -15,6 +15,7 @@ import {
   Text as TextStyle,
 } from "ol/style";
 
+import { DEFAULT_KML_ICON_URL, safeKmlIconUrl } from "./kmlIconUrl";
 import { createTextFeatureStyle } from "./textFeatureStyle";
 
 export type TextAnchor =
@@ -929,7 +930,9 @@ export function createDrawingFeatureStyleFunction(
           ? styleProps.iconColor
           : "#ef4444";
 
-      const iconHref = String(feature.get("iconHref") ?? "").trim();
+      const rawIconHref = String(feature.get("iconHref") ?? "").trim();
+      const iconHref = rawIconHref && safeKmlIconUrl(rawIconHref);
+      const isFallbackIcon = iconHref === DEFAULT_KML_ICON_URL;
       const iconAnchorXRaw = parseNumeric(feature.get("iconAnchorX"));
       const iconAnchorYRaw = parseNumeric(feature.get("iconAnchorY"));
       const iconAnchorX =
@@ -961,7 +964,9 @@ export function createDrawingFeatureStyleFunction(
                 image: new Icon({
                   src: iconHref,
                   scale: iconSize,
-                  anchor: [iconAnchorX, iconAnchorY],
+                  anchor: isFallbackIcon
+                    ? [0.5, 0.5]
+                    : [iconAnchorX, iconAnchorY],
                   anchorXUnits: "fraction",
                   anchorYUnits: "fraction",
                 }),

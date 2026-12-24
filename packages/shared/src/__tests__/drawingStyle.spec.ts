@@ -1,6 +1,6 @@
 import type { FeatureLike } from "ol/Feature";
 
-import { Circle as CircleStyle, Fill } from "ol/style";
+import { Circle as CircleStyle, Fill, Icon } from "ol/style";
 import Style from "ol/style/Style";
 import { describe, expect, it } from "vitest";
 
@@ -28,6 +28,7 @@ import {
   toMeasurementLabelStyle,
   toRgbaColor,
 } from "../drawingStyle";
+import { DEFAULT_KML_ICON_URL } from "../kmlIconUrl";
 
 describe("constants", () => {
   it("DEFAULT_MEASUREMENT_INTERVAL_KILOMETERS is 10", () => {
@@ -762,5 +763,29 @@ describe("createDrawingFeatureStyleFunction", () => {
       const result = fn(feature, 0);
       expect(result).toBeDefined();
     });
+  });
+});
+
+describe("createDrawingFeatureStyleFunction icon url", () => {
+  const iconOf = (iconHref: string) => {
+    const result = createDrawingFeatureStyleFunction(undefined)(
+      mockFeature({ kind: "Point", iconHref }, "Point"),
+      0,
+    );
+    const styles = Array.isArray(result) ? result : result ? [result] : [];
+    return styles
+      .map((style) => style.getImage())
+      .find((image): image is Icon => image instanceof Icon);
+  };
+
+  it("replaces a refused iconHref by the fallback icon", () => {
+    const icon = iconOf("file:///etc/passwd");
+    expect(icon?.getSrc()).toBe(DEFAULT_KML_ICON_URL);
+  });
+
+  it("keeps an allowed iconHref", () => {
+    expect(iconOf("https://example.com/icon.png")?.getSrc()).toBe(
+      "https://example.com/icon.png",
+    );
   });
 });

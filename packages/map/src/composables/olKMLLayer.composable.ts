@@ -12,6 +12,7 @@ import {
   parseBoolean,
   resolveColoredSvgDataUrl,
   resolveStyleProps,
+  safeKmlIconUrl,
 } from "@swissgeo/shared";
 import KML from "ol/format/KML";
 import VectorLayer from "ol/layer/Vector";
@@ -25,7 +26,6 @@ import type { KMLLayer } from "@/types";
 
 import useAddLayerToMap from "@/composables/useAddLayerToMap.composable";
 import usePositionStore from "@/stores/position";
-import { safeKmlIconUrl } from "@/utils/kmlIconUrl";
 
 export default function useOlKMLLayer(
   layer: Ref<KMLLayer>,

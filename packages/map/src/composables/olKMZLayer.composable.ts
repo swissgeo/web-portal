@@ -11,6 +11,7 @@ import {
   EPSG_4326_WGS84,
   isDrawingFeature,
   parseBoolean,
+  safeKmlIconUrl,
   toError,
 } from "@swissgeo/shared";
 import { unzip } from "fflate";
@@ -25,7 +26,6 @@ import type { KMZLayer } from "@/types";
 
 import useAddLayerToMap from "@/composables/useAddLayerToMap.composable";
 import usePositionStore from "@/stores/position";
-import { safeKmlIconUrl } from "@/utils/kmlIconUrl";
 
 export const KMZ_MAX_DECOMPRESSED_SIZE_MB = 250;
 
