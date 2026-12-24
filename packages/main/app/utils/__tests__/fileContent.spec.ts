@@ -7,6 +7,7 @@ const { canReadGeoTIFF } = vi.hoisted(() => ({ canReadGeoTIFF: vi.fn() }));
 vi.mock("@swissgeo/map", () => ({
   canReadGeoTIFF,
   KMZ_MAX_DECOMPRESSED_SIZE_MB: 250,
+  MAX_KMZ_ENTRIES: 2,
 }));
 
 const KML = '<kml xmlns="http://www.opengis.net/kml/2.2"><Document/></kml>';
@@ -42,6 +43,11 @@ describe("findFileContentProblem", () => {
     ["kml given as bytes", "kml", strToU8(KML)],
   ] as const)("reports a %s as invalid", async (_label, type, data) => {
     expect(await findFileContentProblem(type, data)).toBe("invalid");
+  });
+
+  it("reports a kmz with too many files", async () => {
+    const data = zip({ "doc.kml": KML, "a.png": "png", "b.png": "png" });
+    expect(await findFileContentProblem("kmz", data)).toBe("tooManyFiles");
   });
 
   it("does not check a dataset, which is no file", async () => {

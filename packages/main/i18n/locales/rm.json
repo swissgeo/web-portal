@@ -393,6 +393,7 @@
         "noUrlEntered": "Endatai in URL",
         "fileSizeWarning": "La datoteca ha {fileSize} MB e surpassa la grondezza recumandada da {maxSize} MB.",
         "fileTooLarge": "La datoteca è memia gronda: {fileName} (maximal {maxSize} MB)",
+        "tooManyFiles": "Memia bleras datotecas en {fileName} (maximal {max})",
         "drawingImportFailed": "Il dissegn n'ha betg pudì vegnir importà",
         "kmlFetchFailed": "Il KML n'ha betg pudì vegnir chargià: {status}",
         "noKmlFound": "Nagin dissegn KML chattà a l'URL indicà",
