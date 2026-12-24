@@ -370,7 +370,8 @@
       "removeFile": "Datei entfernen",
       "back": "Zurück",
       "acceptedFormats": "Erlaubte Formate",
-      "fileUrlLabel": "Link zur Datei",
+      "fileUrlLabel": "URL / Link",
+      "fileUrlFormats": "Formate {formats}",
       "drawingUrlLabel": "Link zur Zeichnung",
       "tabDrawing": "Zeichnung",
       "tabUrl": "URL",
@@ -400,6 +401,7 @@
         "unsupportedFileType": "Nicht unterstützter Dateityp: {fileName}",
         "unsupportedUrlType": "Nicht unterstützter Dateityp. Die URL muss auf {types} enden",
         "fetchFailed": "Datei konnte nicht von der URL geladen werden (HTTP {status})",
+        "urlNotReachable": "Die Datei konnte nicht von {host} geladen werden. Der Server ist nicht erreichbar oder erlaubt anderen Websites nicht, seine Dateien zu laden (CORS).",
         "adminRequired": "Zum Importieren dieser Zeichnung sind Administratorrechte erforderlich"
       },
       "close": "Schliessen",

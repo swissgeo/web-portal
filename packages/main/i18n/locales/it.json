@@ -370,7 +370,8 @@
       "removeFile": "Rimuovi il file",
       "back": "Indietro",
       "acceptedFormats": "Formati accettati",
-      "fileUrlLabel": "Link al file",
+      "fileUrlLabel": "URL / Link",
+      "fileUrlFormats": "Formati {formats}",
       "drawingUrlLabel": "Link al disegno",
       "tabDrawing": "Disegno",
       "tabUrl": "URL",
@@ -400,6 +401,7 @@
         "unsupportedFileType": "Tipo di file non supportato: {fileName}",
         "unsupportedUrlType": "Tipo di file non supportato. L'URL deve terminare con {types}",
         "fetchFailed": "Impossibile recuperare il file dall'URL (HTTP {status})",
+        "urlNotReachable": "Impossibile caricare il file da {host}. Il server non è raggiungibile o non consente ad altri siti di caricare i suoi file (CORS).",
         "adminRequired": "Per importare questo disegno sono necessari i privilegi di amministratore"
       },
       "close": "Chiudi",

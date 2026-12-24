@@ -148,6 +148,24 @@ function keepOpenInFooter(event: Event) {
   }
 }
 
+// On a phone the bottom navigation closes while a field has the focus (main.css).
+// A tap in the footer would take the focus first, so the navigation would come
+// back and move the footer from under the finger before the click. The field
+// keeps the focus until the click is done.
+function isTyping() {
+  return document.activeElement?.matches("input, textarea") ?? false;
+}
+function keepFocusOnTap(event: MouseEvent) {
+  if (isTyping()) {
+    event.preventDefault();
+  }
+}
+function releaseFocusAfterTap() {
+  if (isTyping()) {
+    (document.activeElement as HTMLElement).blur();
+  }
+}
+
 // iOS moves the whole page when the keyboard would cover the focused field
 // (https://bugs.webkit.org/show_bug.cgi?id=176205). A fully open panel keeps
 // the field above the keyboard.
@@ -334,6 +352,8 @@ useDrawerTouchGuard(scroller, {
       ref="footer"
       data-testid="panel-footer"
       class="fixed inset-x-0 bottom-(--ui-footer-height) z-20 bg-default"
+      @mousedown="keepFocusOnTap"
+      @click="releaseFocusAfterTap"
     >
       <slot name="footer" />
     </div>

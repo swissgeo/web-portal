@@ -7,7 +7,8 @@ import { findFileContentProblem } from "~/utils/fileContent";
 import {
   getLayerTypeForExtension,
   getUrlExtension,
-  SUPPORTED_URL_EXTENSIONS,
+  getUrlFileName,
+  SUPPORTED_FILE_EXTENSIONS,
 } from "~/utils/urlDetection";
 import { useI18n } from "vue-i18n";
 
@@ -59,6 +60,26 @@ export function useFileImport() {
         t("toolbox.import.errorMessages.invalidFile", { fileName }),
       );
     }
+  }
+
+  /**
+   * The browser loads the file itself, so the provider must allow it (CORS).
+   * A refused or unreachable server rejects the same way, without any detail.
+   */
+  async function fetchFromProvider(url: string, init?: RequestInit) {
+    try {
+      return await fetch(url, init);
+    } catch {
+      throw new Error(
+        t("toolbox.import.errorMessages.urlNotReachable", {
+          host: new URL(url).host,
+        }),
+      );
+    }
+  }
+
+  function createFetchFailedError(status: number) {
+    return new Error(t("toolbox.import.errorMessages.fetchFailed", { status }));
   }
 
   /**
@@ -120,19 +141,27 @@ export function useFileImport() {
     if (!ext) {
       throw new Error(
         t("toolbox.import.errorMessages.unsupportedUrlType", {
-          types: SUPPORTED_URL_EXTENSIONS.join(", "),
+          types: SUPPORTED_FILE_EXTENSIONS.join(", "),
         }),
       );
     }
 
     const layerType = getLayerTypeForExtension(ext);
-    const displayName = url.split("/").pop() ?? url;
+    const displayName = getUrlFileName(url);
 
     log.debug(`Importing file from URL: ${url} (type: ${layerType})`);
 
     // For COG, store the URL as sourceUrl — OpenLayers streams tiles on demand
     if (layerType === "cog") {
-      await assertReadable(layerType, url, displayName);
+      // The map would only tell that the file cannot be opened
+      const response = await fetchFromProvider(url, { method: "HEAD" });
+      try {
+        await assertReadable(layerType, url, displayName);
+      } catch (error) {
+        // Some servers refuse HEAD but serve the file, so its status only
+        // explains a failure
+        throw response.ok ? error : createFetchFailedError(response.status);
+      }
       addLayer(
         layerType,
         url,
@@ -146,13 +175,9 @@ export function useFileImport() {
     }
 
     // For all other types, fetch the content
-    const response = await fetch(url);
+    const response = await fetchFromProvider(url);
     if (!response.ok) {
-      throw new Error(
-        t("toolbox.import.errorMessages.fetchFailed", {
-          status: response.status,
-        }),
-      );
+      throw createFetchFailedError(response.status);
     }
 
     let fileData: string | Uint8Array;

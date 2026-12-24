@@ -8,6 +8,7 @@ import {
   HYDRATION_TIMEOUT,
   mockExternalRequests,
 } from "../setup";
+import { startFileProvider } from "../utils";
 
 const fixturePath = (filename: string) =>
   fileURLToPath(new URL(`../../fixtures/${filename}`, import.meta.url));
@@ -175,4 +176,48 @@ test.describe("file import", () => {
       expect(await getLayerCount(page)).toBe(before);
     });
   }
+
+  test.describe("from a link", () => {
+    let provider: Awaited<ReturnType<typeof startFileProvider>>;
+    test.beforeAll(async () => {
+      provider = await startFileProvider(fixturePath(""));
+    });
+    test.afterAll(() => provider.close());
+
+    const importLink = async (page: Page, url: string) => {
+      const panel = page.getByTestId("import-panel");
+      await panel.getByRole("tab", { name: "Link" }).click();
+      await panel.getByTestId("file-url-input").fill(url);
+      await panel.getByTestId("import-submit-button").click();
+    };
+
+    test("adds a file from a provider that allows CORS", async ({ page }) => {
+      const url = `${provider.origin}/cors/test-drawing.kml`;
+
+      await importLink(page, url);
+
+      await expect(
+        page
+          .getByText("Datei erfolgreich importiert: test-drawing.kml")
+          .first(),
+      ).toBeVisible();
+      await expect.poll(() => getVectorExtentById(page, url)).not.toBeNull();
+    });
+
+    test("explains a provider that does not allow CORS", async ({ page }) => {
+      const url = `${provider.origin}/no-cors/test-drawing.kml`;
+      const before = await getLayerCount(page);
+
+      await importLink(page, url);
+
+      await expect(
+        page
+          .getByText(
+            `Die Datei konnte nicht von ${new URL(url).host} geladen werden. Der Server ist nicht erreichbar oder erlaubt anderen Websites nicht, seine Dateien zu laden (CORS).`,
+          )
+          .first(),
+      ).toBeVisible();
+      expect(await getLayerCount(page)).toBe(before);
+    });
+  });
 });

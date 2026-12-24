@@ -10,7 +10,10 @@ vi.mock("@/composables/useFileImport", () => ({
 }));
 
 vi.mock("vue-i18n", () => ({
-  useI18n: () => ({ t: (key: string) => key }),
+  useI18n: () => ({
+    t: (key: string, params?: Record<string, unknown>) =>
+      params ? `${key} ${JSON.stringify(params)}` : key,
+  }),
 }));
 
 const toastAdd = vi.fn();
@@ -22,7 +25,11 @@ function mountTab() {
   return shallowMount(ImportLinkTab, {
     global: {
       stubs: {
-        UFormField: { template: "<div><slot /></div>" },
+        UFormField: {
+          name: "UFormField",
+          props: ["label", "description"],
+          template: "<div><slot /></div>",
+        },
         UInput: {
           props: ["modelValue"],
           emits: ["update:modelValue"],
@@ -41,6 +48,15 @@ async function enterLink(wrapper: ReturnType<typeof mountTab>, url = URL) {
 describe("ImportLinkTab.vue", () => {
   beforeEach(() => {
     vi.resetAllMocks();
+  });
+
+  it("lists the formats of a link under its label", () => {
+    const field = mountTab().getComponent({ name: "UFormField" });
+
+    expect(field.props("label")).toBe("toolbox.import.fileUrlLabel");
+    expect(field.props("description")).toBe(
+      'toolbox.import.fileUrlFormats {"formats":"GPX, KML, KMZ, GeoJSON, COG"}',
+    );
   });
 
   it("can import once a link is entered", async () => {
@@ -63,7 +79,7 @@ describe("ImportLinkTab.vue", () => {
     expect(importFileUrl).toHaveBeenCalledExactlyOnceWith(URL);
     expect(toastAdd).toHaveBeenCalledWith({
       color: "success",
-      title: "toolbox.import.successMessage",
+      title: 'toolbox.import.successMessage {"fileName":"data.kml"}',
     });
     expect(
       (

@@ -452,6 +452,35 @@ describe("ResponsivePanel.vue", () => {
         expect(isPrevented(document.body)).toBe(false);
       });
 
+      // The bottom navigation comes back once the field loses the focus, which
+      // would move the footer from under the finger before the click
+      it("keeps the focus in a field until a tap in the footer is done", async () => {
+        mountPanelWithFooter();
+        await nextTick();
+        const field = document.createElement("input");
+        document.body.append(field);
+        field.focus();
+        const footer = footerBar()!.querySelector("[data-testid='footer']")!;
+
+        const press = new MouseEvent("mousedown", {
+          bubbles: true,
+          cancelable: true,
+        });
+        footer.dispatchEvent(press);
+        expect(press.defaultPrevented).toBe(true);
+
+        footer.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+        expect(document.activeElement).not.toBe(field);
+
+        const pressWithoutField = new MouseEvent("mousedown", {
+          bubbles: true,
+          cancelable: true,
+        });
+        footer.dispatchEvent(pressWithoutField);
+        expect(pressWithoutField.defaultPrevented).toBe(false);
+        field.remove();
+      });
+
       it("opens only as high as its content when that is lower", async () => {
         const wrapper = mountPanelWithFooter();
         await flushPromises();

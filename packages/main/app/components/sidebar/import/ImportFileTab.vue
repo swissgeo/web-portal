@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useFileImport } from "~/composables/useFileImport";
+import { SUPPORTED_FILE_EXTENSIONS } from "~/utils/urlDetection";
 import { useI18n } from "vue-i18n";
 
 import { useImportFeedback } from "./useImportFeedback";
@@ -13,15 +14,7 @@ const { t } = useI18n();
 const { importFile } = useFileImport();
 const { isImporting, runImport, showToast } = useImportFeedback();
 
-const acceptedFileTypes = [
-  ".kml",
-  ".kmz",
-  ".gpx",
-  ".geojson",
-  ".json",
-  ".tif",
-  ".tiff",
-];
+const acceptedFileTypes = SUPPORTED_FILE_EXTENSIONS.map((ext) => `.${ext}`);
 const WARNING_SIZE_MB = 500;
 
 const selectedFile = ref<File | undefined>();
