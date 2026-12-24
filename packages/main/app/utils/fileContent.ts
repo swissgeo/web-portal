@@ -29,12 +29,14 @@ async function findKmzProblem(
       unzip(
         data,
         {
-          filter: ({ name, originalSize }) => {
-            decompressedSize += originalSize;
+          // An uncompressed entry is copied whatever size it declares, hence its stored size
+          filter: ({ name, size, originalSize }) => {
+            decompressedSize += Math.max(size, originalSize);
             entryCount += 1;
             return (
               name.toLowerCase().endsWith(".kml") &&
-              decompressedSize <= KMZ_MAX_DECOMPRESSED_SIZE_MB * 1024 * 1024
+              decompressedSize <= KMZ_MAX_DECOMPRESSED_SIZE_MB * 1024 * 1024 &&
+              entryCount <= MAX_KMZ_ENTRIES
             );
           },
         },

@@ -6,7 +6,7 @@ import { findFileContentProblem } from "../fileContent";
 const { canReadGeoTIFF } = vi.hoisted(() => ({ canReadGeoTIFF: vi.fn() }));
 vi.mock("@swissgeo/map", () => ({
   canReadGeoTIFF,
-  KMZ_MAX_DECOMPRESSED_SIZE_MB: 250,
+  KMZ_MAX_DECOMPRESSED_SIZE_MB: 1,
   MAX_KMZ_ENTRIES: 2,
 }));
 
@@ -43,6 +43,17 @@ describe("findFileContentProblem", () => {
     ["kml given as bytes", "kml", strToU8(KML)],
   ] as const)("reports a %s as invalid", async (_label, type, data) => {
     expect(await findFileContentProblem(type, data)).toBe("invalid");
+  });
+
+  it("reports an uncompressed entry that declares a size of 0 as too large", async () => {
+    const data = zipSync(
+      { "doc.kml": new Uint8Array(2 * 1024 * 1024) },
+      { level: 0 },
+    );
+    // The declared size in the central directory of the archive
+    const view = new DataView(data.buffer);
+    view.setUint32(view.getUint32(data.length - 6, true) + 24, 0, true);
+    expect(await findFileContentProblem("kmz", data)).toBe("tooLarge");
   });
 
   it("reports a kmz with too many files", async () => {
