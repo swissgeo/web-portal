@@ -11,6 +11,9 @@ vi.mock("vue-i18n", () => ({
       if (key === "toolbox.import.errorMessages.fileTooLarge") {
         return `File too large: ${String(params?.fileName)} (max ${String(params?.maxSize)}MB)`;
       }
+      if (key === "toolbox.import.errorMessages.tooManyFiles") {
+        return `Too many files: ${String(params?.fileName)} (max ${String(params?.max)})`;
+      }
       if (key === "toolbox.import.errorMessages.invalidFile") {
         return `Invalid file: ${String(params?.fileName)}`;
       }
@@ -35,6 +38,7 @@ const { canReadGeoTIFF } = vi.hoisted(() => ({ canReadGeoTIFF: vi.fn() }));
 vi.mock("@swissgeo/map", () => ({
   canReadGeoTIFF,
   KMZ_MAX_DECOMPRESSED_SIZE_MB: 250,
+  MAX_KMZ_ENTRIES: 2,
 }));
 
 beforeEach(() => {
@@ -181,6 +185,19 @@ describe("useFileImport", () => {
     await expect(
       useFileImport().importFile(new File([bytes], "huge.kmz")),
     ).rejects.toThrow("File too large: huge.kmz (max 250MB)");
+    expect(useLayerStore().layers).toHaveLength(0);
+  });
+
+  it("throws on a KMZ with too many files", async () => {
+    const bytes = zipSync({
+      "doc.kml": strToU8("<kml/>"),
+      "a.png": strToU8("png"),
+      "b.png": strToU8("png"),
+    });
+
+    await expect(
+      useFileImport().importFile(new File([bytes], "many.kmz")),
+    ).rejects.toThrow("Too many files: many.kmz (max 2)");
     expect(useLayerStore().layers).toHaveLength(0);
   });
 

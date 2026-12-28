@@ -8,7 +8,7 @@
     "../../base.vite.config.ts"
   ],
   "compilerOptions": {
-    "types": ["vue"],
+    "types": ["vue", "vite/client"],
     "rootDir": "../.."
   }
 }

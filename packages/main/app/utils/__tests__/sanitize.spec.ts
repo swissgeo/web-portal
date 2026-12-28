@@ -65,6 +65,62 @@ describe("sanitizeHtml", () => {
     });
   });
 
+  describe("malicious KML descriptions", () => {
+    it("strips the onerror attribute of an image", () => {
+      const result = sanitizeHtml('<img src="x" onerror="alert(1)">', MESSAGE);
+      expect(result).toContain("<img");
+      expect(result).not.toContain("onerror");
+      expect(result).not.toContain("alert");
+    });
+
+    it("strips our own classes that cover the whole page", () => {
+      const result = sanitizeHtml(
+        '<a class="fixed inset-0 z-100 bg-default" href="https://evil.example">x</a>',
+        MESSAGE,
+      );
+      expect(result).not.toContain("class=");
+      expect(result).not.toContain("fixed");
+    });
+
+    it("keeps the classes the popups are styled with", () => {
+      const result = sanitizeHtml(
+        '<div class="htmlpopup-container fixed"><table><tr><td class="cell-left">a</td></tr></table></div>',
+        MESSAGE,
+      );
+      expect(result).toContain('class="htmlpopup-container"');
+      expect(result).toContain('class="cell-left"');
+      expect(result).not.toContain("fixed");
+    });
+
+    it("strips an inline style that covers the whole page", () => {
+      const result = sanitizeHtml(
+        '<div style="position:fixed;top:0;left:0;width:100%;height:100%;z-index:999999"><h1>Fake</h1></div>',
+        MESSAGE,
+      );
+      expect(result).toBe("<div><h1>Fake</h1></div>");
+    });
+
+    // Separate inputs: happy-dom stops sanitizing after an iframe it cannot load
+    it("strips an iframe from a CDATA description", () => {
+      expect(
+        sanitizeHtml(
+          '<iframe src="https://example.com/xss.svg"></iframe>',
+          MESSAGE,
+        ),
+      ).not.toContain("iframe");
+    });
+
+    it("strips a javascript: link and a script from a CDATA description", () => {
+      const result = sanitizeHtml(
+        '<br/><a href="javascript:alert(document.cookie)">XSS</a><script>alert(1)</script>',
+        MESSAGE,
+      );
+      expect(result).not.toContain("javascript:");
+      expect(result).not.toContain("script");
+      expect(result).toContain(">XSS</a>");
+    });
+  });
+
   describe("link hardening", () => {
     it("forces target=_blank and rel=noopener noreferrer on anchors", () => {
       const result = sanitizeHtml(
@@ -129,11 +185,10 @@ describe("sanitizeHtml", () => {
       expect(sanitizeHtml("hello world", MESSAGE)).toBe("hello world");
     });
 
-    it("keeps rich description-style markup (tables, classes)", () => {
+    it("keeps rich description-style markup (tables)", () => {
       const html =
         '<div class="evse-data"><table class="evse-overview"><tr><th>Availability unknown</th></tr></table></div>';
       const result = sanitizeHtml(html, MESSAGE);
-      expect(result).toContain('class="evse-data"');
       expect(result).toContain("<table");
       expect(result).toContain("<th>Availability unknown</th>");
     });

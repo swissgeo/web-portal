@@ -393,6 +393,7 @@
         "noUrlEntered": "Inserisci un URL",
         "fileSizeWarning": "La dimensione del file è {fileSize} MB, che supera il massimo consigliato di {maxSize} MB",
         "fileTooLarge": "Il file è troppo grande: {fileName} (massimo {maxSize} MB)",
+        "tooManyFiles": "Troppi file in {fileName} (massimo {max})",
         "drawingImportFailed": "Impossibile importare il disegno",
         "kmlFetchFailed": "Impossibile recuperare il KML: {status}",
         "noKmlFound": "Nessun disegno KML trovato all'URL indicato",

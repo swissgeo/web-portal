@@ -12,6 +12,7 @@ import {
   parseBoolean,
   resolveColoredSvgDataUrl,
   resolveStyleProps,
+  safeKmlIconUrl,
 } from "@swissgeo/shared";
 import KML from "ol/format/KML";
 import VectorLayer from "ol/layer/Vector";
@@ -81,6 +82,7 @@ export default function useOlKMLLayer(
 
     const format = new KML({
       extractStyles: true, // Extract styles from KML for non-text features
+      iconUrlFunction: safeKmlIconUrl,
     });
     register(proj4);
     const features = format.readFeatures(kmlData.value, {

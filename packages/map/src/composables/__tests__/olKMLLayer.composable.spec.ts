@@ -31,6 +31,7 @@ vi.mock("@swissgeo/shared", () => ({
   parseBoolean: vi.fn((val: unknown) => val === "true" || val === true),
   resolveColoredSvgDataUrl: vi.fn((_src: string, color: string) => color),
   resolveStyleProps: vi.fn(() => ({})),
+  safeKmlIconUrl: vi.fn((href: string) => href),
 }));
 vi.mock("@swissgeo/drawing", () => ({
   useDrawing: vi.fn(() => ({
